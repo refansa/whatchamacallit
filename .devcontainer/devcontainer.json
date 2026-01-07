@@ -1,0 +1,7 @@
+{
+	"name": "whatchamacallit-devcontainer",
+	"image": "mcr.microsoft.com/devcontainers/base:noble",
+	"features": {
+		"ghcr.io/devcontainers/features/go:1": {}
+	}
+}

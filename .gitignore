@@ -1,0 +1,8 @@
+# Binaries, build files, plugins.
+*.exe
+*.exe~
+*.dll
+*.so
+
+# IDE artifacts.
+.vscode/
