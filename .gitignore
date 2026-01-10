@@ -1,4 +1,5 @@
 # Binaries, build files, plugins.
+bin/
 *.exe
 *.exe~
 *.dll
