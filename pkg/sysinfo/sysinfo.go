@@ -36,6 +36,7 @@ type SystemInfo struct {
 	OSPlatform string
 	OSVersion  string
 	Hostname   string
+	UserInfo   UserInfo
 }
 
 // GetSystemInfo retrieves basic system information.
@@ -46,10 +47,16 @@ func GetSystemInfo() (*SystemInfo, error) {
 		return nil, err
 	}
 
+	userInfo, err := GetUserInfo()
+	if err != nil {
+		return nil, err
+	}
+
 	info := &SystemInfo{
 		OSPlatform: runtime.GOOS,
 		OSVersion:  osVersion,
 		Hostname:   hostname,
+		UserInfo:   *userInfo,
 	}
 
 	return info, nil

@@ -25,6 +25,7 @@ package cmd
 import (
 	"os"
 
+	"github.com/refansa/whatchamacallit/cmd/system"
 	"github.com/refansa/whatchamacallit/internal/version"
 	"github.com/spf13/cobra"
 )
@@ -48,5 +49,5 @@ func Execute() {
 }
 
 func init() {
-	// Pass
+	rootCmd.AddCommand(system.SystemCmd)
 }
