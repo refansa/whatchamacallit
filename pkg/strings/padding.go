@@ -39,10 +39,10 @@ func LeftPad(s string, length int, char ...string) string {
 		c = char[0]
 	}
 
+	pad := strings.Repeat(c, diff)
 	b := strings.Builder{}
-	for i := 0; diff > i; i++ {
-		b.WriteString(c)
-	}
+	b.Grow(len(pad) + len(s))
+	b.WriteString(pad)
 	b.WriteString(s)
 
 	return b.String()
@@ -61,11 +61,11 @@ func RightPad(s string, length int, char ...string) string {
 		c = char[0]
 	}
 
+	pad := strings.Repeat(c, diff)
 	b := strings.Builder{}
+	b.Grow(len(s) + len(pad))
 	b.WriteString(s)
-	for i := 0; diff > i; i++ {
-		b.WriteString(c)
-	}
+	b.WriteString(pad)
 
 	return b.String()
 }

@@ -33,10 +33,13 @@ import (
 
 // SystemInfo holds basic information about the system.
 type SystemInfo struct {
-	OSPlatform string
-	OSVersion  string
-	Hostname   string
-	UserInfo   UserInfo
+	OSPlatform   string
+	OSVersion    string
+	Hostname     string
+	UserInfo     UserInfo
+	IsUEFIBoot   bool
+	IsSecureBoot bool
+	IsHVCI       bool
 }
 
 // GetSystemInfo retrieves basic system information.
@@ -52,11 +55,18 @@ func GetSystemInfo() (*SystemInfo, error) {
 		return nil, err
 	}
 
+	isUEFIBoot := IsUEFIBoot()
+	isSecureBoot := IsSecureBoot()
+	isHVCI := IsHVCI()
+
 	info := &SystemInfo{
-		OSPlatform: runtime.GOOS,
-		OSVersion:  osVersion,
-		Hostname:   hostname,
-		UserInfo:   *userInfo,
+		OSPlatform:   runtime.GOOS,
+		OSVersion:    osVersion,
+		Hostname:     hostname,
+		UserInfo:     *userInfo,
+		IsUEFIBoot:   isUEFIBoot,
+		IsSecureBoot: isSecureBoot,
+		IsHVCI:       isHVCI,
 	}
 
 	return info, nil

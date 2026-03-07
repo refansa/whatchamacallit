@@ -23,10 +23,8 @@
 package info
 
 import (
-	"fmt"
-
+	"github.com/refansa/whatchamacallit/internal/display"
 	"github.com/refansa/whatchamacallit/internal/version"
-	"github.com/refansa/whatchamacallit/pkg/strings"
 	"github.com/refansa/whatchamacallit/pkg/sysinfo"
 	"github.com/spf13/cobra"
 )
@@ -39,25 +37,41 @@ var InfoCmd = &cobra.Command{
 	Short:   shortMessage,
 	Long:    longMessage,
 	Version: version.Version,
-	Run:     run,
+	RunE:    run,
 }
 
-func run(cmd *cobra.Command, args []string) {
+func run(cmd *cobra.Command, args []string) error {
 	systemInfo, err := sysinfo.GetSystemInfo()
 	if err != nil {
-		panic(err)
+		return err
 	}
 
-	labelLength := 26
-	fmt.Println("=== System ===")
-	fmt.Printf("%s: %s\n", strings.RightPad("Operating System Platform", labelLength), systemInfo.OSPlatform)
-	fmt.Printf("%s: %s\n", strings.RightPad("Operating System Version", labelLength), systemInfo.OSVersion)
-	fmt.Printf("%s: %s\n", strings.RightPad("Machine Hostname", labelLength), systemInfo.Hostname)
-	fmt.Println()
-	fmt.Println("=== User ===")
-	fmt.Printf("%s: %s\n", strings.RightPad("Username", labelLength), systemInfo.UserInfo.UserName)
-	fmt.Printf("%s: %s\n", strings.RightPad("Display Name", labelLength), systemInfo.UserInfo.DisplayName)
-	fmt.Printf("%s: %s\n", strings.RightPad("User ID (UID)", labelLength), systemInfo.UserInfo.UserID)
-	fmt.Printf("%s: %s\n", strings.RightPad("Group ID (GID)", labelLength), systemInfo.UserInfo.GroupID)
-	fmt.Printf("%s: %s\n", strings.RightPad("Home Directory", labelLength), systemInfo.UserInfo.HomeDirectory)
+	table := &display.Table{
+		Sections: []display.Section{
+			{
+				Title: "System",
+				Rows: []display.Row{
+					{Label: "Operating System Platform", Value: systemInfo.OSPlatform},
+					{Label: "Operating System Version", Value: systemInfo.OSVersion},
+					{Label: "Machine Hostname", Value: systemInfo.Hostname},
+					{Label: "UEFI Boot", Value: systemInfo.IsUEFIBoot},
+					{Label: "Secure Boot", Value: systemInfo.IsSecureBoot},
+					{Label: "HVCI (Windows Only)", Value: systemInfo.IsHVCI},
+				},
+			},
+			{
+				Title: "User",
+				Rows: []display.Row{
+					{Label: "Username", Value: systemInfo.UserInfo.UserName},
+					{Label: "Display Name", Value: systemInfo.UserInfo.DisplayName},
+					{Label: "User ID (UID)", Value: systemInfo.UserInfo.UserID},
+					{Label: "Group ID (GID)", Value: systemInfo.UserInfo.GroupID},
+					{Label: "Home Directory", Value: systemInfo.UserInfo.HomeDirectory},
+				},
+			},
+		},
+	}
+
+	table.Print()
+	return nil
 }

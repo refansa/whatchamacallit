@@ -60,10 +60,10 @@ func GetOSVersion() string {
 		}
 	}
 
-	return fmt.Sprintf("%s %s", windowsVersion, fmt.Sprintf(
-		"%d.%d.%d",
+	return fmt.Sprintf("%s %d.%d.%d",
+		windowsVersion,
 		info.majorVersion,
 		info.minorVersion,
 		info.buildNumber,
-	))
+	)
 }
