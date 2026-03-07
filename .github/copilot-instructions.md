@@ -15,9 +15,9 @@ go build ./...    # Verify the whole codebase compiles
 ## Tests
 
 ```bash
-go test ./...                                           # Run all tests
-go test -run TestFunctionName ./pkg/sysinfo/            # Run a single test in a package
-go test -run TestRightPad ./pkg/strings/                # Example: run padding tests
+go test ./...                                                  # Run all tests
+go test -run TestFunctionName ./pkg/sysinfo/                   # Run a single test in a package
+go test -run TestTable_Fprint_RendersTitle ./internal/display/ # Example: run display tests
 ```
 
 ## License Headers
@@ -38,18 +38,29 @@ main.go → cmd.Execute()
                  └── system/
                       ├── system.go   (system subcommand group)
                       └── info/
-                           └── info.go  (calls pkg/sysinfo, formats output)
+                           └── info.go  (calls pkg/sysinfo + internal/display)
 
 pkg/sysinfo/             (core system information retrieval)
     sysinfo.go           (GetSystemInfo — cross-platform entry point)
     userinfo.go          (user info via os/user)
+    osrelease_parser.go  (parser for /etc/os-release key=value format)
+    secureboot_parser.go (parser for mokutil/efivar secure boot output)
     windows_version.go   (Windows OS version via kernel32/ntdll syscalls)
     windows_uefi.go      (Windows UEFI detection)
+    windows_secureboot.go (Windows Secure Boot via registry)
+    windows_hvci.go      (Windows HVCI detection via registry)
+    windows_registry.go  (shared Windows registry helpers)
     linux_version.go     (Linux OS version from /etc/os-release)
     linux_uefi.go        (Linux UEFI detection from /sys/firmware/efi)
+    linux_secureboot.go  (Linux Secure Boot detection)
+    linux_hvci.go        (Linux HVCI — always false, not applicable)
+
+internal/display/        (terminal table rendering with ANSI color support)
+    display.go           (Table, Section, Row types; Fprint/Print methods)
+    display_test.go      (rendering tests covering alignment, booleans, sections)
 
 internal/version/        (version constant, currently v0.1.0-dev)
-pkg/strings/padding.go   (RightPad/LeftPad helpers for aligned CLI output)
+pkg/strings/padding.go   (RightPad/LeftPad helpers — utility, not used for display)
 ```
 
 ## Platform-Specific Code
@@ -65,6 +76,7 @@ When adding new platform-specific functionality, create `feature_windows.go` and
 ## Key Conventions
 
 - **CLI framework:** [Cobra](https://github.com/spf13/cobra). New commands follow the existing pattern in `cmd/system/`.
-- **Output formatting:** Use `pkg/strings` `RightPad`/`LeftPad` for aligned terminal output; `RightPad`/`LeftPad` panic on negative lengths.
-- **Error handling:** Current code uses `panic(err)` in command handlers — maintain consistency until a proper error-handling strategy is adopted.
-- **Exported symbols:** All public types and functions in `pkg/` must have doc comments.
+- **Output formatting:** Use `internal/display` (`Table`, `Section`, `Row`) for all terminal output. It handles ANSI color, label alignment, and boolean rendering (✓/✗). `pkg/strings` `RightPad`/`LeftPad` are utility helpers but not used for display.
+- **Error handling:** Command handlers use `RunE` and return errors — do not use `panic(err)`.
+- **Exported symbols:** All public types and functions in `pkg/` and `internal/` must have doc comments.
+- **SystemInfo fields:** `OSPlatform`, `OSVersion`, `Hostname`, `UserInfo`, `IsUEFIBoot`, `IsSecureBoot`, `IsHVCI`. HVCI is Windows-only (always `false` on Linux).

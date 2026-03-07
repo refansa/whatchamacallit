@@ -4,7 +4,7 @@ The stupid system monitoring tool. Displays basic system information from the co
 
 ## Prerequisites
 
-- [Go](https://go.dev/dl/) 1.21 or later
+- [Go](https://go.dev/dl/) 1.26 or later
 
 ## Build
 
@@ -21,22 +21,28 @@ go build -o bin/whatchamacallit .
 whatchamacallit system info
 ```
 
-Example output:
+Example output (Linux):
 
 ```
-=== System ===
-Operating System Platform: linux
-Operating System Version : Ubuntu 22.04.3 LTS
-Machine Hostname         : mymachine
-UEFI Boot                : true
+  System
+  ──────────────────────────────────────────
+  Operating System Platform  linux
+  Operating System Version   Ubuntu 24.04 LTS
+  Machine Hostname           mymachine
+  UEFI Boot                  yes
+  Secure Boot                yes
+  HVCI (Windows Only)        no
 
-=== User ===
-Username                  : jdoe
-Display Name              : John Doe
-User ID (UID)             : 1000
-Group ID (GID)            : 1000
-Home Directory            : /home/jdoe
+  User
+  ──────────────────────────
+  Username        jdoe
+  Display Name    John Doe
+  User ID (UID)   1000
+  Group ID (GID)  1000
+  Home Directory  /home/jdoe
 ```
+
+Boolean fields are rendered as `✓` / `✗` in color-capable terminals.
 
 ## Development
 
