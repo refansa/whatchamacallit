@@ -23,9 +23,10 @@
 package info
 
 import (
-	"github.com/refansa/whatchamacallit/internal/display"
+	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/model"
+	"github.com/refansa/whatchamacallit/internal/render"
 	"github.com/refansa/whatchamacallit/internal/version"
-	"github.com/refansa/whatchamacallit/pkg/sysinfo"
 	"github.com/spf13/cobra"
 )
 
@@ -40,38 +41,19 @@ var InfoCmd = &cobra.Command{
 	RunE:    run,
 }
 
-func run(cmd *cobra.Command, args []string) error {
-	systemInfo, err := sysinfo.GetSystemInfo()
-	if err != nil {
-		return err
-	}
+func run(cmd *cobra.Command, _ []string) error {
+	return runWith(cmd, defaultCollectors())
+}
 
-	table := &display.Table{
-		Sections: []display.Section{
-			{
-				Title: "System",
-				Rows: []display.Row{
-					{Label: "Operating System Platform", Value: systemInfo.OSPlatform},
-					{Label: "Operating System Version", Value: systemInfo.OSVersion},
-					{Label: "Machine Hostname", Value: systemInfo.Hostname},
-					{Label: "UEFI Boot", Value: systemInfo.IsUEFIBoot},
-					{Label: "Secure Boot", Value: systemInfo.IsSecureBoot},
-					{Label: "HVCI (Windows Only)", Value: systemInfo.IsHVCI},
-				},
-			},
-			{
-				Title: "User",
-				Rows: []display.Row{
-					{Label: "Username", Value: systemInfo.UserInfo.UserName},
-					{Label: "Display Name", Value: systemInfo.UserInfo.DisplayName},
-					{Label: "User ID (UID)", Value: systemInfo.UserInfo.UserID},
-					{Label: "Group ID (GID)", Value: systemInfo.UserInfo.GroupID},
-					{Label: "Home Directory", Value: systemInfo.UserInfo.HomeDirectory},
-				},
-			},
-		},
+func runWith(cmd *cobra.Command, collectors []model.Collector) error {
+	data := &model.Data{}
+	for _, err := range model.Run(cmd.Context(), data, collectors) {
+		cmd.PrintErrln(err)
 	}
-
-	table.Print()
+	render.NewTable(data).Fprint(cmd.OutOrStdout())
 	return nil
+}
+
+func defaultCollectors() []model.Collector {
+	return []model.Collector{collect.NewSystem(), collect.NewUser()}
 }

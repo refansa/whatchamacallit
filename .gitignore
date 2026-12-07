@@ -7,6 +7,7 @@ bin/
 
 # Project specific files.
 plan/
+work-items/
 
 # IDE artifacts.
 .vscode/

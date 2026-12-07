@@ -20,54 +20,31 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-// sysinfo provides operating system information.
-//
-// The implementation detail of retrieving the information varies
-// based on the operating system.
-package sysinfo
+package model
 
 import (
-	"os"
-	"runtime"
+	"context"
+	"fmt"
 )
 
-// SystemInfo holds basic information about the system.
-type SystemInfo struct {
-	OSPlatform   string
-	OSVersion    string
-	Hostname     string
-	UserInfo     UserInfo
-	IsUEFIBoot   bool
-	IsSecureBoot bool
-	IsHVCI       bool
+type Collector interface {
+	Name() string
+	Fill(ctx context.Context, d *Data) error
 }
 
-// GetSystemInfo retrieves basic system information.
-func GetSystemInfo() (*SystemInfo, error) {
-	osVersion := GetOSVersion()
-	hostname, err := os.Hostname()
+func Run(ctx context.Context, d *Data, collectors []Collector) []error {
+	var errs []error
+	for _, collector := range collectors {
+		if err := collector.Fill(ctx, d); err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", collector.Name(), err))
+		}
+	}
+	return errs
+}
+
+func (v *Value) Fail(err error) {
+	v.State = StateUnknown
 	if err != nil {
-		return nil, err
+		v.Detail = err.Error()
 	}
-
-	userInfo, err := GetUserInfo()
-	if err != nil {
-		return nil, err
-	}
-
-	isUEFIBoot := IsUEFIBoot()
-	isSecureBoot := IsSecureBoot()
-	isHVCI := IsHVCI()
-
-	info := &SystemInfo{
-		OSPlatform:   runtime.GOOS,
-		OSVersion:    osVersion,
-		Hostname:     hostname,
-		UserInfo:     *userInfo,
-		IsUEFIBoot:   isUEFIBoot,
-		IsSecureBoot: isSecureBoot,
-		IsHVCI:       isHVCI,
-	}
-
-	return info, nil
 }
