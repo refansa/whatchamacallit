@@ -1,0 +1,37 @@
+# Work items
+
+One file per item tracked in [09-work-breakdown.md](../plan/09-work-breakdown.md). Each file opens with the item section, milestone, status, and dependencies, then explains what the item is, how to build it, and how to prove it works.
+
+## Naming
+
+`<PREFIX>-<NN>.md`, where the prefix is the area and the number is the order within that area.
+
+| Prefix | Area | Files |
+| --- | --- | --- |
+| PLT | Platform foundations | 12 |
+| CPU | CPU tab | 20 |
+| CAC | Caches tab | 4 |
+| MB | Motherboard tab | 9 |
+| MEM | Memory tab | 8 |
+| SYS | System tab | 6 |
+| GPU | Graphics tab | 14 |
+| BEN | Bench tab | 4 |
+| ABT | About tab | 3 |
+| | Total | 80 |
+
+## Status values
+
+The status line is edited in place as work lands. The four values match the breakdown file:
+
+- **open**: no code yet
+- **partial**: one OS done, or the fallback path only
+- **done**: the field renders on both target OSes, or is deliberately unavailable with the reason recorded
+- **blocked**: waiting on hardware or a decision the plan flags
+
+## Where to start
+
+Read the critical path in [09-work-breakdown.md](../plan/09-work-breakdown.md) before opening a file. `PLT-01` through `PLT-04` gate every field item, and `PLT-05` gates the three privileged ones.
+
+## Rules that apply to every item
+
+A change is not done until the verification bullets at the bottom of its file pass. Two properties matter more than the field itself: the value must degrade to unknown or unavailable rather than aborting the command, and a test must fail when the field disappears. An item with no such test is open regardless of what the code does.

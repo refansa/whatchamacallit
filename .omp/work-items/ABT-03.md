@@ -1,0 +1,21 @@
+# ABT-03: Version banner with dependency list
+
+**Section:** About tab · **Milestone:** M9 · **Status:** open
+**Depends on:** PLT-10 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+
+## What this is
+
+`--version` should report the build plus every optional dependency actually found at runtime, because a bug report without that is guesswork. CPU-X prints a library version line for each compiled-in feature; this is the Go equivalent.
+
+## How to do it
+
+1. Extend `--version` to print the program version, the Go version, the OS and architecture, and then one line per optional source: whether `pci.ids` was found, whether hwmon is readable, whether OpenCL and Vulkan loaders loaded, and whether the privileged helper is available.
+2. Detect each at version time rather than at collection time, and never fail the version command because a dependency is missing.
+3. Print in a stable order so a diff of two bug reports lines up.
+4. Include the same information in the issue-diagnostics file from PLT-10.
+
+## Verification
+
+- A run on a machine with every dependency present lists each as found.
+- A run in a bare container lists each as absent, exits 0, and prints nothing to stderr.
+- The output order is identical across two runs on the same machine.
