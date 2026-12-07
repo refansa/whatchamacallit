@@ -1,0 +1,3 @@
+[tools]
+go = "1.26"
+"go:github.com/google/addlicense" = "1.2.0"
