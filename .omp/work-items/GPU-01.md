@@ -15,9 +15,12 @@ The Graphics tab builds one frame per adapter and lets the reader switch between
 4. Attach the resolved paths to each adapter in `AdapterPaths`: `drm`, `hwmon`, `device`, and for Windows the PCI instance ID. Later items read these and never rediscover them.
 5. Build frames through `model.CardFrame(i, ...)` and mark the primary adapter, which is the one attached to the boot display, so the dump can say `(primary)` as CPU-Z does.
 
+6. Add `cmd/graphics/graphics.go` with a `graphics` Cobra command that runs the collectors backing the Graphics tab and renders only that tab through the table renderer.
+
 ## Verification
 
 - A fixture with one adapter and one with two, each asserting frame count and index order.
 - A fixture where a DRM card has no `device` directory asserts it is skipped rather than rendered as an empty card.
 - `--gpu 1` selects the second frame, proven with distinct fixture values.
 - Live comparison against `lspci | grep VGA` and `Get-CimInstance Win32_VideoController`.
+- `go run . graphics` renders only the Graphics tab.

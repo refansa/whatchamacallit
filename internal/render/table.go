@@ -32,15 +32,6 @@ import (
 	"github.com/refansa/whatchamacallit/internal/model"
 )
 
-const (
-	ansiReset = "\033[0m"
-	ansiBold  = "\033[1m"
-	ansiDim   = "\033[2m"
-	ansiGreen = "\033[32m"
-	ansiRed   = "\033[31m"
-	ansiCyan  = "\033[36m"
-)
-
 type Row struct {
 	Label string
 	Value model.Value
@@ -60,7 +51,9 @@ func NewTable(d *model.Data) *Table {
 	table := &Table{}
 	for _, tab := range d.Tabs {
 		for _, frame := range tab.Frames {
-			section := Section{Title: tab.Name}
+			section := Section{
+				Title: tab.Name,
+			}
 			if frame.Name != "" && frame.Name != tab.Name {
 				section.Title = tab.Name + ": " + frame.Name
 			}
@@ -158,11 +151,12 @@ func (t *Table) valueWidth(v model.Value) int {
 		return 1
 	case model.StateUnknown:
 		return 0
+	default:
+		if v.Kind == model.KindFlag {
+			return textWidth(v.Text)
+		}
+		return utf8.RuneCountInString(v.Text)
 	}
-	if v.Kind == model.KindFlag {
-		return textWidth(v.Text)
-	}
-	return utf8.RuneCountInString(v.Text)
 }
 
 func (t *Table) border(s string) string {
@@ -192,11 +186,12 @@ func (t *Table) formatValue(v model.Value) string {
 		return "—"
 	case model.StateUnknown:
 		return ""
+	default:
+		if v.Kind == model.KindFlag {
+			return t.formatFlag(v.FlagOn())
+		}
+		return v.Text
 	}
-	if v.Kind == model.KindFlag {
-		return t.formatFlag(v.FlagOn())
-	}
-	return v.Text
 }
 
 func (t *Table) formatFlag(on bool) string {

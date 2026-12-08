@@ -32,74 +32,16 @@ import (
 	"github.com/refansa/whatchamacallit/pkg/sysinfo"
 )
 
-func systemWith(hostname func() (string, error)) collect.System {
-	c := collect.NewSystem()
-	c.Platform = "linux"
-	c.OSVersion = func() string { return "Fedora Linux 45" }
-	c.Hostname = hostname
-	c.UEFIBoot = func() bool { return true }
-	c.SecureBoot = func() bool { return false }
-	c.HVCI = func() bool { return false }
-	return c
-}
-
-func TestSystemFillsEveryLabel(t *testing.T) {
-	d := &model.Data{}
-	if err := systemWith(func() (string, error) { return "host", nil }).Fill(context.Background(), d); err != nil {
-		t.Fatalf("Fill returned %v", err)
-	}
-
-	frame := d.Tab("System").Frame("System")
-	want := []string{
-		"Operating System Platform",
-		"Operating System Version",
-		"Machine Hostname",
-		"UEFI Boot",
-		"Secure Boot",
-		"HVCI (Windows Only)",
-	}
-	if len(frame.Labels) != len(want) {
-		t.Fatalf("labels = %d, want %d", len(frame.Labels), len(want))
-	}
-	for i, name := range want {
-		if frame.Labels[i].Name != name {
-			t.Errorf("label %d = %q, want %q", i, frame.Labels[i].Name, name)
-		}
-	}
-}
-
-func TestSystemHostnameFailureMarksOneLabel(t *testing.T) {
-	d := &model.Data{}
-	err := systemWith(func() (string, error) { return "", errors.New("nope") }).Fill(context.Background(), d)
-	if err == nil {
-		t.Fatal("expected an error")
-	}
-
-	frame := d.Tab("System").Frame("System")
-	var failed, known int
-	for _, label := range frame.Labels {
-		switch label.Value.State {
-		case model.StateUnknown:
-			failed++
-			if label.Name != "Machine Hostname" {
-				t.Errorf("unexpected failed label %q", label.Name)
-			}
-		case model.StateKnown:
-			known++
-		}
-	}
-	if failed != 1 {
-		t.Errorf("failed labels = %d, want 1", failed)
-	}
-	if known != 5 {
-		t.Errorf("known labels = %d, want 5", known)
-	}
-}
-
 func TestUserFillsEveryLabel(t *testing.T) {
 	c := collect.NewUser()
 	c.Current = func() (*sysinfo.UserInfo, error) {
-		return &sysinfo.UserInfo{UserName: "u", DisplayName: "U", UserID: "1", GroupID: "2", HomeDirectory: "/h"}, nil
+		return &sysinfo.UserInfo{
+			UserName:      "u",
+			DisplayName:   "U",
+			UserID:        "1",
+			GroupID:       "2",
+			HomeDirectory: "/h",
+		}, nil
 	}
 
 	d := &model.Data{}

@@ -16,6 +16,8 @@ Every cache figure in the tool, on both tabs, comes from one parse of the CPUID 
 5. On Windows, call `GetLogicalProcessorInformationEx` with `RelationCache` and map `CACHE_DESCRIPTOR` fields, which give size, associativity, and line size directly.
 6. Verify the instance count arithmetic: `Instances` is derived from `shared_cpu_list` on Linux and from `CACHE_FULLY_ASSOCIATIVE` plus the processor mask on Windows, and CPU-X’s `format_cache_level` multiplies by it.
 
+7. Add `cmd/caches/caches.go` with a `caches` Cobra command that runs the collectors backing the Caches tab and renders only that tab through the table renderer.
+
 ## Verification
 
 - CPUID fixture with L1D, L1I, L2, and L3 exercises every decoding branch and asserts the four descriptors.
@@ -23,3 +25,4 @@ Every cache figure in the tool, on both tabs, comes from one parse of the CPUID 
 - A cross-check test that runs the CPUID parse and the sysfs parse on the live machine and asserts the level count matches; mismatched count is the signal that the decode offset is wrong.
 - Windows test over a captured `RelationCache` buffer with an SMT-aware shared mask.
 - Integration: the CPU tab cache rows and the Caches tab detail rows come from the same slice, asserted by comparing values through the model.
+- `go run . caches` renders only the Caches tab.

@@ -15,8 +15,11 @@ The Bench tab runs a prime-counting benchmark and shows a score and a state. CPU
 4. Format the score with the remaining-time wording CPU-X uses: hours left, minutes left, or seconds left while running, and `in N hours` after it stops.
 5. Keep the default duration at one minute, matching CPU-X, and make the state transition observable through the model so the UI can show `Active` and `Inactive`.
 
+6. Add `cmd/bench/bench.go` with a `bench` Cobra command that runs the collectors backing the Bench tab and renders only that tab through the table renderer.
+
 ## Verification
 
 - A fixed iteration count in fast mode returns the same prime count on repeated runs, which is the determinism property the test relies on.
 - A one-second run with two threads reports a count greater than zero and a state that moves from `Inactive` to `Active` to `Inactive`.
 - A stop before the duration elapses ends within 100 ms, which is the polling interval CPU-X uses.
+- `go run . bench` renders only the Bench tab.

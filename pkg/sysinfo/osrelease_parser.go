@@ -22,6 +22,9 @@
 
 package sysinfo
 
+// Reference documentation:
+// https://man7.org/linux/man-pages/man5/os-release.5.html
+
 import (
 	"bufio"
 	"io"

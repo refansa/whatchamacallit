@@ -30,6 +30,7 @@ const (
 	KindCPUType FrameKind = "cpu-type"
 	KindDIMM    FrameKind = "dimm"
 	KindCard    FrameKind = "card"
+	KindCore    FrameKind = "core"
 )
 
 type Frame struct {
@@ -73,5 +74,8 @@ func (f *Frame) Set(name string, v Value) {
 			return
 		}
 	}
-	f.Labels = append(f.Labels, Label{Name: name, Value: v})
+	f.Labels = append(f.Labels, Label{
+		Name:  name,
+		Value: v,
+	})
 }

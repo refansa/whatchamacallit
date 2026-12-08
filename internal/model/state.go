@@ -29,3 +29,14 @@ const (
 	StateUnknown
 	StateUnavailable
 )
+
+func (s State) String() string {
+	switch s {
+	case StateUnknown:
+		return "unknown"
+	case StateUnavailable:
+		return "unavailable"
+	default:
+		return "known"
+	}
+}

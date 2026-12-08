@@ -35,12 +35,42 @@ func TestBinary(t *testing.T) {
 		wantValue float64
 		wantUnit  string
 	}{
-		{"below the threshold", 1023, 1023, "B"},
-		{"exactly one kibibyte", 1 << 10, 1, "KiB"},
-		{"one mebibyte", 1 << 20, 1, "MiB"},
-		{"one gibibyte", 1 << 30, 1, "GiB"},
-		{"one tebibyte", 1 << 40, 1, "TiB"},
-		{"zero", 0, 0, "B"},
+		{
+			"below the threshold",
+			1023,
+			1023,
+			"B",
+		},
+		{
+			"exactly one kibibyte",
+			1 << 10,
+			1,
+			"KiB",
+		},
+		{
+			"one mebibyte",
+			1 << 20,
+			1,
+			"MiB",
+		},
+		{
+			"one gibibyte",
+			1 << 30,
+			1,
+			"GiB",
+		},
+		{
+			"one tebibyte",
+			1 << 40,
+			1,
+			"TiB",
+		},
+		{
+			"zero",
+			0,
+			0,
+			"B",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -59,10 +89,30 @@ func TestSI(t *testing.T) {
 		wantValue float64
 		wantUnit  string
 	}{
-		{"below the threshold", 999, 999, "B"},
-		{"exactly one kilobyte", 1000, 1, "kB"},
-		{"one gigabyte", 1e9, 1, "GB"},
-		{"one terabyte", 1e12, 1, "TB"},
+		{
+			"below the threshold",
+			999,
+			999,
+			"B",
+		},
+		{
+			"exactly one kilobyte",
+			1000,
+			1,
+			"kB",
+		},
+		{
+			"one gigabyte",
+			1e9,
+			1,
+			"GB",
+		},
+		{
+			"one terabyte",
+			1e12,
+			1,
+			"TB",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

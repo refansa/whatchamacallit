@@ -52,7 +52,10 @@ func NewClient() *Client {
 }
 
 func NewClientWithDialer(dial func() (net.Conn, error)) *Client {
-	return &Client{dial: dial, timeout: 2 * time.Second}
+	return &Client{
+		dial:    dial,
+		timeout: 2 * time.Second,
+	}
 }
 
 func (c *Client) Available() bool {

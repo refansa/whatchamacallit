@@ -1,7 +1,7 @@
 # CPU-06: Specification (brand string) label
 
-**Section:** CPU tab · **Milestone:** M2 · **Status:** open
-**Depends on:** PLT-03 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Section:** CPU tab · **Milestone:** M2 · **Status:** done
+**Depends on:** PLT-03, CPU-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 

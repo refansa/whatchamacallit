@@ -15,9 +15,13 @@ CPU-X exposes settings for the temperature unit, refresh interval, default tab, 
 4. Precedence is flag over environment over file over default. Implement it in one `Resolve` function and test the matrix, not in each command.
 5. Gate each collector on its switch at registry build time in `internal/model/collector.go`, so a disabled subsystem costs no read and produces an unavailable state rather than a failure.
 
+6. Add `collect.All()` as the collector registry: the ordered set of every collector the whole-model renderers use. `report` and `tui` consume it, while `system info` keeps the System and User collectors and each per-tab command keeps its own narrow list. Apply the `WHA_DISABLE` switch when the registry is built, and register each collector's tab in the TUI refresh mapping so the ticker reruns only the visible tab's sources.
+
 ## Verification
 
 - `go test ./internal/config -run TestPrecedence` covers all four levels for at least two settings.
 - `WHA_DISABLE=dmi go run . report --dump` shows motherboard and memory fields as unavailable and the CPU fields unaffected.
 - `WHA_BCLK=100.0` changes the bus speed row and, through it, the multiplier row.
 - A malformed config file exits non-zero with the path and the parse error, rather than silently using defaults.
+- `report --dump` and the TUI show the CPU tab's Vendor frame once `CPU-01` is present, which proves the registry reaches the whole-model renderers.
+- The TUI refresh ticker runs the CPU collector only while the CPU tab is visible, proving the tab mapping covers the new collector.

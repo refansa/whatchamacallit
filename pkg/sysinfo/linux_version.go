@@ -24,18 +24,16 @@
 
 package sysinfo
 
-import (
-	"os"
-)
+// Reference documentation:
+// https://man7.org/linux/man-pages/man5/os-release.5.html
 
-// GetOSVersion retrieves the Linux OS version.
-func GetOSVersion() string {
+import "os"
+
+func GetOSName() string {
 	file, err := os.Open("/etc/os-release")
 	if err != nil {
-		// Fallback for very old systems
-		return "Linux (Unknown Distro)"
+		return "Linux"
 	}
 	defer file.Close()
-
 	return parseOSRelease(file)
 }

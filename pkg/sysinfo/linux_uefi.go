@@ -24,6 +24,9 @@
 
 package sysinfo
 
+// Reference documentation:
+// https://docs.kernel.org/filesystems/efivarfs.html
+
 import "os"
 
 // IsUEFIBoot reports whether the system was booted via UEFI firmware.

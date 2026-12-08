@@ -1,6 +1,6 @@
 # PLT-07: Dump and JSON output
 
-**Section:** Platform foundations · **Milestone:** M9 · **Status:** open
+**Section:** Platform foundations · **Milestone:** M9 · **Status:** done
 **Depends on:** PLT-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

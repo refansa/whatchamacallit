@@ -1,7 +1,7 @@
 # ABT-03: Version banner with dependency list
 
 **Section:** About tab · **Milestone:** M9 · **Status:** open
-**Depends on:** PLT-10 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Depends on:** PLT-10, ABT-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 

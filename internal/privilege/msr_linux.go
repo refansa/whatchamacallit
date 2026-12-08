@@ -24,6 +24,9 @@
 
 package privilege
 
+// Reference documentation:
+// https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/x86/kernel/msr.c
+
 import (
 	"encoding/binary"
 	"fmt"

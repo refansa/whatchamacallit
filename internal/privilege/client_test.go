@@ -77,9 +77,17 @@ func pipeClient(backend privilege.Backend) *privilege.Client {
 
 func TestClientRoundTrip(t *testing.T) {
 	backend := &fakeBackend{
-		msr:   0x1234567890ABCDEF,
-		pci:   []byte{0x86, 0x80, 0x00, 0x00},
-		smbus: []byte{0x12, 0x34},
+		msr: 0x1234567890ABCDEF,
+		pci: []byte{
+			0x86,
+			0x80,
+			0x00,
+			0x00,
+		},
+		smbus: []byte{
+			0x12,
+			0x34,
+		},
 	}
 	client := pipeClient(backend)
 
@@ -125,7 +133,9 @@ func TestClientRoundTrip(t *testing.T) {
 }
 
 func TestClientPropagatesBackendError(t *testing.T) {
-	client := pipeClient(&fakeBackend{err: errors.New("device busy")})
+	client := pipeClient(&fakeBackend{
+		err: errors.New("device busy"),
+	})
 
 	_, err := client.ReadMSR(0, 0)
 	if err == nil || err.Error() != "device busy" {
@@ -151,7 +161,7 @@ func TestUnsupportedDialerPropagates(t *testing.T) {
 	client := privilege.NewClientWithDialer(func() (net.Conn, error) {
 		return nil, privilege.ErrUnsupported
 	})
-	if _, err := client.ReadMSR(0, 0); err != privilege.ErrUnsupported {
+	if _, err := client.ReadMSR(0, 0); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Fatalf("err = %v, want ErrUnsupported", err)
 	}
 }

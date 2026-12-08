@@ -74,7 +74,7 @@ No test reads real hardware, and no test exercises a command. There is no golden
 
 ## Build and repo conventions
 
-`Makefile` has four targets: `build`, `run`, `addlicense`, `addlicense-check`. `addlicense` stamps an MIT header on every `.go` file and the repo enforces that convention by review. `go.mod` pins Go 1.26 and depends on Cobra 1.10.2 only.
+`Taskfile.yml` has three tasks: `build`, `addlicense`, `addlicense-check`. `addlicense` stamps an MIT header on every `.go` file and the repo enforces that convention by review. `go.mod` pins Go 1.26 and depends on Cobra 1.10.2 only.
 
 `.gitignore` already ignores `plan/`, so this directory never reaches a commit.
 

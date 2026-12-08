@@ -29,13 +29,24 @@ import (
 )
 
 func TestTreeShape(t *testing.T) {
-	d := model.Data{Tabs: []model.Tab{
-		{Name: "System", Frames: []model.Frame{
-			{Name: "System", Labels: []model.Label{
-				{Name: "Hostname", Value: model.Known("host")},
-			}},
-		}},
-	}}
+	d := model.Data{
+		Tabs: []model.Tab{
+			{
+				Name: "System",
+				Frames: []model.Frame{
+					{
+						Name: "System",
+						Labels: []model.Label{
+							{
+								Name:  "Hostname",
+								Value: model.Known("host"),
+							},
+						},
+					},
+				},
+			},
+		},
+	}
 	if len(d.Tabs) != 1 || len(d.Tabs[0].Frames) != 1 || len(d.Tabs[0].Frames[0].Labels) != 1 {
 		t.Fatal("tree shape did not survive construction")
 	}

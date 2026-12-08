@@ -35,7 +35,11 @@ type Value struct {
 }
 
 func Known(text string) Value {
-	return Value{Text: text, State: StateKnown, Kind: KindText}
+	return Value{
+		Text:  text,
+		State: StateKnown,
+		Kind:  KindText,
+	}
 }
 
 func KnownFlag(on bool) Value {
@@ -43,15 +47,27 @@ func KnownFlag(on bool) Value {
 	if on {
 		text = yesText
 	}
-	return Value{Text: text, State: StateKnown, Kind: KindFlag}
+	return Value{
+		Text:  text,
+		State: StateKnown,
+		Kind:  KindFlag,
+	}
 }
 
 func Unknown(detail string) Value {
-	return Value{State: StateUnknown, Kind: KindText, Detail: detail}
+	return Value{
+		State:  StateUnknown,
+		Kind:   KindText,
+		Detail: detail,
+	}
 }
 
 func Unavailable(detail string) Value {
-	return Value{State: StateUnavailable, Kind: KindText, Detail: detail}
+	return Value{
+		State:  StateUnavailable,
+		Kind:   KindText,
+		Detail: detail,
+	}
 }
 
 func (v Value) FlagOn() bool {

@@ -25,16 +25,17 @@ package collect
 import (
 	"context"
 	"os"
-	"runtime"
 
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/sysinfo"
 )
 
 type System struct {
-	Platform   string
-	OSVersion  func() string
+	OSName     func() string
+	Kernel     func() string
 	Hostname   func() (string, error)
+	Uptime     func() (uint64, error)
+	Memory     func() (sysinfo.Memory, error)
 	UEFIBoot   func() bool
 	SecureBoot func() bool
 	HVCI       func() bool
@@ -42,9 +43,11 @@ type System struct {
 
 func NewSystem() System {
 	return System{
-		Platform:   runtime.GOOS,
-		OSVersion:  sysinfo.GetOSVersion,
+		OSName:     sysinfo.GetOSName,
+		Kernel:     sysinfo.GetKernel,
 		Hostname:   os.Hostname,
+		Uptime:     sysinfo.GetUptime,
+		Memory:     sysinfo.GetMemory,
 		UEFIBoot:   sysinfo.IsUEFIBoot,
 		SecureBoot: sysinfo.IsSecureBoot,
 		HVCI:       sysinfo.IsHVCI,
@@ -56,61 +59,48 @@ func (c System) Name() string {
 }
 
 func (c System) Fill(ctx context.Context, d *model.Data) error {
-	frame := d.Tab("System").Frame("System")
-	frame.Set("Operating System Platform", model.Known(c.Platform))
-	frame.Set("Operating System Version", model.Known(c.OSVersion()))
+	var firstErr error
+
+	system := d.Tab("System").Frame("Operating System")
+	system.Set("Name", model.Known(c.OSName()))
+	system.Set("Kernel", model.Known(c.Kernel()))
 
 	hostname, err := c.Hostname()
 	if err != nil {
-		value := model.Value{}
-		value.Fail(err)
-		frame.Set("Machine Hostname", value)
-	} else {
-		frame.Set("Machine Hostname", model.Known(hostname))
-	}
-
-	frame.Set("UEFI Boot", model.KnownFlag(c.UEFIBoot()))
-	frame.Set("Secure Boot", model.KnownFlag(c.SecureBoot()))
-	frame.Set("HVCI (Windows Only)", model.KnownFlag(c.HVCI()))
-	return err
-}
-
-type User struct {
-	Current func() (*sysinfo.UserInfo, error)
-}
-
-func NewUser() User {
-	return User{Current: sysinfo.GetUserInfo}
-}
-
-func (c User) Name() string {
-	return "user"
-}
-
-func (c User) Fill(ctx context.Context, d *model.Data) error {
-	frame := d.Tab("User").Frame("User")
-	info, err := c.Current()
-	if err != nil {
-		for _, name := range userLabels {
-			value := model.Value{}
-			value.Fail(err)
-			frame.Set(name, value)
+		system.Set("Hostname", failed(err))
+		if firstErr == nil {
+			firstErr = err
 		}
-		return err
+	} else {
+		system.Set("Hostname", model.Known(hostname))
 	}
 
-	frame.Set("Username", model.Known(info.UserName))
-	frame.Set("Display Name", model.Known(info.DisplayName))
-	frame.Set("User ID (UID)", model.Known(info.UserID))
-	frame.Set("Group ID (GID)", model.Known(info.GroupID))
-	frame.Set("Home Directory", model.Known(info.HomeDirectory))
-	return nil
-}
+	seconds, err := c.Uptime()
+	if err != nil {
+		system.Set("Uptime", failed(err))
+		if firstErr == nil {
+			firstErr = err
+		}
+	} else {
+		system.Set("Uptime", model.Known(sysinfo.FormatUptime(seconds)))
+	}
 
-var userLabels = []string{
-	"Username",
-	"Display Name",
-	"User ID (UID)",
-	"Group ID (GID)",
-	"Home Directory",
+	memoryFrame := d.Tab("System").Frame("Memory")
+	memory, err := c.Memory()
+	if err != nil {
+		for _, name := range memoryLabels {
+			memoryFrame.Set(name, failed(err))
+		}
+		if firstErr == nil {
+			firstErr = err
+		}
+	} else {
+		fillMemory(memoryFrame, memory)
+	}
+
+	firmware := d.Tab("System").Frame("Firmware")
+	firmware.Set("UEFI Boot", model.KnownFlag(c.UEFIBoot()))
+	firmware.Set("Secure Boot", model.KnownFlag(c.SecureBoot()))
+	firmware.Set("HVCI (Windows Only)", model.KnownFlag(c.HVCI()))
+	return firstErr
 }

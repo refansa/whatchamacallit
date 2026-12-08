@@ -24,46 +24,30 @@
 
 package sysinfo
 
+// Reference documentation:
+// https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-osversioninfoexw
+
 import (
-	"fmt"
 	"syscall"
 	"unsafe"
 )
 
-// OSVERSIONINFOEXW structure for the Windows API
-type OSVERSIONINFOEXW struct {
+type osVersionInfoExW struct {
 	osVersionInfoSize uint32
 	majorVersion      uint32
 	minorVersion      uint32
 	buildNumber       uint32
-	platformId        uint32
+	platformID        uint32
 	csdVersion        [128]uint16
 }
 
-// GetOSVersion retrieves the Windows OS version.
-func GetOSVersion() string {
-	mod := syscall.NewLazyDLL("ntdll.dll")
-	proc := mod.NewProc("RtlGetVersion")
+func versionInformation() osVersionInfoExW {
+	module := syscall.NewLazyDLL("ntdll.dll")
+	proc := module.NewProc("RtlGetVersion")
 
-	var info OSVERSIONINFOEXW
-	info.osVersionInfoSize = uint32(unsafe.Sizeof(info))
-
-	// Call RtlGetVersion
-	proc.Call(uintptr(unsafe.Pointer(&info)))
-
-	windowsVersion := "unknown"
-	if info.majorVersion == 10 {
-		if info.buildNumber >= 22000 {
-			windowsVersion = "Windows 11"
-		} else {
-			windowsVersion = "Windows 10"
-		}
+	info := osVersionInfoExW{
+		osVersionInfoSize: uint32(unsafe.Sizeof(osVersionInfoExW{})),
 	}
-
-	return fmt.Sprintf("%s %d.%d.%d",
-		windowsVersion,
-		info.majorVersion,
-		info.minorVersion,
-		info.buildNumber,
-	)
+	proc.Call(uintptr(unsafe.Pointer(&info)))
+	return info
 }

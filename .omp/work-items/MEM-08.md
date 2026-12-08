@@ -1,6 +1,6 @@
 # MEM-08: Voltage composite
 
-**Section:** Memory tab · **Milestone:** M5 · **Status:** open
+**Section:** Memory tab · **Milestone:** M5 · **Status:** done
 **Depends on:** MEM-07 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

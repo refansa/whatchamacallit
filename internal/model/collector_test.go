@@ -51,14 +51,22 @@ func (s stub) Fill(ctx context.Context, d *model.Data) error {
 func TestRunContinuesAfterFailure(t *testing.T) {
 	calls := 0
 	collectors := []model.Collector{
-		stub{name: "first", calls: &calls, fill: func(d *model.Data) error {
-			d.Tab("A").Frame("A").Set("one", model.Known("1"))
-			return errors.New("boom")
-		}},
-		stub{name: "second", calls: &calls, fill: func(d *model.Data) error {
-			d.Tab("A").Frame("A").Set("two", model.Known("2"))
-			return nil
-		}},
+		stub{
+			name:  "first",
+			calls: &calls,
+			fill: func(d *model.Data) error {
+				d.Tab("A").Frame("A").Set("one", model.Known("1"))
+				return errors.New("boom")
+			},
+		},
+		stub{
+			name:  "second",
+			calls: &calls,
+			fill: func(d *model.Data) error {
+				d.Tab("A").Frame("A").Set("two", model.Known("2"))
+				return nil
+			},
+		},
 	}
 
 	d := &model.Data{}
@@ -77,8 +85,14 @@ func TestRunContinuesAfterFailure(t *testing.T) {
 
 func TestRunWithEveryCollectorFailing(t *testing.T) {
 	collectors := []model.Collector{
-		stub{name: "a", fill: func(d *model.Data) error { return errors.New("a") }},
-		stub{name: "b", fill: func(d *model.Data) error { return errors.New("b") }},
+		stub{
+			name: "a",
+			fill: func(d *model.Data) error { return errors.New("a") },
+		},
+		stub{
+			name: "b",
+			fill: func(d *model.Data) error { return errors.New("b") },
+		},
 	}
 
 	d := &model.Data{}

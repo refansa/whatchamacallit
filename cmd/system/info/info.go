@@ -37,7 +37,7 @@ var InfoCmd = &cobra.Command{
 	Use:     "info",
 	Short:   shortMessage,
 	Long:    longMessage,
-	Version: version.Version,
+	Version: version.Version(),
 	RunE:    run,
 }
 
@@ -55,5 +55,9 @@ func runWith(cmd *cobra.Command, collectors []model.Collector) error {
 }
 
 func defaultCollectors() []model.Collector {
-	return []model.Collector{collect.NewSystem(), collect.NewUser()}
+	return []model.Collector{
+		collect.NewSystem(),
+		collect.NewUser(),
+		collect.NewAbout(),
+	}
 }

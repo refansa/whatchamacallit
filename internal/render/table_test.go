@@ -37,23 +37,39 @@ func sample() *model.Data {
 		Tabs: []model.Tab{
 			{
 				Name: "System",
-				Frames: []model.Frame{{
-					Name: "System",
-					Labels: []model.Label{
-						{Name: "Operating System Platform", Value: model.Known("linux")},
-						{Name: "Secure Boot", Value: model.KnownFlag(true)},
-						{Name: "HVCI", Value: model.KnownFlag(false)},
+				Frames: []model.Frame{
+					{
+						Name: "System",
+						Labels: []model.Label{
+							{
+								Name:  "Operating System Platform",
+								Value: model.Known("linux"),
+							},
+							{
+								Name:  "Secure Boot",
+								Value: model.KnownFlag(true),
+							},
+							{
+								Name:  "HVCI",
+								Value: model.KnownFlag(false),
+							},
+						},
 					},
-				}},
+				},
 			},
 			{
 				Name: "User",
-				Frames: []model.Frame{{
-					Name: "User",
-					Labels: []model.Label{
-						{Name: "Username", Value: model.Known("jdoe")},
+				Frames: []model.Frame{
+					{
+						Name: "User",
+						Labels: []model.Label{
+							{
+								Name:  "Username",
+								Value: model.Known("jdoe"),
+							},
+						},
 					},
-				}},
+				},
 			},
 		},
 	}
@@ -106,17 +122,32 @@ func TestTableRendersFlagsAsWordsWhenPlain(t *testing.T) {
 }
 
 func TestTableRendersFailureStatesDistinctly(t *testing.T) {
-	data := &model.Data{Tabs: []model.Tab{{
-		Name: "T",
-		Frames: []model.Frame{{
-			Name: "T",
-			Labels: []model.Label{
-				{Name: "Known", Value: model.Known("v")},
-				{Name: "Unknown", Value: model.Unknown("read failed")},
-				{Name: "Unavailable", Value: model.Unavailable("no source")},
+	data := &model.Data{
+		Tabs: []model.Tab{
+			{
+				Name: "T",
+				Frames: []model.Frame{
+					{
+						Name: "T",
+						Labels: []model.Label{
+							{
+								Name:  "Known",
+								Value: model.Known("v"),
+							},
+							{
+								Name:  "Unknown",
+								Value: model.Unknown("read failed"),
+							},
+							{
+								Name:  "Unavailable",
+								Value: model.Unavailable("no source"),
+							},
+						},
+					},
+				},
 			},
-		}},
-	}}}
+		},
+	}
 
 	table := render.NewTable(data)
 	table.NoColor = true
@@ -169,7 +200,15 @@ func TestTable_Fprint_RendersTitle(t *testing.T) {
 	table := &render.Table{
 		NoColor: true,
 		Sections: []render.Section{
-			{Title: "My Section", Rows: []render.Row{{Label: "key", Value: model.Known("value")}}},
+			{
+				Title: "My Section",
+				Rows: []render.Row{
+					{
+						Label: "key",
+						Value: model.Known("value"),
+					},
+				},
+			},
 		},
 	}
 
@@ -186,7 +225,15 @@ func TestTable_Fprint_RendersLabelAndStringValue(t *testing.T) {
 	table := &render.Table{
 		NoColor: true,
 		Sections: []render.Section{
-			{Title: "S", Rows: []render.Row{{Label: "Hostname", Value: model.Known("myhost")}}},
+			{
+				Title: "S",
+				Rows: []render.Row{
+					{
+						Label: "Hostname",
+						Value: model.Known("myhost"),
+					},
+				},
+			},
 		},
 	}
 
@@ -204,8 +251,18 @@ func TestTable_Fprint_RendersLabelAndStringValue(t *testing.T) {
 
 func TestTable_Fprint_RendersBoolTrue(t *testing.T) {
 	table := &render.Table{
-		NoColor:  true,
-		Sections: []render.Section{{Title: "S", Rows: []render.Row{{Label: "Flag", Value: model.KnownFlag(true)}}}},
+		NoColor: true,
+		Sections: []render.Section{
+			{
+				Title: "S",
+				Rows: []render.Row{
+					{
+						Label: "Flag",
+						Value: model.KnownFlag(true),
+					},
+				},
+			},
+		},
 	}
 
 	var buf bytes.Buffer
@@ -218,8 +275,18 @@ func TestTable_Fprint_RendersBoolTrue(t *testing.T) {
 
 func TestTable_Fprint_RendersBoolFalse(t *testing.T) {
 	table := &render.Table{
-		NoColor:  true,
-		Sections: []render.Section{{Title: "S", Rows: []render.Row{{Label: "Flag", Value: model.KnownFlag(false)}}}},
+		NoColor: true,
+		Sections: []render.Section{
+			{
+				Title: "S",
+				Rows: []render.Row{
+					{
+						Label: "Flag",
+						Value: model.KnownFlag(false),
+					},
+				},
+			},
+		},
 	}
 
 	var buf bytes.Buffer
@@ -234,8 +301,24 @@ func TestTable_Fprint_BlankLineBetweenSections(t *testing.T) {
 	table := &render.Table{
 		NoColor: true,
 		Sections: []render.Section{
-			{Title: "A", Rows: []render.Row{{Label: "x", Value: model.Known("1")}}},
-			{Title: "B", Rows: []render.Row{{Label: "y", Value: model.Known("2")}}},
+			{
+				Title: "A",
+				Rows: []render.Row{
+					{
+						Label: "x",
+						Value: model.Known("1"),
+					},
+				},
+			},
+			{
+				Title: "B",
+				Rows: []render.Row{
+					{
+						Label: "y",
+						Value: model.Known("2"),
+					},
+				},
+			},
 		},
 	}
 
@@ -254,8 +337,14 @@ func TestTable_Fprint_LabelsAligned(t *testing.T) {
 			{
 				Title: "S",
 				Rows: []render.Row{
-					{Label: "Short", Value: model.Known("XVAL")},
-					{Label: "Much Longer Label", Value: model.Known("YVAL")},
+					{
+						Label: "Short",
+						Value: model.Known("XVAL"),
+					},
+					{
+						Label: "Much Longer Label",
+						Value: model.Known("YVAL"),
+					},
 				},
 			},
 		},
@@ -286,7 +375,15 @@ func TestTable_Fprint_BoxLinesHaveEqualWidth(t *testing.T) {
 	table := &render.Table{
 		NoColor: true,
 		Sections: []render.Section{
-			{Title: "S", Rows: []render.Row{{Label: label, Value: model.Known("v")}}},
+			{
+				Title: "S",
+				Rows: []render.Row{
+					{
+						Label: label,
+						Value: model.Known("v"),
+					},
+				},
+			},
 		},
 	}
 
@@ -315,10 +412,22 @@ func TestTable_Fprint_BoxWidthWithMixedValues(t *testing.T) {
 			{
 				Title: "Mixed",
 				Rows: []render.Row{
-					{Label: "Long", Value: model.Known("a much longer value")},
-					{Label: "Flag on", Value: model.KnownFlag(true)},
-					{Label: "Flag off", Value: model.KnownFlag(false)},
-					{Label: "Empty", Value: model.Unknown("read failed")},
+					{
+						Label: "Long",
+						Value: model.Known("a much longer value"),
+					},
+					{
+						Label: "Flag on",
+						Value: model.KnownFlag(true),
+					},
+					{
+						Label: "Flag off",
+						Value: model.KnownFlag(false),
+					},
+					{
+						Label: "Empty",
+						Value: model.Unknown("read failed"),
+					},
 				},
 			},
 		},
@@ -337,15 +446,38 @@ func TestTable_Fprint_BoxWidthWithMixedValues(t *testing.T) {
 }
 
 func TestTableRendersEveryFrameInOrder(t *testing.T) {
-	data := &model.Data{Tabs: []model.Tab{
-		{Name: "Memory", Frames: []model.Frame{
-			model.DIMMFrame(0, []model.Label{{Name: "Size", Value: model.Known("16 GB")}}),
-			model.DIMMFrame(1, []model.Label{{Name: "Size", Value: model.Known("8 GB")}}),
-		}},
-		{Name: "Graphics", Frames: []model.Frame{
-			model.CardFrame(0, []model.Label{{Name: "Model", Value: model.Known("A750")}}),
-		}},
-	}}
+	data := &model.Data{
+		Tabs: []model.Tab{
+			{
+				Name: "Memory",
+				Frames: []model.Frame{
+					model.DIMMFrame(0, []model.Label{
+						{
+							Name:  "Size",
+							Value: model.Known("16 GB"),
+						},
+					}),
+					model.DIMMFrame(1, []model.Label{
+						{
+							Name:  "Size",
+							Value: model.Known("8 GB"),
+						},
+					}),
+				},
+			},
+			{
+				Name: "Graphics",
+				Frames: []model.Frame{
+					model.CardFrame(0, []model.Label{
+						{
+							Name:  "Model",
+							Value: model.Known("A750"),
+						},
+					}),
+				},
+			},
+		},
+	}
 
 	table := render.NewTable(data)
 	table.NoColor = true
@@ -355,7 +487,11 @@ func TestTableRendersEveryFrameInOrder(t *testing.T) {
 	out := buf.String()
 
 	previous := -1
-	for _, heading := range []string{"Memory: Stick 0", "Memory: Stick 1", "Graphics: Card 0"} {
+	for _, heading := range []string{
+		"Memory: Stick 0",
+		"Memory: Stick 1",
+		"Graphics: Card 0",
+	} {
 		index := strings.Index(out, heading)
 		if index < 0 {
 			t.Fatalf("heading %q missing from output:\n%s", heading, out)
@@ -371,7 +507,13 @@ func TestTableRendersEveryFrameInOrder(t *testing.T) {
 }
 
 func TestTableSkipsTabWithoutFrames(t *testing.T) {
-	data := &model.Data{Tabs: []model.Tab{{Name: "Empty"}}}
+	data := &model.Data{
+		Tabs: []model.Tab{
+			{
+				Name: "Empty",
+			},
+		},
+	}
 
 	table := render.NewTable(data)
 	table.NoColor = true

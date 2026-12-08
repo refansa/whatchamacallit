@@ -1,0 +1,96 @@
+[
+  {
+    "tab": "CPU",
+    "frames": [
+      {
+        "frame": "Processor",
+        "labels": [
+          {
+            "label": "Vendor",
+            "value": "GenuineIntel",
+            "state": "known"
+          },
+          {
+            "label": "Instructions",
+            "value": "MMX (+), SSE, SSE2",
+            "state": "known"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tab": "Caches",
+    "frames": []
+  },
+  {
+    "tab": "Motherboard",
+    "frames": []
+  },
+  {
+    "tab": "Memory",
+    "frames": []
+  },
+  {
+    "tab": "System",
+    "frames": [
+      {
+        "frame": "System",
+        "labels": [
+          {
+            "label": "Operating System Platform",
+            "value": "linux",
+            "state": "known"
+          },
+          {
+            "label": "Machine Hostname",
+            "value": "",
+            "state": "unknown"
+          },
+          {
+            "label": "UEFI Boot",
+            "value": "yes",
+            "state": "known"
+          },
+          {
+            "label": "Secure Boot",
+            "value": "no",
+            "state": "known"
+          },
+          {
+            "label": "HVCI (Windows Only)",
+            "value": "",
+            "state": "unavailable"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tab": "Graphics",
+    "frames": []
+  },
+  {
+    "tab": "Bench",
+    "frames": []
+  },
+  {
+    "tab": "About",
+    "frames": []
+  },
+  {
+    "tab": "User",
+    "frames": [
+      {
+        "frame": "User",
+        "labels": [
+          {
+            "label": "Username",
+            "value": "user",
+            "state": "known"
+          }
+        ]
+      }
+    ]
+  }
+]

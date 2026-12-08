@@ -25,7 +25,12 @@ package cmd
 import (
 	"os"
 
+	"github.com/refansa/whatchamacallit/cmd/cpu"
+	"github.com/refansa/whatchamacallit/cmd/memory"
+	"github.com/refansa/whatchamacallit/cmd/motherboard"
+	"github.com/refansa/whatchamacallit/cmd/report"
 	"github.com/refansa/whatchamacallit/cmd/system"
+	"github.com/refansa/whatchamacallit/cmd/tui"
 	"github.com/refansa/whatchamacallit/internal/version"
 	"github.com/spf13/cobra"
 )
@@ -38,7 +43,7 @@ var rootCmd = &cobra.Command{
 	Use:     "whatchamacallit",
 	Short:   shortMessage,
 	Long:    longMessage,
-	Version: version.Version,
+	Version: version.Version(),
 }
 
 func Execute() {
@@ -50,4 +55,13 @@ func Execute() {
 
 func init() {
 	rootCmd.AddCommand(system.SystemCmd)
+	rootCmd.AddCommand(report.ReportCmd)
+	rootCmd.AddCommand(tui.TuiCmd)
+	rootCmd.AddCommand(cpu.CpuCmd)
+	rootCmd.AddCommand(motherboard.MotherboardCmd)
+	rootCmd.AddCommand(memory.MemoryCmd)
+	rootCmd.PersistentFlags().Int("type", 0, "select the CPU type index")
+	rootCmd.PersistentFlags().Int("core", 0, "select the CPU core index for per-core readings")
+	rootCmd.PersistentFlags().Int("stick", 0, "select the memory stick index")
+	rootCmd.PersistentFlags().Int("gpu", 0, "select the graphic card index")
 }

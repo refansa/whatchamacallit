@@ -9,8 +9,6 @@ The stupid system monitoring tool. Displays basic system information from the co
 ## Build
 
 ```bash
-make build        # outputs binary to bin/whatchamacallit
-# or
 go build -o bin/whatchamacallit .
 ```
 
@@ -19,37 +17,68 @@ go build -o bin/whatchamacallit .
 ```bash
 # Display system information
 whatchamacallit system info
+
+# Print the data model as a tree, as JSON, or as a static HTML page
+whatchamacallit report --dump
+whatchamacallit report --json
+whatchamacallit report --html report.html
+
+# Browse the data in a full screen text interface
+whatchamacallit tui
 ```
 
 Example output (Linux):
 
 ```text
-╭─ System ──────────────────────────────────────╮
-│  Operating System Platform  linux             │
-│  Operating System Version   Ubuntu 24.04 LTS  │
-│  Machine Hostname           mymachine         │
-│  UEFI Boot                  yes               │
-│  Secure Boot                no                │
-│  HVCI (Windows Only)        no                │
-╰───────────────────────────────────────────────╯
+╭─ System: Operating System ─────────────────────────╮
+│  Name      Fedora Linux 45 (Workstation Edition)   │
+│  Kernel    Linux 7.3.4-300.fc45.x86_64             │
+│  Hostname  OFFICE-PC                               │
+│  Uptime    0 days, 1 hours, 12 minutes, 6 seconds  │
+╰────────────────────────────────────────────────────╯
+
+╭─ System: Memory ─────────────────╮
+│  Used     11.19 GiB / 15.48 GiB  │
+│  Buffers   0.00 GiB / 15.48 GiB  │
+│  Cached    4.67 GiB / 15.48 GiB  │
+│  Free      0.27 GiB / 15.48 GiB  │
+│  Swap     4.06 GiB / 8.00 GiB    │
+╰──────────────────────────────────╯
+
+╭─ System: Firmware ─────────╮
+│  UEFI Boot            yes  │
+│  Secure Boot          no   │
+│  HVCI (Windows Only)  no   │
+╰────────────────────────────╯
 
 ╭─ User ───────────────────────╮
-│  Username        jdoe        │
-│  Display Name    John Doe    │
+│  Username        user        │
+│  Display Name    user        │
 │  User ID (UID)   1000        │
 │  Group ID (GID)  1000        │
-│  Home Directory  /home/jdoe  │
+│  Home Directory  /home/user  │
 ╰──────────────────────────────╯
-```
 
-Boolean fields render as `yes` / `no`, coloured green and red.
+╭─ About ───────────────────────────────────────────────╮
+│  Version  v0.1.0-dev                                  │
+│  Author   Muhammad Refansa Ali Muzky                  │
+│  Site     https://github.com/refansa/whatchamacallit  │
+╰───────────────────────────────────────────────────────╯
+
+╭─ About: License ─────────────────────────────────────────────────╮
+│  Copyright  Copyright (c) 2026 Muhammad Refansa Ali Muzky        │
+│  License    This software is distributed under the terms of MIT  │
+│  Warranty   This program comes with ABSOLUTELY NO WARRANTY       │
+╰──────────────────────────────────────────────────────────────────╯
+```
 
 ## Development
 
 ```bash
-make run              # run without building
-go build ./...        # verify the whole codebase compiles
-go test ./...         # run all tests
+go build ./... # verify whether the whole codebase compiles
+go test ./...  # run all tests
+task lint      # run lint check
+task fmt       # run lint format
 ```
 
 ## License

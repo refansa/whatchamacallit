@@ -22,9 +22,28 @@
 
 package format
 
-var binaryUnits = []string{"B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"}
+// Reference documentation:
+// https://physics.nist.gov/cuu/Units/binary.html
 
-var siUnits = []string{"B", "kB", "MB", "GB", "TB", "PB", "EB"}
+var binaryUnits = []string{
+	"B",
+	"KiB",
+	"MiB",
+	"GiB",
+	"TiB",
+	"PiB",
+	"EiB",
+}
+
+var siUnits = []string{
+	"B",
+	"kB",
+	"MB",
+	"GB",
+	"TB",
+	"PB",
+	"EB",
+}
 
 func Binary(bytes uint64) (float64, string) {
 	index := 0
@@ -35,7 +54,15 @@ func Binary(bytes uint64) (float64, string) {
 }
 
 func SI(bytes uint64) (float64, string) {
-	divisors := [...]uint64{1, 1e3, 1e6, 1e9, 1e12, 1e15, 1e18}
+	divisors := [...]uint64{
+		1,
+		1e3,
+		1e6,
+		1e9,
+		1e12,
+		1e15,
+		1e18,
+	}
 	index := 0
 	for index+1 < len(siUnits) && bytes >= divisors[index+1] {
 		index++

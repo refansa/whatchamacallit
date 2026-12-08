@@ -1,6 +1,6 @@
 # SYS-04: Memory used, buffers, cached, free
 
-**Section:** System tab · **Milestone:** M1 · **Status:** open
+**Section:** System tab · **Milestone:** M1 · **Status:** done
 **Depends on:** PLT-03 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

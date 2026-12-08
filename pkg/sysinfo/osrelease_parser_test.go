@@ -71,9 +71,9 @@ PRETTY_NAME="Debian GNU/Linux 12"
 			want: "Debian GNU/Linux 12",
 		},
 		{
-			name: "value with equals sign is preserved",
+			name:    "value with equals sign is preserved",
 			content: `PRETTY_NAME="A=B Distro"`,
-			want: "A=B Distro",
+			want:    "A=B Distro",
 		},
 	}
 

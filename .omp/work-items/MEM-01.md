@@ -1,7 +1,7 @@
 # MEM-01: Per-stick manufacturer and DIMM frames
 
-**Section:** Memory tab · **Milestone:** M5 · **Status:** open
-**Depends on:** PLT-04 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Section:** Memory tab · **Milestone:** M5 · **Status:** done
+**Depends on:** PLT-04, MB-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 
@@ -15,8 +15,11 @@ The Memory tab builds one frame per occupied DIMM. This item adds the frame cons
 4. On Windows, enumerate `Win32_PhysicalMemory`, read `Manufacturer`, `DeviceLocator`, and `Capacity`, and skip zero-capacity entries.
 5. Build frames through `model.DIMMFrame` so the `Stick 1` labels match CPU-X.
 
+6. Add `cmd/memory/memory.go` with a `memory` Cobra command that runs the collectors backing the Memory tab and renders only that tab through the table renderer.
+
 ## Verification
 
 - A DMI fixture with two occupied and two empty slots asserts exactly two frames.
 - A fixture where every slot is empty asserts the Memory tab is hidden, matching CPU-X’s page-visibility rule.
 - Live comparison against `dmidecode -t 17` and `Get-CimInstance Win32_PhysicalMemory`.
+- `go run . memory` renders only the Memory tab.
