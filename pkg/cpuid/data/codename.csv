@@ -1,0 +1,34 @@
+vendor,family,model,pattern,name,technology
+Intel,0x6,0x8E,i7-8,Core i7 (Kaby Lake-R),14+ nm
+Intel,0x6,0x8E,i5-8,Core i5 (Kaby Lake-R),14+ nm
+Intel,0x6,0x8E,i3-8,Core i3 (Kaby Lake-R),14+ nm
+Intel,0x6,0x8E,i7-7,Core i7 (Kaby Lake-U),14+ nm
+Intel,0x6,0x8E,i5-7,Core i5 (Kaby Lake-U),14+ nm
+Intel,0x6,0x9E,i7-7,Core i7 (Kaby Lake),14+ nm
+Intel,0x6,0x9E,i5-7,Core i5 (Kaby Lake),14+ nm
+Intel,0x6,0x9E,i7-8,Core i7 (Coffee Lake-S),14++ nm
+Intel,0x6,0x9E,i5-8,Core i5 (Coffee Lake-S),14++ nm
+Intel,0x6,0x9E,i9-9,Core i9 (Coffee Lake-S),14++ nm
+Intel,0x6,0xA5,i7-10,Core i7 (Comet Lake-S),14++ nm
+Intel,0x6,0xA5,i9-10,Core i9 (Comet Lake-S),14++ nm
+Intel,0x6,0xA6,i7-10,Core i7 (Comet Lake-U),14++ nm
+Intel,0x6,0x7D,i7-10,Core i7 (Ice Lake-U),10 nm
+Intel,0x6,0x7E,i7-10,Core i7 (Ice Lake-Y),10 nm
+Intel,0x6,0x8C,i7-11,Core i7 (Tiger Lake-U),10 nm
+Intel,0x6,0x97,i7-12,Core i7 (Alder Lake-S),Intel 7
+Intel,0x6,0x97,i9-12,Core i9 (Alder Lake-S),Intel 7
+Intel,0x6,0x9A,i7-12,Core i7 (Alder Lake-P),Intel 7
+Intel,0x6,0xB7,i7-13,Core i7 (Raptor Lake-S),Intel 7
+Intel,0x6,0xBA,i7-13,Core i7 (Raptor Lake-P),Intel 7
+AMD,0x17,0x01,Ryzen 7 1,Ryzen 7 (Summit Ridge),GF 14LP
+AMD,0x17,0x08,Ryzen 7 2,Ryzen 7 (Pinnacle Ridge),GF 12LP
+AMD,0x17,0x08,Ryzen 5 2,Ryzen 5 (Pinnacle Ridge),GF 12LP
+AMD,0x17,0x71,Ryzen 5 3,Ryzen 5 (Matisse),TSMC N7FF
+AMD,0x17,0x71,Ryzen 7 3,Ryzen 7 (Matisse),TSMC N7FF
+AMD,0x19,0x21,Ryzen 7 5,Ryzen 7 (Vermeer),TSMC N7FF
+AMD,0x19,0x21,Ryzen 5 5,Ryzen 5 (Vermeer),TSMC N7FF
+AMD,0x19,0x61,Ryzen 7 7,Ryzen 7 (Raphael),TSMC N5
+AMD,0x19,0x61,Ryzen 5 7,Ryzen 5 (Raphael),TSMC N5
+AMD,0x1A,0x44,Ryzen 7 9,Ryzen 7 (Granite Ridge),TSMC N4
+AMD,0x10,0x04,Phenom(tm) II,Phenom II X4 (Deneb),45 nm
+AMD,0x10,0x05,Phenom(tm) II,Phenom II X4 (Deneb),45 nm

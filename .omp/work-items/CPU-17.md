@@ -1,7 +1,7 @@
 # CPU-17: Core Speed label
 
 **Section:** CPU tab · **Milestone:** M3 · **Status:** open
-**Depends on:** PLT-06 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Depends on:** PLT-06, CPU-14 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 

@@ -33,22 +33,46 @@ func TestParseSecureBootVar(t *testing.T) {
 		{
 			name: "secure boot enabled",
 			//        attrs (4 bytes)        value
-			data: []byte{0x06, 0x00, 0x00, 0x00, 0x01},
+			data: []byte{
+				0x06,
+				0x00,
+				0x00,
+				0x00,
+				0x01,
+			},
 			want: true,
 		},
 		{
 			name: "secure boot disabled",
-			data: []byte{0x06, 0x00, 0x00, 0x00, 0x00},
+			data: []byte{
+				0x06,
+				0x00,
+				0x00,
+				0x00,
+				0x00,
+			},
 			want: false,
 		},
 		{
 			name: "more than 5 bytes, enabled",
-			data: []byte{0x06, 0x00, 0x00, 0x00, 0x01, 0xFF},
+			data: []byte{
+				0x06,
+				0x00,
+				0x00,
+				0x00,
+				0x01,
+				0xFF,
+			},
 			want: true,
 		},
 		{
 			name: "exactly 4 bytes (too short)",
-			data: []byte{0x06, 0x00, 0x00, 0x00},
+			data: []byte{
+				0x06,
+				0x00,
+				0x00,
+				0x00,
+			},
 			want: false,
 		},
 		{

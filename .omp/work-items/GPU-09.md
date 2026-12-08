@@ -1,7 +1,7 @@
 # GPU-09: Temperature, usage, voltage, and power
 
 **Section:** Graphics tab · **Milestone:** M7 · **Status:** open
-**Depends on:** PLT-05 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Depends on:** PLT-05, GPU-01, GPU-03 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 

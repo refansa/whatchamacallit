@@ -6,8 +6,8 @@ bin/
 *.so
 
 # Project specific files.
-plan/
-work-items/
+./plan/
+./work-items/
 
 # IDE artifacts.
 .vscode/

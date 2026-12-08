@@ -27,12 +27,46 @@ type Tab struct {
 	Frames []Frame
 }
 
+var tabOrder = []string{
+	"CPU",
+	"Caches",
+	"Motherboard",
+	"Memory",
+	"System",
+	"Graphics",
+	"Bench",
+	"About",
+}
+
+func OrderedTabs(d *Data) []Tab {
+	tabs := make([]Tab, 0, len(tabOrder)+len(d.Tabs))
+	seen := make(map[string]bool, len(d.Tabs))
+	for _, name := range tabOrder {
+		tab := Tab{
+			Name: name,
+		}
+		if existing := d.findTab(name); existing != nil {
+			tab = *existing
+		}
+		tabs = append(tabs, tab)
+		seen[name] = true
+	}
+	for _, tab := range d.Tabs {
+		if !seen[tab.Name] {
+			tabs = append(tabs, tab)
+		}
+	}
+	return tabs
+}
+
 func (t *Tab) Frame(name string) *Frame {
 	for i := range t.Frames {
 		if t.Frames[i].Name == name {
 			return &t.Frames[i]
 		}
 	}
-	t.Frames = append(t.Frames, Frame{Name: name})
+	t.Frames = append(t.Frames, Frame{
+		Name: name,
+	})
 	return &t.Frames[len(t.Frames)-1]
 }

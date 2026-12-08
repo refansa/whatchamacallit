@@ -1,6 +1,6 @@
 # ABT-01: Version, author, and site
 
-**Section:** About tab · **Milestone:** M9 · **Status:** open
+**Section:** About tab · **Milestone:** M9 · **Status:** done
 **Depends on:** PLT-07 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

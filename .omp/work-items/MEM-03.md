@@ -1,6 +1,6 @@
 # MEM-03: Type and Type Detail
 
-**Section:** Memory tab · **Milestone:** M5 · **Status:** open
+**Section:** Memory tab · **Milestone:** M5 · **Status:** done
 **Depends on:** MEM-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

@@ -26,6 +26,7 @@ package privilege
 
 import (
 	"bytes"
+	"errors"
 	"testing"
 )
 
@@ -34,10 +35,22 @@ func TestSMBusSizeFor(t *testing.T) {
 		bytes int
 		want  int32
 	}{
-		{1, smbusByteData},
-		{2, smbusWordData},
-		{3, smbusBlockData},
-		{32, smbusBlockData},
+		{
+			1,
+			smbusByteData,
+		},
+		{
+			2,
+			smbusWordData,
+		},
+		{
+			3,
+			smbusBlockData,
+		},
+		{
+			32,
+			smbusBlockData,
+		},
 	}
 	for _, tt := range tests {
 		if got := smbusSizeFor(tt.bytes); got != tt.want {
@@ -47,36 +60,64 @@ func TestSMBusSizeFor(t *testing.T) {
 }
 
 func TestSMBusResultByteAndWord(t *testing.T) {
-	byteArgs := smbusIoctlData{size: smbusByteData, data: [smbusBufferLen]byte{0x12}}
-	if got, err := smbusResult(byteArgs); err != nil || !bytes.Equal(got, []byte{0x12}) {
+	byteArgs := smbusIoctlData{
+		size: smbusByteData,
+		data: [smbusBufferLen]byte{
+			0x12,
+		},
+	}
+	if got, err := smbusResult(byteArgs); err != nil || !bytes.Equal(got, []byte{
+		0x12,
+	}) {
 		t.Errorf("byte result = %v, %v", got, err)
 	}
 
-	wordArgs := smbusIoctlData{size: smbusWordData, data: [smbusBufferLen]byte{0x34, 0x12}}
-	if got, err := smbusResult(wordArgs); err != nil || !bytes.Equal(got, []byte{0x34, 0x12}) {
+	wordArgs := smbusIoctlData{
+		size: smbusWordData,
+		data: [smbusBufferLen]byte{
+			0x34,
+			0x12,
+		},
+	}
+	if got, err := smbusResult(wordArgs); err != nil || !bytes.Equal(got, []byte{
+		0x34,
+		0x12,
+	}) {
 		t.Errorf("word result = %v, %v", got, err)
 	}
 }
 
 func TestSMBusResultBlock(t *testing.T) {
-	args := smbusIoctlData{size: smbusBlockData}
+	args := smbusIoctlData{
+		size: smbusBlockData,
+	}
 	args.data[0] = 3
-	copy(args.data[1:], []byte{0xAA, 0xBB, 0xCC})
+	copy(args.data[1:], []byte{
+		0xAA,
+		0xBB,
+		0xCC,
+	})
 
 	got, err := smbusResult(args)
 	if err != nil {
 		t.Fatalf("block result: %v", err)
 	}
-	if !bytes.Equal(got, []byte{0xAA, 0xBB, 0xCC}) {
+	if !bytes.Equal(got, []byte{
+		0xAA,
+		0xBB,
+		0xCC,
+	}) {
 		t.Errorf("block result = %v", got)
 	}
 }
 
 func TestSMBusResultRejectsOversizedBlock(t *testing.T) {
-	args := smbusIoctlData{size: smbusBlockData}
+	args := smbusIoctlData{
+		size: smbusBlockData,
+	}
 	args.data[0] = smbusBlockMax + 1
 
-	if _, err := smbusResult(args); err != ErrProtocol {
+	if _, err := smbusResult(args); !errors.Is(err, ErrProtocol) {
 		t.Fatalf("err = %v, want ErrProtocol", err)
 	}
 }

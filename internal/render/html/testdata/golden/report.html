@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>System report</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 2rem auto;
+            max-width: 60rem;
+            color: #1f2328;
+            background: #ffffff;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            border-bottom: 1px solid #d0d7de;
+            padding-bottom: 0.25rem;
+            margin-top: 2rem;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.2rem 0.5rem;
+            vertical-align: top;
+        }
+
+        th {
+            font-weight: 500;
+            color: #57606a;
+            width: 30%;
+        }
+
+        tr.unknown td {
+            color: #57606a;
+        }
+
+        tr.unavailable td {
+            color: #8c959f;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>System report</h1>
+        <section>
+            <h2>CPU</h2>
+            <h3>Processor</h3>
+            <table>
+                <tr class="known">
+                    <th>Vendor</th>
+                    <td>GenuineIntel</td>
+                </tr>
+                <tr class="known">
+                    <th>Instructions</th>
+                    <td>MMX (&#43;), SSE, SSE2</td>
+                </tr>
+                </table>
+            
+        </section>
+        <section>
+            <h2>Caches</h2>
+            
+        </section>
+        <section>
+            <h2>Motherboard</h2>
+            
+        </section>
+        <section>
+            <h2>Memory</h2>
+            
+        </section>
+        <section>
+            <h2>System</h2>
+            <h3>System</h3>
+            <table>
+                <tr class="known">
+                    <th>Operating System Platform</th>
+                    <td>linux</td>
+                </tr>
+                <tr class="unknown">
+                    <th>Machine Hostname</th>
+                    <td></td>
+                </tr>
+                <tr class="known">
+                    <th>UEFI Boot</th>
+                    <td>yes</td>
+                </tr>
+                <tr class="known">
+                    <th>Secure Boot</th>
+                    <td>no</td>
+                </tr>
+                <tr class="unavailable">
+                    <th>HVCI (Windows Only)</th>
+                    <td>—</td>
+                </tr>
+                </table>
+            
+        </section>
+        <section>
+            <h2>Graphics</h2>
+            
+        </section>
+        <section>
+            <h2>Bench</h2>
+            
+        </section>
+        <section>
+            <h2>About</h2>
+            
+        </section>
+        
+    </main>
+</body>
+
+</html>

@@ -29,7 +29,9 @@ import (
 )
 
 func TestFrameSetReplacesExistingLabel(t *testing.T) {
-	f := &model.Frame{Name: "F"}
+	f := &model.Frame{
+		Name: "F",
+	}
 	f.Set("x", model.Known("1"))
 	f.Set("x", model.Known("2"))
 
@@ -49,12 +51,48 @@ func TestFrameNaming(t *testing.T) {
 		kind  model.FrameKind
 		index int
 	}{
-		{"cpu type", model.CPUTypeFrame(0, "performance", nil), "#0 performance", model.KindCPUType, 0},
-		{"second cpu type", model.CPUTypeFrame(1, "efficiency", nil), "#1 efficiency", model.KindCPUType, 1},
-		{"first dimm", model.DIMMFrame(0, nil), "Stick 0", model.KindDIMM, 0},
-		{"second dimm", model.DIMMFrame(1, nil), "Stick 1", model.KindDIMM, 1},
-		{"first card", model.CardFrame(0, nil), "Card 0", model.KindCard, 0},
-		{"second card", model.CardFrame(2, nil), "Card 2", model.KindCard, 2},
+		{
+			"cpu type",
+			model.CPUTypeFrame(0, "performance", nil),
+			"#0 performance",
+			model.KindCPUType,
+			0,
+		},
+		{
+			"second cpu type",
+			model.CPUTypeFrame(1, "efficiency", nil),
+			"#1 efficiency",
+			model.KindCPUType,
+			1,
+		},
+		{
+			"first dimm",
+			model.DIMMFrame(0, nil),
+			"Stick 0",
+			model.KindDIMM,
+			0,
+		},
+		{
+			"second dimm",
+			model.DIMMFrame(1, nil),
+			"Stick 1",
+			model.KindDIMM,
+			1,
+		},
+		{
+			"first card",
+			model.CardFrame(0, nil),
+			"Card 0",
+			model.KindCard,
+			0,
+		},
+		{
+			"second card",
+			model.CardFrame(2, nil),
+			"Card 2",
+			model.KindCard,
+			2,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -72,7 +110,12 @@ func TestFrameNaming(t *testing.T) {
 }
 
 func TestFrameHelpersKeepLabels(t *testing.T) {
-	labels := []model.Label{{Name: "Size", Value: model.Known("16 GB")}}
+	labels := []model.Label{
+		{
+			Name:  "Size",
+			Value: model.Known("16 GB"),
+		},
+	}
 	frame := model.DIMMFrame(0, labels)
 
 	if len(frame.Labels) != 1 || frame.Labels[0].Name != "Size" {

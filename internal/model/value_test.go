@@ -37,11 +37,41 @@ func TestConstructors(t *testing.T) {
 		wantKind model.Kind
 		wantFlag bool
 	}{
-		{"known text", model.Known("Fedora Linux 45"), "Fedora Linux 45", model.KindText, false},
-		{"known flag on", model.KnownFlag(true), "yes", model.KindFlag, true},
-		{"known flag off", model.KnownFlag(false), "no", model.KindFlag, false},
-		{"unknown", model.Unknown("read failed"), "", model.KindText, false},
-		{"unavailable", model.Unavailable("no source"), "", model.KindText, false},
+		{
+			"known text",
+			model.Known("Fedora Linux 45"),
+			"Fedora Linux 45",
+			model.KindText,
+			false,
+		},
+		{
+			"known flag on",
+			model.KnownFlag(true),
+			"yes",
+			model.KindFlag,
+			true,
+		},
+		{
+			"known flag off",
+			model.KnownFlag(false),
+			"no",
+			model.KindFlag,
+			false,
+		},
+		{
+			"unknown",
+			model.Unknown("read failed"),
+			"",
+			model.KindText,
+			false,
+		},
+		{
+			"unavailable",
+			model.Unavailable("no source"),
+			"",
+			model.KindText,
+			false,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

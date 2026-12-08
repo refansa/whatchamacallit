@@ -1,0 +1,38 @@
+  >>>>>>>>>> CPU <<<<<<<<<<
+
+	***** Processor *****
+          Vendor: GenuineIntel
+    Instructions: MMX (+), SSE, SSE2
+
+  >>>>>>>>>> Caches <<<<<<<<<<
+
+
+  >>>>>>>>>> Motherboard <<<<<<<<<<
+
+
+  >>>>>>>>>> Memory <<<<<<<<<<
+
+
+  >>>>>>>>>> System <<<<<<<<<<
+
+	***** System *****
+Operating System Platform: linux
+Machine Hostname: 
+       UEFI Boot: yes
+     Secure Boot: no
+HVCI (Windows Only): —
+
+  >>>>>>>>>> Graphics <<<<<<<<<<
+
+
+  >>>>>>>>>> Bench <<<<<<<<<<
+
+
+  >>>>>>>>>> About <<<<<<<<<<
+
+
+  >>>>>>>>>> User <<<<<<<<<<
+
+	***** User *****
+        Username: user
+

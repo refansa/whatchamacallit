@@ -1,7 +1,7 @@
 # GPU-02: Vendor and Model
 
 **Section:** Graphics tab · **Milestone:** M7 · **Status:** open
-**Depends on:** GPU-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Depends on:** GPU-01, MB-09 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 

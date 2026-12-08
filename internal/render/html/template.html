@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>System report</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 2rem auto;
+            max-width: 60rem;
+            color: #1f2328;
+            background: #ffffff;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            border-bottom: 1px solid #d0d7de;
+            padding-bottom: 0.25rem;
+            margin-top: 2rem;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.2rem 0.5rem;
+            vertical-align: top;
+        }
+
+        th {
+            font-weight: 500;
+            color: #57606a;
+            width: 30%;
+        }
+
+        tr.unknown td {
+            color: #57606a;
+        }
+
+        tr.unavailable td {
+            color: #8c959f;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>System report</h1>
+        {{range .}}<section>
+            <h2>{{.Name}}</h2>
+            {{range .Frames}}<h3>{{.Name}}</h3>
+            <table>
+                {{range .Labels}}<tr class="{{.State}}">
+                    <th>{{.Name}}</th>
+                    <td>{{.Value}}</td>
+                </tr>
+                {{end}}</table>
+            {{end}}
+        </section>
+        {{end}}
+    </main>
+</body>
+
+</html>

@@ -28,11 +28,20 @@ type Data struct {
 }
 
 func (d *Data) Tab(name string) *Tab {
+	if tab := d.findTab(name); tab != nil {
+		return tab
+	}
+	d.Tabs = append(d.Tabs, Tab{
+		Name: name,
+	})
+	return &d.Tabs[len(d.Tabs)-1]
+}
+
+func (d *Data) findTab(name string) *Tab {
 	for i := range d.Tabs {
 		if d.Tabs[i].Name == name {
 			return &d.Tabs[i]
 		}
 	}
-	d.Tabs = append(d.Tabs, Tab{Name: name})
-	return &d.Tabs[len(d.Tabs)-1]
+	return nil
 }

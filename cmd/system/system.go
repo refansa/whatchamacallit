@@ -35,7 +35,7 @@ var SystemCmd = &cobra.Command{
 	Use:     "system",
 	Short:   shortMessage,
 	Long:    longMessage,
-	Version: version.Version,
+	Version: version.Version(),
 }
 
 func init() {

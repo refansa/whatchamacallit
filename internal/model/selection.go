@@ -22,9 +22,50 @@
 
 package model
 
+import "fmt"
+
 type Selection struct {
 	Type  int
 	Core  int
 	Stick int
 	GPU   int
+}
+
+func ClampSelection(d *Data, s Selection) (Selection, []string) {
+	var warnings []string
+	s.Type, warnings = clampSelection(warnings, d, KindCPUType, s.Type, "type", "CPU type", "for this CPU")
+	s.Core, warnings = clampSelection(warnings, d, KindCore, s.Core, "core", "CPU core", "for this type of core")
+	s.Stick, warnings = clampSelection(warnings, d, KindDIMM, s.Stick, "stick", "RAM stick", "for this system")
+	s.GPU, warnings = clampSelection(warnings, d, KindCard, s.GPU, "gpu", "graphic card", "for this system")
+	return s, warnings
+}
+
+func clampSelection(warnings []string, d *Data, kind FrameKind, index int, flag, noun, scope string) (int, []string) {
+	present, maximum := frameIndices(d, kind)
+	if kind == KindCore && len(present) == 0 {
+		return index, warnings
+	}
+	if present[index] {
+		return index, warnings
+	}
+	message := fmt.Sprintf("--%s: Selected %s (%d) is not a valid number (%d is the maximum %s)",
+		flag, noun, index, maximum, scope)
+	return 0, append(warnings, message)
+}
+
+func frameIndices(d *Data, kind FrameKind) (map[int]bool, int) {
+	present := make(map[int]bool)
+	maximum := -1
+	for _, tab := range d.Tabs {
+		for _, frame := range tab.Frames {
+			if frame.Kind != kind {
+				continue
+			}
+			present[frame.Index] = true
+			if frame.Index > maximum {
+				maximum = frame.Index
+			}
+		}
+	}
+	return present, maximum
 }

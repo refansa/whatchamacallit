@@ -24,6 +24,9 @@
 
 package sysinfo
 
+// Reference documentation:
+// https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regqueryvalueexw
+
 import (
 	"syscall"
 	"unsafe"

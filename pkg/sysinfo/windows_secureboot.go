@@ -24,6 +24,9 @@
 
 package sysinfo
 
+// Reference documentation:
+// https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-secure-boot
+
 // IsSecureBoot reports whether Secure Boot is enabled on the system.
 // It reads the UEFISecureBootEnabled DWORD value from the Windows registry key
 // HKLM\SYSTEM\CurrentControlSet\Control\SecureBoot\State.

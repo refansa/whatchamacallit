@@ -25,7 +25,9 @@
 package main
 
 import (
+	"errors"
 	"flag"
+	"io/fs"
 	"log"
 	"net"
 	"os"
@@ -36,6 +38,12 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() (err error) {
 	socket := flag.String("socket", privilege.DefaultSocket, "unix socket path")
 	flag.Parse()
 
@@ -47,22 +55,31 @@ func main() {
 	}
 
 	if err := os.MkdirAll(filepath.Dir(*socket), 0o755); err != nil {
-		log.Fatal(err)
+		return err
 	}
-	os.Remove(*socket)
+	if err := os.Remove(*socket); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
 
-	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: *socket, Net: "unix"})
+	listener, err := net.ListenUnix("unix", &net.UnixAddr{
+		Name: *socket,
+		Net:  "unix",
+	})
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
-	defer listener.Close()
+	defer func() {
+		if closeErr := listener.Close(); closeErr != nil && err == nil {
+			err = closeErr
+		}
+	}()
 
 	if err := os.Chmod(*socket, 0o600); err != nil {
-		log.Fatal(err)
+		return err
 	}
 	if uid != 0 {
 		if err := os.Chown(*socket, int(uid), -1); err != nil {
-			log.Fatal(err)
+			return err
 		}
 	}
 
@@ -70,14 +87,23 @@ func main() {
 	for {
 		conn, err := listener.AcceptUnix()
 		if err != nil {
-			continue
+			return err
 		}
-		go func(conn *net.UnixConn) {
-			defer conn.Close()
-			if err := privilege.Authorize(conn, uid); err != nil {
-				return
-			}
-			privilege.Serve(conn, backend)
-		}(conn)
+		go serve(conn, uid, backend)
+	}
+}
+
+func serve(conn *net.UnixConn, uid uint32, backend privilege.Backend) {
+	defer func() {
+		if err := conn.Close(); err != nil {
+			log.Print(err)
+		}
+	}()
+	if err := privilege.Authorize(conn, uid); err != nil {
+		log.Print(err)
+		return
+	}
+	if err := privilege.Serve(conn, backend); err != nil {
+		log.Print(err)
 	}
 }

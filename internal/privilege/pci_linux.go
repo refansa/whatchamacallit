@@ -24,6 +24,9 @@
 
 package privilege
 
+// Reference documentation:
+// https://docs.kernel.org/PCI/sysfs-pci.html
+
 import (
 	"fmt"
 	"os"

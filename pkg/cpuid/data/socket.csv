@@ -1,0 +1,129 @@
+vendor,codename,model,socket
+Intel,Atom (Diamondville),,BGA 437
+Intel,Pentium D (SmithField),,LGA 775
+Intel,Pentium D (Presler),,LGA 775
+Intel,Bloomfield,,LGA 1366
+Intel,,Intel(R) Core(TM)2 Duo CPU E7400,LGA 775
+Intel,,Intel(R) Core(TM)2 Quad CPU Q6600,LGA 775
+Intel,,Intel(R) Core(TM) i5-2500K CPU,LGA 1155
+Intel,,Intel(R) Celeron(R) CPU G550T,LGA 1155
+Intel,,Intel(R) Celeron(R) CPU G1610,LGA 1155
+Intel,,Intel(R) Pentium(R) CPU G620,LGA 1155
+Intel,,Intel(R) Pentium(R) CPU G2030,LGA 1155
+Intel,,Intel(R) Core(TM) i5-2520M CPU,rPGA 988B
+Intel,,Intel(R) Core(TM) i5-3360M CPU,rPGA 988B
+Intel,,Intel(R) Xeon(R) CPU E31275,LGA 1155
+Intel,,Intel(R) Xeon(R) CPU E3-1230 V2,LGA 1155
+Intel,,Intel(R) Core(TM) i7-2860QM CPU,rPGA 988B
+Intel,,Intel(R) Core(TM) i7-3740QM CPU,rPGA 988B
+Intel,,Intel(R) Core(TM) i5-4300U CPU,BGA 1168
+Intel,,Intel(R) Core(TM) i7-4600U CPU,BGA 1168
+Intel,,Intel(R) Core(TM) i7-4790 CPU,LGA 1150
+Intel,,Intel(R) Core(TM) i7-4930K CPU,LGA 2011
+Intel,,Intel(R) Core(TM) i7-5775C CPU,LGA 1150
+Intel,,Intel(R) Core(TM) i7-6560U CPU,BGA 1356
+Intel,,Intel(R) Core(TM) i5-6400 CPU,LGA 1151
+Intel,,Intel(R) Core(TM) i7-7300U CPU,BGA 1356
+Intel,,Intel(R) Core(TM) i7-7820HQ CPU,BGA 1440
+Intel,,Intel(R) Core(TM) i7-8250U CPU,BGA 1356
+Intel,,Intel(R) Core(TM) i7-8350U CPU,BGA 1356
+Intel,,Intel(R) Core(TM) i7-8550U CPU,BGA 1356
+Intel,,Intel(R) Core(TM) i7-8650U CPU,BGA 1356
+Intel,,Intel(R) Core(TM) i5-9300H CPU,BGA 1440
+Intel,,Intel(R) Core(TM) i7-9700 CPU,LGA 1151
+Intel,,Intel(R) Core(TM) i9-9900K CPU,LGA 1151
+Intel,,Intel(R) Core(TM) i5-10500 CPU,LGA 1200
+Intel,,Intel(R) Core(TM) i5-1135G7,BGA 1449
+Intel,,Intel(R) Core(TM) i7-1165G7,BGA 1449
+Intel,,Intel(R) Core(TM) i7-11700K,LGA 1200
+Intel,,Intel(R) Core(TM) i9-11900K,LGA 1200
+Intel,,Intel(R) Core(TM) i3-1220P,BGA 1744
+Intel,,Intel(R) Core(TM) i5-12400,LGA 1700
+Intel,,Intel(R) Core(TM) i7-12700H,BGA 1744
+Intel,,Intel(R) Core(TM) i7-12700KF,LGA 1700
+Intel,,Intel(R) Core(TM) i9-12900K,LGA 1700
+Intel,,Intel(R) Core(TM) i9-12900HK,BGA 1744
+Intel,,Intel(R) Core(TM) i5-13500T,LGA 1700
+Intel,,Intel(R) Core(TM) i5-13600T,LGA 1700
+Intel,,Intel(R) Core(TM) i5-13600K,LGA 1700
+Intel,,Intel(R) Core(TM) i7-13700K,LGA 1700
+Intel,,Intel(R) Core(TM) i9-13900K,LGA 1700
+Intel,,Intel(R) Celeron(R) CPU N2930,BGA 1170
+Intel,,Intel(R) Celeron(R) CPU N3350,BGA 1296
+Intel,,Intel(R) Celeron(R) N4000,BGA 1090
+Intel,,Intel(R) Core(TM) i3-3240 CPU,LGA 1155
+Intel,,Intel(R) Core(TM) i5-3470 CPU,LGA 1155
+Intel,,Intel(R) Core(TM) i5-3570 CPU,LGA 1155
+Intel,,Intel(R) Core(TM) i7-4770 CPU,LGA 1155
+Intel,,Intel(R) Core(TM) i3-4350 CPU,LGA 1150
+Intel,,Intel(R) Xeon(R) Gold 5220 CPU,LGA 3647
+Intel,,Intel(R) Xeon(R) CPU E5-2689,LGA 2011
+Intel,,Intel(R) Xeon(R) CPU E5-2690 ,LGA 2011
+Intel,,Intel(R) Xeon(R) CPU E5-2690 v2,LGA 2011
+Intel,,Intel(R) Xeon(R) CPU E5-2690 v3,LGA 2011-3
+Intel,,Intel(R) Xeon(R) CPU E5-2690 v4,LGA 2011-3
+Intel,,Intel(R) Core(TM) Ultra 9 285K,LGA 1851
+Intel,,Intel(R) Core(TM) Ultra 7 265K,LGA 1851
+Intel,,Intel(R) Core(TM) Ultra 5 245K,LGA 1851
+Intel,,Intel(R) Core(TM) i7-14700KF,LGA 1700
+AMD,Athlon 64 FX X2 (Toledo),,939 (PGA-939)
+AMD,Turion X2,TL,S1g1 (PGA-638)
+AMD,Turion X2,TK,S1g1 (PGA-638)
+AMD,Kuma,,AM2+ (PGA-940)
+AMD,Agena,,AM2+ (PGA-940)
+AMD,Toliman,,AM2+ (PGA-940)
+AMD,Thuban,,AM3 (PGA-938)
+AMD,Zosma,,AM3 (PGA-938)
+AMD,Deneb,AMD Phenom(tm) II X4 920,AM2+ (PGA-940)
+AMD,Deneb,AMD Phenom(tm) II X4 940,AM2+ (PGA-940)
+AMD,Deneb,,AM3 (PGA-938)
+AMD,Propus,,AM3 (PGA-938)
+AMD,Heka,AMD Phenom(tm) II X3 715,AM2+ (PGA-940)
+AMD,Heka,,AM3 (PGA-938)
+AMD,Callisto,,AM3 (PGA-938)
+AMD,Rana,,AM3 (PGA-938)
+AMD,Sargas,,AM3 (PGA-938)
+AMD,Regor,,AM3 (PGA-938)
+AMD,Caspian,,S1g3 (PGA-638)
+AMD,Champlain,,S1g4 (PGA-638)
+AMD,Geneva,,S1g4 (PGA-638)
+AMD,Zambezi,,AM3+ (PGA-942)
+AMD,Vishera,,AM3+ (PGA-942)
+AMD,Kabini X4,Athlon,AM1 (PGA-721)
+AMD,Kabini X4,Sempron,AM1 (PGA-721)
+AMD,Trinity X4,,FM2 (PGA-904)
+AMD,A-Series (Carrizo),,FM2+ (PGA-906)
+AMD,Naples,,SP3 (LGA-4094)
+AMD,Whitehaven,,SP3r2 (LGA-4094)
+AMD,Summit Ridge,,AM4 (PGA-1331)
+AMD,Raven Ridge,,FP5 (BGA-1140)
+AMD,Dali,,FP5 (BGA-1140)
+AMD,Colfax,,SP3r2 (LGA-4094)
+AMD,Pinnacle Ridge,,AM4 (PGA-1331)
+AMD,Picasso,,FP5 (BGA-1140)
+AMD,Rome,,SP3 (LGA-4094)
+AMD,Castle Peak,,SP3r2 (LGA-4094)
+AMD,Matisse,,AM4 (PGA-1331)
+AMD,Renoir,,FP6 (BGA-1140)
+AMD,Lucienne,,FP6 (BGA-1140)
+AMD,Mendocino,,FT6 (BGA)
+AMD,Milan,,SP3 (LGA-4094)
+AMD,Chagall,,sWRX8 (LGA-4094)
+AMD,Vermeer,,AM4 (PGA-1331)
+AMD,Cezanne,,FP6 (BGA-1140)
+AMD,Rembrandt,,FP7 (BGA-1140)
+AMD,Genoa,,SP5 (LGA-6096)
+AMD,Storm Peak,,sTR5 (LGA-4844)
+AMD,Raphael,,AM5 (LGA-1718)
+AMD,Dragon Range,,FL1 (BGA)
+AMD,Phoenix,,FP7/FP8
+AMD,Hawk Point,,FP7/FP8
+AMD,Turin,,SP5 (LGA-6096)
+AMD,Shimada Peak,,sTR5 (LGA-4844)
+AMD,Granite Ridge,,AM5 (LGA-1718)
+AMD,Strix Point,,FP8
+AMD,Krackan Point,,FP8
+AMD,Strix Halo,,FP11
+Intel,Core i7 (Kaby Lake-R),,BGA 1356
+Intel,Core i5 (Kaby Lake-R),,BGA 1356
+Intel,Core i3 (Kaby Lake-R),,BGA 1356

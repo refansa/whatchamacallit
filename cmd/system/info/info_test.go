@@ -37,11 +37,25 @@ import (
 
 var ansi = regexp.MustCompile("\x1b\\[[0-9;]*m")
 
+const testGiB uint64 = 1024 * 1024 * 1024
+
 func fixedCollectors() []model.Collector {
 	system := collect.NewSystem()
-	system.Platform = "linux"
-	system.OSVersion = func() string { return "Fedora Linux 45 (Workstation Edition)" }
+	system.OSName = func() string { return "Fedora Linux 45 (Workstation Edition)" }
+	system.Kernel = func() string { return "Linux 6.8.0-45-generic" }
 	system.Hostname = func() (string, error) { return "OFFICE-PC", nil }
+	system.Uptime = func() (uint64, error) { return 90061, nil }
+	system.Memory = func() (sysinfo.Memory, error) {
+		return sysinfo.Memory{
+			Total:        16 * testGiB,
+			Used:         8 * testGiB,
+			Free:         4 * testGiB,
+			Buffers:      1 * testGiB,
+			Cached:       3 * testGiB,
+			BuffersKnown: true,
+			CachedKnown:  true,
+		}, nil
+	}
 	system.UEFIBoot = func() bool { return true }
 	system.SecureBoot = func() bool { return false }
 	system.HVCI = func() bool { return false }
@@ -56,7 +70,11 @@ func fixedCollectors() []model.Collector {
 			HomeDirectory: "/home/user",
 		}, nil
 	}
-	return []model.Collector{system, user}
+	return []model.Collector{
+		system,
+		user,
+		collect.NewAbout(),
+	}
 }
 
 func execute(t *testing.T, collectors []model.Collector) (string, string) {
@@ -74,14 +92,25 @@ func execute(t *testing.T, collectors []model.Collector) (string, string) {
 }
 
 func TestRunRendersTheShippedLayout(t *testing.T) {
-	want := `╭─ System ───────────────────────────────────────────────────────────╮
-│  Operating System Platform  linux                                  │
-│  Operating System Version   Fedora Linux 45 (Workstation Edition)  │
-│  Machine Hostname           OFFICE-PC                              │
-│  UEFI Boot                  yes                                    │
-│  Secure Boot                no                                     │
-│  HVCI (Windows Only)        no                                     │
-╰────────────────────────────────────────────────────────────────────╯
+	want := `╭─ System: Operating System ────────────────────────╮
+│  Name      Fedora Linux 45 (Workstation Edition)  │
+│  Kernel    Linux 6.8.0-45-generic                 │
+│  Hostname  OFFICE-PC                              │
+│  Uptime    1 days, 1 hours, 1 minutes, 1 seconds  │
+╰───────────────────────────────────────────────────╯
+
+╭─ System: Memory ─────────────────╮
+│  Used      8.00 GiB / 16.00 GiB  │
+│  Buffers   1.00 GiB / 16.00 GiB  │
+│  Cached    3.00 GiB / 16.00 GiB  │
+│  Free      4.00 GiB / 16.00 GiB  │
+╰──────────────────────────────────╯
+
+╭─ System: Firmware ─────────╮
+│  UEFI Boot            yes  │
+│  Secure Boot          no   │
+│  HVCI (Windows Only)  no   │
+╰────────────────────────────╯
 
 ╭─ User ───────────────────────╮
 │  Username        user        │
@@ -90,6 +119,18 @@ func TestRunRendersTheShippedLayout(t *testing.T) {
 │  Group ID (GID)  1000        │
 │  Home Directory  /home/user  │
 ╰──────────────────────────────╯
+
+╭─ About ───────────────────────────────────────────────╮
+│  Version  v0.1.0-dev                                  │
+│  Author   Muhammad Refansa Ali Muzky                  │
+│  Site     https://github.com/refansa/whatchamacallit  │
+╰───────────────────────────────────────────────────────╯
+
+╭─ About: License ─────────────────────────────────────────────────╮
+│  Copyright  Copyright (c) 2026 Muhammad Refansa Ali Muzky        │
+│  License    This software is distributed under the terms of MIT  │
+│  Warranty   This program comes with ABSOLUTELY NO WARRANTY       │
+╰──────────────────────────────────────────────────────────────────╯
 `
 
 	out, errOut := execute(t, fixedCollectors())
@@ -103,18 +144,30 @@ func TestRunRendersTheShippedLayout(t *testing.T) {
 
 func TestRunKeepsRenderingWhenACollectorFails(t *testing.T) {
 	system := collect.NewSystem()
-	system.Platform = "linux"
-	system.OSVersion = func() string { return "Fedora Linux 45" }
+	system.OSName = func() string { return "Fedora Linux 45" }
+	system.Kernel = func() string { return "Linux 6.8.0" }
 	system.Hostname = func() (string, error) { return "", errors.New("hostname unavailable") }
+	system.Uptime = func() (uint64, error) { return 60, nil }
+	system.Memory = func() (sysinfo.Memory, error) {
+		return sysinfo.Memory{
+			Total:        8 * testGiB,
+			Used:         4 * testGiB,
+			Free:         4 * testGiB,
+			BuffersKnown: true,
+			CachedKnown:  true,
+		}, nil
+	}
 	system.UEFIBoot = func() bool { return false }
 	system.SecureBoot = func() bool { return false }
 	system.HVCI = func() bool { return false }
 
-	out, errOut := execute(t, []model.Collector{system})
+	out, errOut := execute(t, []model.Collector{
+		system,
+	})
 	if !strings.Contains(errOut, "hostname unavailable") {
 		t.Errorf("diagnostics = %q", errOut)
 	}
-	if !strings.Contains(out, "Operating System Version") {
+	if !strings.Contains(out, "Kernel") {
 		t.Errorf("remaining rows missing:\n%s", out)
 	}
 	if strings.Contains(out, "OFFICE-PC") {

@@ -27,7 +27,7 @@ cmd/
   memory/memory.go              new
   graphics/graphics.go          new
   bench/bench.go                new
-  report/report.go              new, --dump, --json, --html, --txt
+  report/report.go              new, --dump, --json, --html
 internal/
   model/                        Data, Tab, Frame, Label equivalents
   format/                       units, prefixes, temperature, CPUID hex
@@ -45,6 +45,8 @@ pkg/
   bench/                        prime benchmark and stress loop
   strings/                      keep
 ```
+
+Each per-tab command renders only its own tab through the table renderer and runs the collectors that back it. `system info` is the System tab command and also carries the User frame, which is CPU-Z's session block rather than a CPU-X tab, so it keeps the System and User collectors. `report` and `tui` render the whole model and consume the `collect.All()` registry rather than assembling their own lists, and each new tab collector also registers its tab in the TUI refresh mapping. The first item of each tab adds its command: `CPU-01` adds `cpu`, `CAC-01` adds `caches`, `MB-01` adds `motherboard`, `MEM-01` adds `memory`, `GPU-01` adds `graphics`, and `BEN-01` adds `bench`.
 
 The split follows one rule: a package reads one source and exposes typed data. `internal/model` never reads anything. `internal/render` never reads anything. Commands wire a model to a renderer.
 
@@ -166,6 +168,6 @@ The tree moves in four passes, each of which leaves a working binary.
 
 ## Naming and conventions to carry over
 
-The repo enforces the MIT header through `make addlicense-check`, so new files get the header. This repository forbids Go comments beyond that header, so intent lives in names and small functions. Commands use `RunE` and return errors rather than exiting. The `pkg/strings` padding helpers stay; the `render` package is the only place that formats as a table.
+The repo enforces the MIT header through `task addlicense-check`, so new files get the header. This repository forbids Go comments beyond that header, so intent lives in names and small functions. Commands use `RunE` and return errors rather than exiting. The `pkg/strings` padding helpers stay; the `render` package is the only place that formats as a table.
 
 One convention should change. The current code returns `*SystemInfo` and errors through out-params by aborts. The model above replaces that with fill-in-place plus per-field state, so a partial result is a normal result. Keeping both patterns would mean two error styles in one small repo.

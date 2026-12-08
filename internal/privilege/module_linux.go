@@ -24,6 +24,9 @@
 
 package privilege
 
+// Reference documentation:
+// https://man7.org/linux/man-pages/man8/modprobe.8.html
+
 import (
 	"fmt"
 	"os/exec"
@@ -33,7 +36,7 @@ import (
 func (LinuxBackend) LoadModule(name string) error {
 	out, err := exec.Command("modprobe", name).CombinedOutput()
 	if err != nil {
-		return fmt.Errorf("modprobe %s: %v: %s", name, err, strings.TrimSpace(string(out)))
+		return fmt.Errorf("modprobe %s: %w: %s", name, err, strings.TrimSpace(string(out)))
 	}
 	return nil
 }

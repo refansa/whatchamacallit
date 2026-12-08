@@ -34,20 +34,76 @@ func TestTemperature(t *testing.T) {
 		unit    format.TemperatureUnit
 		want    string
 	}{
-		{0, format.Celsius, "0.00°C"},
-		{0, format.Fahrenheit, "32.00°F"},
-		{0, format.Kelvin, "273.15K"},
-		{0, format.Rankine, "491.67Ra"},
-		{25, format.Celsius, "25.00°C"},
-		{25, format.Fahrenheit, "77.00°F"},
-		{25, format.Kelvin, "298.15K"},
-		{25, format.Rankine, "536.67Ra"},
-		{85, format.Celsius, "85.00°C"},
-		{85, format.Fahrenheit, "185.00°F"},
-		{85, format.Kelvin, "358.15K"},
-		{85, format.Rankine, "644.67Ra"},
-		{-40, format.Celsius, "-40.00°C"},
-		{-40, format.Fahrenheit, "-40.00°F"},
+		{
+			0,
+			format.Celsius,
+			"0.00°C",
+		},
+		{
+			0,
+			format.Fahrenheit,
+			"32.00°F",
+		},
+		{
+			0,
+			format.Kelvin,
+			"273.15K",
+		},
+		{
+			0,
+			format.Rankine,
+			"491.67Ra",
+		},
+		{
+			25,
+			format.Celsius,
+			"25.00°C",
+		},
+		{
+			25,
+			format.Fahrenheit,
+			"77.00°F",
+		},
+		{
+			25,
+			format.Kelvin,
+			"298.15K",
+		},
+		{
+			25,
+			format.Rankine,
+			"536.67Ra",
+		},
+		{
+			85,
+			format.Celsius,
+			"85.00°C",
+		},
+		{
+			85,
+			format.Fahrenheit,
+			"185.00°F",
+		},
+		{
+			85,
+			format.Kelvin,
+			"358.15K",
+		},
+		{
+			85,
+			format.Rankine,
+			"644.67Ra",
+		},
+		{
+			-40,
+			format.Celsius,
+			"-40.00°C",
+		},
+		{
+			-40,
+			format.Fahrenheit,
+			"-40.00°F",
+		},
 	}
 	for _, tt := range tests {
 		if got := format.Temperature(tt.celsius, tt.unit); got != tt.want {

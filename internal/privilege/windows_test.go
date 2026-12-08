@@ -25,6 +25,7 @@
 package privilege_test
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/refansa/whatchamacallit/internal/privilege"
@@ -36,19 +37,19 @@ func TestWindowsClientIsUnavailable(t *testing.T) {
 	if client.Available() {
 		t.Error("client should be unavailable on windows")
 	}
-	if _, err := client.ReadMSR(0, 0); err != privilege.ErrUnsupported {
+	if _, err := client.ReadMSR(0, 0); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("ReadMSR err = %v", err)
 	}
-	if _, err := client.ReadPCI(0, 0, 0, 0, 4); err != privilege.ErrUnsupported {
+	if _, err := client.ReadPCI(0, 0, 0, 0, 4); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("ReadPCI err = %v", err)
 	}
-	if _, err := client.ReadSMBus(0, 0, 0, 1); err != privilege.ErrUnsupported {
+	if _, err := client.ReadSMBus(0, 0, 0, 1); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("ReadSMBus err = %v", err)
 	}
-	if err := client.LoadModule("msr"); err != privilege.ErrUnsupported {
+	if err := client.LoadModule("msr"); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("LoadModule err = %v", err)
 	}
-	if err := privilege.Launch("helper.exe"); err != privilege.ErrUnsupported {
+	if err := privilege.Launch("helper.exe"); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("Launch err = %v", err)
 	}
 }

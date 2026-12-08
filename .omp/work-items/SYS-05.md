@@ -1,6 +1,6 @@
 # SYS-05: Swap used and total
 
-**Section:** System tab · **Milestone:** M1 · **Status:** open
+**Section:** System tab · **Milestone:** M1 · **Status:** done
 **Depends on:** SYS-04 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

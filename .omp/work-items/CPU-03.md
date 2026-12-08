@@ -1,7 +1,7 @@
 # CPU-03: Package (socket) label
 
-**Section:** CPU tab · **Milestone:** M4 · **Status:** open
-**Depends on:** MB-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Section:** CPU tab · **Milestone:** M4 · **Status:** done
+**Depends on:** MB-01, CPU-02 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 
@@ -21,3 +21,4 @@ The package row tells the reader which socket the CPU sits in, which is what the
 - Table test over the socket database: predecessors and successors of each generation resolve, and an unknown codename yields an empty string plus a log line.
 - On a machine with a real socket, compare against `cpu-x --dump` and against `dmidecode -t 4` directly.
 - Windows test with a captured WMI response, asserting the rejection set is applied identically to Linux.
+- Note: the fallback table is keyed by codename, so `CPU-02` must land before this item can satisfy the table verification.

@@ -22,6 +22,9 @@
 
 package sysinfo
 
+// Reference documentation:
+// https://docs.kernel.org/filesystems/efivarfs.html
+
 // parseSecureBootVar interprets the raw bytes of a UEFI SecureBoot EFI variable.
 // The format is a 4-byte attributes header followed by a 1-byte value where
 // 1 means Secure Boot is enabled and 0 means disabled.

@@ -36,12 +36,50 @@ func TestRightPad(t *testing.T) {
 		char   []string
 		want   string
 	}{
-		{"pads with spaces", "hello", 8, nil, "hello   "},
-		{"no padding when equal length", "hello", 5, nil, "hello"},
-		{"no padding when longer than length", "hello", 3, nil, "hello"},
-		{"empty string", "", 3, nil, "   "},
-		{"custom pad char", "hi", 5, []string{"-"}, "hi---"},
-		{"zero length", "hi", 0, nil, "hi"},
+		{
+			"pads with spaces",
+			"hello",
+			8,
+			nil,
+			"hello   ",
+		},
+		{
+			"no padding when equal length",
+			"hello",
+			5,
+			nil,
+			"hello",
+		},
+		{
+			"no padding when longer than length",
+			"hello",
+			3,
+			nil,
+			"hello",
+		},
+		{
+			"empty string",
+			"",
+			3,
+			nil,
+			"   ",
+		},
+		{
+			"custom pad char",
+			"hi",
+			5,
+			[]string{
+				"-",
+			},
+			"hi---",
+		},
+		{
+			"zero length",
+			"hi",
+			0,
+			nil,
+			"hi",
+		},
 	}
 
 	for _, tt := range tests {
@@ -76,12 +114,50 @@ func TestLeftPad(t *testing.T) {
 		char   []string
 		want   string
 	}{
-		{"pads with spaces", "hello", 8, nil, "   hello"},
-		{"no padding when equal length", "hello", 5, nil, "hello"},
-		{"no padding when longer than length", "hello", 3, nil, "hello"},
-		{"empty string", "", 3, nil, "   "},
-		{"custom pad char", "hi", 5, []string{"-"}, "---hi"},
-		{"zero length", "hi", 0, nil, "hi"},
+		{
+			"pads with spaces",
+			"hello",
+			8,
+			nil,
+			"   hello",
+		},
+		{
+			"no padding when equal length",
+			"hello",
+			5,
+			nil,
+			"hello",
+		},
+		{
+			"no padding when longer than length",
+			"hello",
+			3,
+			nil,
+			"hello",
+		},
+		{
+			"empty string",
+			"",
+			3,
+			nil,
+			"   ",
+		},
+		{
+			"custom pad char",
+			"hi",
+			5,
+			[]string{
+				"-",
+			},
+			"---hi",
+		},
+		{
+			"zero length",
+			"hi",
+			0,
+			nil,
+			"hi",
+		},
 	}
 
 	for _, tt := range tests {

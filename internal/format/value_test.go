@@ -35,11 +35,36 @@ func TestCPUID(t *testing.T) {
 		decimal bool
 		want    string
 	}{
-		{"hex default", 0x0F, false, "0xF"},
-		{"hex keeps uppercase", 0xAB, false, "0xAB"},
-		{"decimal", 15, true, "15"},
-		{"zero", 0, false, "0x0"},
-		{"large value", 0x80000000, false, "0x80000000"},
+		{
+			"hex default",
+			0x0F,
+			false,
+			"0xF",
+		},
+		{
+			"hex keeps uppercase",
+			0xAB,
+			false,
+			"0xAB",
+		},
+		{
+			"decimal",
+			15,
+			true,
+			"15",
+		},
+		{
+			"zero",
+			0,
+			false,
+			"0x0",
+		},
+		{
+			"large value",
+			0x80000000,
+			false,
+			"0x80000000",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -55,9 +80,18 @@ func TestMHz(t *testing.T) {
 		value float64
 		want  string
 	}{
-		{99.9, "99.90 MHz"},
-		{100, "100.00 MHz"},
-		{3971.7, "3971.70 MHz"},
+		{
+			99.9,
+			"99.90 MHz",
+		},
+		{
+			100,
+			"100.00 MHz",
+		},
+		{
+			3971.7,
+			"3971.70 MHz",
+		},
 	}
 	for _, tt := range tests {
 		if got := format.MHz(tt.value); got != tt.want {
@@ -71,9 +105,18 @@ func TestPercent(t *testing.T) {
 		value float64
 		want  string
 	}{
-		{0, "  0.00 %"},
-		{12.3, " 12.30 %"},
-		{100, "100.00 %"},
+		{
+			0,
+			"  0.00 %",
+		},
+		{
+			12.3,
+			" 12.30 %",
+		},
+		{
+			100,
+			"100.00 %",
+		},
 	}
 	for _, tt := range tests {
 		if got := format.Percent(tt.value); got != tt.want {
@@ -89,10 +132,30 @@ func TestSpeedComposite(t *testing.T) {
 		maximum    string
 		want       string
 	}{
-		{"both", "3200 MT/s", "3600 MT/s", "3200 MT/s (configured) / 3600 MT/s (max)"},
-		{"configured only", "3200 MT/s", "", "3200 MT/s (configured)"},
-		{"maximum only", "", "3600 MT/s", "3600 MT/s (max)"},
-		{"neither", "", "", ""},
+		{
+			"both",
+			"3200 MT/s",
+			"3600 MT/s",
+			"3200 MT/s (configured) / 3600 MT/s (max)",
+		},
+		{
+			"configured only",
+			"3200 MT/s",
+			"",
+			"3200 MT/s (configured)",
+		},
+		{
+			"maximum only",
+			"",
+			"3600 MT/s",
+			"3600 MT/s (max)",
+		},
+		{
+			"neither",
+			"",
+			"",
+			"",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -111,10 +174,34 @@ func TestVoltageComposite(t *testing.T) {
 		maximum    string
 		want       string
 	}{
-		{"all three", "1.200 V", "1.250 V", "1.350 V", "1.200 V (min) / 1.250 V (configured) / 1.350 V (max)"},
-		{"configured only", "", "1.250 V", "", "1.250 V (configured)"},
-		{"min and max", "1.200 V", "", "1.350 V", "1.200 V (min) / 1.350 V (max)"},
-		{"neither", "", "", "", ""},
+		{
+			"all three",
+			"1.200 V",
+			"1.250 V",
+			"1.350 V",
+			"1.200 V (min) / 1.250 V (configured) / 1.350 V (max)",
+		},
+		{
+			"configured only",
+			"",
+			"1.250 V",
+			"",
+			"1.250 V (configured)",
+		},
+		{
+			"min and max",
+			"1.200 V",
+			"",
+			"1.350 V",
+			"1.200 V (min) / 1.350 V (max)",
+		},
+		{
+			"neither",
+			"",
+			"",
+			"",
+			"",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

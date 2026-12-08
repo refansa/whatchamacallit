@@ -24,6 +24,9 @@
 
 package sysinfo
 
+// Reference documentation:
+// https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity
+
 // IsHVCI reports whether Hypervisor-Protected Code Integrity (HVCI), also
 // known as Memory Integrity, is enabled on the system. It reads the Enabled
 // DWORD value from the Windows registry key:

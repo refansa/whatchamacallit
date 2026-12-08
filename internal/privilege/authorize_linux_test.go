@@ -25,6 +25,7 @@
 package privilege_test
 
 import (
+	"errors"
 	"net"
 	"os"
 	"path/filepath"
@@ -37,7 +38,10 @@ func unixPair(t *testing.T) (*net.UnixConn, net.Conn) {
 	t.Helper()
 
 	path := filepath.Join(t.TempDir(), "helper.sock")
-	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
+	listener, err := net.ListenUnix("unix", &net.UnixAddr{
+		Name: path,
+		Net:  "unix",
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +82,7 @@ func TestAuthorizeRejectsOtherUser(t *testing.T) {
 	}
 	server, _ := unixPair(t)
 
-	if err := privilege.Authorize(server, uint32(os.Getuid()+1)); err != privilege.ErrDenied {
+	if err := privilege.Authorize(server, uint32(os.Getuid()+1)); !errors.Is(err, privilege.ErrDenied) {
 		t.Fatalf("err = %v, want ErrDenied", err)
 	}
 }
@@ -88,7 +92,7 @@ func TestAuthorizeRejectsNonUnix(t *testing.T) {
 	defer server.Close()
 	defer client.Close()
 
-	if err := privilege.Authorize(server, uint32(os.Getuid())); err != privilege.ErrDenied {
+	if err := privilege.Authorize(server, uint32(os.Getuid())); !errors.Is(err, privilege.ErrDenied) {
 		t.Fatalf("err = %v, want ErrDenied", err)
 	}
 }

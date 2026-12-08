@@ -1,7 +1,7 @@
 # PLT-12: Fixture harness and CI gate
 
 **Section:** Platform foundations · **Milestone:** M10 · **Status:** open
-**Depends on:** PLT-03 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Depends on:** PLT-03, CPU-01, MB-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 

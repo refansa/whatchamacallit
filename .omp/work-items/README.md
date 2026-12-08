@@ -17,7 +17,8 @@ One file per item tracked in [09-work-breakdown.md](../plan/09-work-breakdown.md
 | GPU | Graphics tab | 14 |
 | BEN | Bench tab | 4 |
 | ABT | About tab | 3 |
-| | Total | 80 |
+| EXTEND | Post-parity extensions | 1 |
+| | Total | 81 |
 
 ## Status values
 

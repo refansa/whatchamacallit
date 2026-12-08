@@ -1,7 +1,7 @@
 # CPU-10: ARM identity quadruple
 
-**Section:** CPU tab · **Milestone:** M2 · **Status:** open
-**Depends on:** PLT-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+**Section:** CPU tab · **Milestone:** M2 · **Status:** done
+**Depends on:** PLT-01, CPU-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
 

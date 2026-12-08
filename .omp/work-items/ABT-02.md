@@ -1,6 +1,6 @@
 # ABT-02: License name, copyright, and warranty text
 
-**Section:** About tab · **Milestone:** M9 · **Status:** open
+**Section:** About tab · **Milestone:** M9 · **Status:** done
 **Depends on:** ABT-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

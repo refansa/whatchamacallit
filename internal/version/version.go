@@ -22,5 +22,36 @@
 
 package version
 
-// Version is the current version of the application.
-const Version = "v0.1.0-dev"
+var version = "v0.1.0-dev"
+
+const (
+	author    = "Muhammad Refansa Ali Muzky"
+	site      = "https://github.com/refansa/whatchamacallit"
+	license   = "MIT"
+	copyright = "Copyright (c) 2026 Muhammad Refansa Ali Muzky"
+	warranty  = "This program comes with ABSOLUTELY NO WARRANTY"
+)
+
+func Version() string {
+	return version
+}
+
+func Author() string {
+	return author
+}
+
+func Site() string {
+	return site
+}
+
+func License() string {
+	return license
+}
+
+func Copyright() string {
+	return copyright
+}
+
+func Warranty() string {
+	return warranty
+}

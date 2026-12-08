@@ -24,6 +24,9 @@
 
 package sysinfo
 
+// Reference documentation:
+// https://docs.kernel.org/filesystems/efivarfs.html
+
 import "os"
 
 const secureBootEFIVar = "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"

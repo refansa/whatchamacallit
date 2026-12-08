@@ -31,6 +31,7 @@ import (
 	"unsafe"
 )
 
+// Reference documentation:
 // https://www.kernel.org/doc/html/latest/i2c/dev-interface.html
 // https://github.com/torvalds/linux/blob/master/include/uapi/linux/i2c-dev.h
 // https://github.com/torvalds/linux/blob/master/include/uapi/linux/i2c.h
@@ -90,9 +91,14 @@ func smbusSizeFor(bytes int) int32 {
 func smbusResult(args smbusIoctlData) ([]byte, error) {
 	switch args.size {
 	case smbusByteData:
-		return []byte{args.data[0]}, nil
+		return []byte{
+			args.data[0],
+		}, nil
 	case smbusWordData:
-		return []byte{args.data[0], args.data[1]}, nil
+		return []byte{
+			args.data[0],
+			args.data[1],
+		}, nil
 	}
 
 	n := int(args.data[0])

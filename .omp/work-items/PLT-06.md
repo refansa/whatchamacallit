@@ -1,6 +1,6 @@
 # PLT-06: Selection flags for type, core, stick, and card
 
-**Section:** Platform foundations · **Milestone:** M9 · **Status:** open
+**Section:** Platform foundations · **Milestone:** M9 · **Status:** done
 **Depends on:** PLT-04 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

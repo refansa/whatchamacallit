@@ -1,6 +1,6 @@
 # CPU-09: Stepping label
 
-**Section:** CPU tab · **Milestone:** M2 · **Status:** open
+**Section:** CPU tab · **Milestone:** M2 · **Status:** done
 **Depends on:** CPU-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

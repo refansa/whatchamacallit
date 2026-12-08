@@ -1,6 +1,6 @@
 # CPU-02: Code Name label and the curated CPU table
 
-**Section:** CPU tab · **Milestone:** M2 · **Status:** open
+**Section:** CPU tab · **Milestone:** M2 · **Status:** done
 **Depends on:** CPU-07, CPU-08 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

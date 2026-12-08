@@ -24,6 +24,9 @@
 
 package privilege
 
+// Reference documentation:
+// https://polkit.pages.freedesktop.org/polkit/pkexec.1.html
+
 import "os/exec"
 
 func Launch(helperPath string) error {

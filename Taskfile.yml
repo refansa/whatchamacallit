@@ -1,0 +1,36 @@
+version: "3"
+
+vars:
+  PACKAGE: whatchamacallit
+  AUTHOR: Muhammad Refansa Ali Muzky
+
+tasks:
+  build:
+    cmds:
+      - go build -o bin/{{.PACKAGE}} .
+
+  test:
+    cmds:
+      - go test ./...
+
+  vet:
+    cmds:
+      - go vet ./...
+
+  lint:
+    cmds:
+      - golangci-lint run
+
+  fmt:
+    cmds:
+      - golangci-lint fmt
+
+  addlicense:
+    desc: Add the MIT header to every Go file
+    cmds:
+      - addlicense -c "{{.AUTHOR}}" -f LICENSE -l mit -ignore "**/*.yml" -ignore "**/*.yaml" -ignore "**/*.toml" -ignore "**/*.json" -ignore "**/*.html" .
+
+  addlicense-check:
+    desc: Verify every Go file has the MIT header
+    cmds:
+      - addlicense -c "{{.AUTHOR}}" -f LICENSE -l mit -check -ignore "**/*.yml" -ignore "**/*.yaml" -ignore "**/*.toml" -ignore "**/*.json" -ignore "**/*.html" .
