@@ -25,6 +25,7 @@ package tui
 import (
 	"context"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -193,7 +194,9 @@ func TestSelectionSkipsUnselectedFrames(t *testing.T) {
 		t.Fatalf("second stick rendered without selection")
 	}
 
-	ui.handleKey(tcell.NewEventKey(tcell.KeyUp, 0, tcell.ModNone))
+	ui.SetSelection(model.Selection{
+		Stick: 1,
+	})
 	if ui.Selection().Stick != 1 {
 		t.Fatalf("stick = %d, want 1", ui.Selection().Stick)
 	}
@@ -203,11 +206,6 @@ func TestSelectionSkipsUnselectedFrames(t *testing.T) {
 	}
 	if strings.Contains(screenText(screen), "Stick 0") {
 		t.Fatalf("previous stick still rendered")
-	}
-
-	ui.handleKey(tcell.NewEventKey(tcell.KeyDown, 0, tcell.ModNone))
-	if ui.Selection().Stick != 0 {
-		t.Fatalf("stick = %d, want 0", ui.Selection().Stick)
 	}
 }
 
@@ -347,5 +345,161 @@ func TestFrameBordersAlign(t *testing.T) {
 		if topWidth < 0 {
 			t.Fatalf("width %d: no frame drawn", width)
 		}
+	}
+}
+
+func TestCollectorTab(t *testing.T) {
+	cases := map[string]string{
+		"system":      "System",
+		"user":        "User",
+		"cpu":         "CPU",
+		"caches":      "Caches",
+		"motherboard": "Motherboard",
+		"memory":      "Memory",
+		"about":       "About",
+		"unknown":     "",
+	}
+	for name, want := range cases {
+		if got := collectorTab(name); got != want {
+			t.Errorf("collectorTab(%q) = %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestRefreshVisibleRunsOnlyCurrentTab(t *testing.T) {
+	cpu := &countingCollector{
+		name: "cpu",
+	}
+	caches := &countingCollector{
+		name: "caches",
+	}
+	ui := &UI{
+		data: &model.Data{},
+		collectors: []model.Collector{
+			cpu,
+			caches,
+		},
+		tabs: []model.Tab{
+			{
+				Name: "CPU",
+			},
+			{
+				Name: "Caches",
+			},
+		},
+	}
+	ui.refreshVisible(context.Background())
+	if cpu.calls != 1 {
+		t.Errorf("cpu count = %d", cpu.calls)
+	}
+	if caches.calls != 0 {
+		t.Errorf("caches count = %d", caches.calls)
+	}
+	ui.tabIndex = 1
+	ui.refreshVisible(context.Background())
+	if cpu.calls != 1 {
+		t.Errorf("cpu count after switch = %d", cpu.calls)
+	}
+	if caches.calls != 1 {
+		t.Errorf("caches count after switch = %d", caches.calls)
+	}
+}
+
+func tallData(count int) *model.Data {
+	data := &model.Data{}
+	for index := range count {
+		frame := data.Tab("CPU").Frame(fmt.Sprintf("Frame %d", index))
+		frame.Set("Value", model.Known(fmt.Sprintf("Value %d", index)))
+	}
+	return data
+}
+
+func newTallUI(t *testing.T, width, height, count int) (*UI, tcell.SimulationScreen) {
+	t.Helper()
+
+	screen := tcell.NewSimulationScreen("UTF-8")
+	if err := screen.Init(); err != nil {
+		t.Fatal(err)
+	}
+	screen.SetSize(width, height)
+
+	ui, err := New(tallData(count), screen, nil, "arrows", time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return ui, screen
+}
+
+func TestScrollRevealsHiddenFrames(t *testing.T) {
+	ui, screen := newTallUI(t, 40, 16, 10)
+	ui.draw()
+	text := screenText(screen)
+	if !strings.Contains(text, "Frame 0") {
+		t.Fatal("first frame missing at offset zero")
+	}
+	if strings.Contains(text, "Frame 9") {
+		t.Fatal("last frame visible before scrolling")
+	}
+
+	ui.handleKey(tcell.NewEventKey(tcell.KeyDown, 0, tcell.ModNone))
+	if ui.scroll == 0 {
+		t.Fatal("scroll down did nothing")
+	}
+
+	ui.handleKey(tcell.NewEventKey(tcell.KeyEnd, 0, tcell.ModNone))
+	if ui.scroll != ui.maxScroll() {
+		t.Fatalf("scroll = %d, want %d", ui.scroll, ui.maxScroll())
+	}
+	ui.draw()
+	text = screenText(screen)
+	if !strings.Contains(text, "Frame 9") {
+		t.Fatal("last frame missing after scrolling to the bottom")
+	}
+	if strings.Contains(text, "Frame 0") {
+		t.Fatal("first frame still visible at the bottom")
+	}
+
+	ui.handleKey(tcell.NewEventKey(tcell.KeyDown, 0, tcell.ModNone))
+	if ui.scroll != ui.maxScroll() {
+		t.Fatalf("scroll passed the bottom: %d", ui.scroll)
+	}
+
+	ui.handleKey(tcell.NewEventKey(tcell.KeyHome, 0, tcell.ModNone))
+	if ui.scroll != 0 {
+		t.Fatalf("scroll = %d after Home", ui.scroll)
+	}
+	ui.draw()
+	if !strings.Contains(screenText(screen), "Frame 0") {
+		t.Fatal("first frame missing after scrolling to the top")
+	}
+
+	ui.handleKey(tcell.NewEventKey(tcell.KeyEnd, 0, tcell.ModNone))
+	ui.SetTab("Memory")
+	if ui.scroll != 0 {
+		t.Fatalf("scroll = %d after tab switch", ui.scroll)
+	}
+}
+
+func TestScrollClipKeepsChrome(t *testing.T) {
+	ui, screen := newTallUI(t, 40, 16, 10)
+	ui.handleKey(tcell.NewEventKey(tcell.KeyEnd, 0, tcell.ModNone))
+	ui.draw()
+
+	cells, width, height := screen.GetContents()
+	rowText := func(y int) string {
+		var b strings.Builder
+		for x := range width {
+			b.WriteString(string(cells[y*width+x].Runes))
+		}
+		return b.String()
+	}
+	if !strings.Contains(rowText(0), "CPU") {
+		t.Fatal("tab bar overwritten")
+	}
+	if got := strings.Count(rowText(1), "─"); got != width {
+		t.Fatalf("separator overwritten: %d of %d cells", got, width)
+	}
+	if !strings.Contains(rowText(height-1), "type") {
+		t.Fatal("footer overwritten")
 	}
 }

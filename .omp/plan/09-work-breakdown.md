@@ -8,7 +8,7 @@ An item is done when the field appears in `--dump` with a real value on the targ
 
 | Area | Rows in the gap table | Items needing work | Milestone |
 | --- | --- | --- | --- |
-| Platform foundations | 12 | 12 | M0, M6, M9 |
+| Platform foundations | 12 | 16 | M0, M6, M9 |
 | CPU | 20 | 20 | M2, M3 |
 | Caches | 4 | 4 | M3 |
 | Motherboard | 9 | 9 | M4 |
@@ -18,9 +18,9 @@ An item is done when the field appears in `--dump` with a real value on the targ
 | Bench | 4 | 4 | M8 |
 | About | 3 | 3 | M9 |
 | Post-parity extensions | 0 | 1 | after parity |
-| Total | 80 | 80 | |
+| Total | 80 | 84 | |
 
-The gap table has 80 rows: 68 field rows and 12 cross-cutting rows. The cross-cutting rows became the twelve `PLT` items. Of the 68 field rows, 67 need implementation and became the per-tab items. Hostname is the one exception: it already ships, so it is tracked as **SYS-00** with no work.
+The gap table has 80 rows: 68 field rows and 12 cross-cutting rows. The cross-cutting rows became the twelve `PLT` items. `PLT-13` (TUI scrolling), `PLT-14` (helper autostart), `PLT-15` (privileged DMI read), and `PLT-16` (DMI fallback) are additional platform items and have no gap-table rows. Of the 68 field rows, 67 need implementation and became the per-tab items. Hostname is the one exception: it already ships, so it is tracked as **SYS-00** with no work.
 
 ## Critical path
 
@@ -50,6 +50,10 @@ Two field-level items are roots for their own chains. `CPU-01` (CPUID read and a
 | PLT-10 | Add levelled logging to stderr and an optional log file, and an issue-report mode that writes diagnostics to a file. | none | none | PLT-02 | M9 | a forced field failure appears in the log with the source path |
 | PLT-11 | Add message catalogs. This is out of parity scope unless requested; keep every user-visible string behind one lookup so it stays cheap to add. | none | none | PLT-08 | M9 | no literal user string outside the catalog |
 | PLT-12 | Build the fixture harness: one parser test per source, CPUID and DMI binary fixtures, and a CI job that fails when a should-be-known field is empty. | none | none | PLT-03, CPU-01, MB-01 | M10 | CI red when a collector is stubbed out |
+| PLT-13 | Give the TUI a vertical scroll offset, clip frames to the content viewport, scroll with Up and Down, and show the position in the footer. | none | none | PLT-08 | M9 | the last frame of a tab taller than the terminal is reachable with Up, Down, or End, and no frame line covers the tab bar, separator, or footer |
+| PLT-14 | Start the privileged helper at CLI launch by default, pass the socket path through pkexec, wait for it, and warn without aborting on failure. | none | none | PLT-05, PLT-09 | M9 | the default starts the helper once, a cancelled prompt warns and falls back, an already running helper is not relaunched, and daemon_autostart=false opts out |
+| PLT-15 | Add a bounded privileged DMI table read to the helper so the parser can read the raw SMBIOS tables without running the CLI as root. | none | none | PLT-05, PLT-14 | M9 | the helper returns the two DMI files and rejects any other path, and the protocol round trip covers the new verb |
+| PLT-16 | Make pkg/dmi fall back to the helper on a permission error so the DMI-backed tabs fill without root, with the shared startup check ensuring the helper. | none | none | PLT-15, MEM-01, MB-01 | M4, M5 | memory and motherboard render their SMBIOS rows as an unprivileged user with the helper running, and still render them unavailable when WHA_DISABLE=dmi |
 
 ## CPU tab
 
@@ -188,7 +192,7 @@ The twelve cross-cutting rows of the gap table do not sit under a tab, so here i
 
 ## Recording progress
 
-Each gap-table item maps to exactly one row in [04-gap-cpux.md](04-gap-cpux.md), so parity progress is countable: 80 work items; thirty-nine are done, 41 remain open, plus the one field row that already ships. `EXTEND-01` is the only item outside the gap table and is excluded from parity progress.
+Each gap-table item maps to exactly one row in [04-gap-cpux.md](04-gap-cpux.md), so parity progress is countable: 84 work items; forty-nine are done and 35 are open. `SYS-00` is counted among the open items but already ships and needs no work. `PLT-13`, `PLT-14`, `PLT-15`, `PLT-16`, and `EXTEND-01` are outside the gap table and are excluded from parity progress.
 
 The status of an item is one of four values, and the last two need a note in the item:
 

@@ -1,6 +1,6 @@
 # CPU-16: CPU usage percentage
 
-**Section:** CPU tab · **Milestone:** M3 · **Status:** open
+**Section:** CPU tab · **Milestone:** M3 · **Status:** done
 **Depends on:** PLT-03 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -21,3 +21,7 @@ A live number in the Clocks frame. CPU-X keeps the previous `/proc/stat` sample 
 - First-call test asserts 0 and no error, and that the second call is non-zero given a delta fixture.
 - A gap test where the two snapshots are identical asserts 0, not a division by zero.
 - Live check against `top -bn1` within a few percent.
+
+## Status note
+
+Closed by PLT-09: the TUI refresh ticker reruns the CPU collector while the CPU tab is visible, and the live TUI showed a non-zero `Usage` value.

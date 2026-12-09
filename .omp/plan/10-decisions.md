@@ -27,3 +27,15 @@ Short records of design calls that changed the plan. Each entry names the decisi
 **Consequences.** Rows in a section share a left and right edge, and the box tracks content rather than a fixed terminal width. A value longer than the terminal wraps at the terminal, not inside the box. `TestTable_Fprint_BoxLinesHaveEqualWidth` and the mixed-value test pin the invariant, and the command golden now stores the boxed layout.
 
 **Reopen when.** Output needs a fixed maximum width, or wrapping inside the box, which would require a width cap and a wrapped-cell renderer.
+
+## ADR-003: Own the WMI thermal query and keep go-ole
+
+**Status:** accepted, implemented in WMI-01.
+
+**Context.** `pkg/hwmon/temperature_windows.go` read `MSAcpi_ThermalZoneTemperature` through `github.com/yusufpapurcu/wmi`. That module is a generic WQL client with reflection decoding, a reusable client, and a deprecated `SWbemServices` wrapper. The tool uses one query and one field. The query path is a thin layer over `github.com/go-ole/go-ole`, which owns the COM, IDispatch, VARIANT, and BSTR work.
+
+**Decision.** Implement `thermalZones` in `pkg/hwmon/wmi_windows.go` on top of go-ole, remove `yusufpapurcu/wmi`, and keep go-ole. The query stays unexported because it has one consumer. A second WMI query, such as the GPU or CPU name sources in the parity plan, should extract the session helper into `pkg/wmi` rather than adding another copy.
+
+**Consequences.** The module graph keeps one Windows-only dependency. The WMI connection, enumeration, field decode, and cleanup are now owned in this repository. The external module's generic WQL surface is gone. The cost is that the repository now carries the COM cleanup rules, which the integration test exercises on Windows.
+
+**Reopen when.** go-ole is abandoned, a security issue appears, or the module graph size becomes a requirement. The raw-COM alternative is recorded in [11-internal-wmi.md](11-internal-wmi.md); it is a separate plan because it replaces the COM layer, not just the WMI wrapper.

@@ -25,4 +25,4 @@
 package cpuid
 
 //go:noescape
-func cpuid(leaf uint32) (eax, ebx, ecx, edx uint32)
+func cpuid(leaf, subleaf uint32) (eax, ebx, ecx, edx uint32)

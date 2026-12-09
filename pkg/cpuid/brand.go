@@ -46,12 +46,12 @@ func brandFromCPUID() string {
 	if CurrentArchitecture() != ArchitectureX86 {
 		return ""
 	}
-	if readLeaf(0x80000000).EAX < brandMaxLeaf {
+	if readLeaf(0x80000000, 0).EAX < brandMaxLeaf {
 		return ""
 	}
 	var raw [brandLeafCount * 16]byte
 	for index := range brandLeafCount {
-		registers := readLeaf(brandLeafStart + uint32(index))
+		registers := readLeaf(brandLeafStart+uint32(index), 0)
 		value := []uint32{
 			registers.EAX,
 			registers.EBX,

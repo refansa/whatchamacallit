@@ -1,6 +1,6 @@
 # CPU-05: Voltage label
 
-**Section:** CPU tab · **Milestone:** M3 · **Status:** open
+**Section:** CPU tab · **Milestone:** M3 · **Status:** done
 **Depends on:** PLT-05, CPU-11 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

@@ -24,11 +24,13 @@ package collect
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
 )
@@ -47,6 +49,20 @@ func NewMotherboard() Motherboard {
 	}
 }
 
+func NewMotherboardWithConfig(cfg *config.Config) Motherboard {
+	c := NewMotherboard()
+	if cfg.DisabledSubsystem("dmi") {
+		c.Read = disabledDMI
+		c.FallbackBoard = func() (dmi.Board, bool) {
+			return dmi.Board{}, false
+		}
+		c.FallbackBIOS = func() (dmi.BIOS, bool) {
+			return dmi.BIOS{}, false
+		}
+	}
+	return c
+}
+
 func (c Motherboard) Name() string {
 	return "motherboard"
 }
@@ -57,6 +73,16 @@ func (c Motherboard) Fill(ctx context.Context, d *model.Data) error {
 	board := dmi.Board{}
 	bios := dmi.BIOS{}
 	table, err := c.Read()
+	if errors.Is(err, model.ErrDisabled) {
+		for _, name := range motherboardLabels {
+			frame.Set(name, model.Unavailable(err.Error()))
+		}
+		biosFrame := d.Tab("Motherboard").Frame("BIOS")
+		for _, name := range biosLabels {
+			biosFrame.Set(name, model.Unavailable(err.Error()))
+		}
+		return nil
+	}
 	if err == nil {
 		if value, ok := table.Board(); ok {
 			board = value
@@ -110,6 +136,19 @@ func (c Motherboard) Fill(ctx context.Context, d *model.Data) error {
 		return err
 	}
 	return nil
+}
+
+var motherboardLabels = []string{
+	"Manufacturer",
+	"Model",
+	"Revision",
+}
+
+var biosLabels = []string{
+	"Brand",
+	"Version",
+	"Date",
+	"ROM Size",
 }
 
 func biosDate(value string) model.Value {

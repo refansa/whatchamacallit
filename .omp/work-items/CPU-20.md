@@ -1,6 +1,6 @@
 # CPU-20: Multiple CPU types
 
-**Section:** CPU tab · **Milestone:** M2 · **Status:** open
+**Section:** CPU tab · **Milestone:** M2 · **Status:** done
 **Depends on:** PLT-04, CPU-14, CPU-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

@@ -24,6 +24,7 @@ package memory
 
 import (
 	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/internal/render"
 	"github.com/refansa/whatchamacallit/internal/version"
@@ -42,8 +43,14 @@ var MemoryCmd = &cobra.Command{
 }
 
 func run(cmd *cobra.Command, _ []string) error {
+	cfg, err := config.Load(config.Overrides{})
+	if err != nil {
+		return err
+	}
 	data := &model.Data{}
-	for _, err := range model.Run(cmd.Context(), data, defaultCollectors()) {
+	for _, err := range model.Run(cmd.Context(), data, []model.Collector{
+		collect.NewMemoryWithConfig(&cfg),
+	}) {
 		cmd.PrintErrln(err)
 	}
 	tab := data.Tab("Memory")
@@ -53,10 +60,4 @@ func run(cmd *cobra.Command, _ []string) error {
 		},
 	}).Fprint(cmd.OutOrStdout())
 	return nil
-}
-
-func defaultCollectors() []model.Collector {
-	return []model.Collector{
-		collect.NewMemory(),
-	}
 }

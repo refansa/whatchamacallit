@@ -24,8 +24,19 @@ package format
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
+)
+
+const (
+	frequencyWidth              = 4
+	multiplierWidth             = 4
+	multiplierPrecision         = 1
+	multiplierNoBoundsPrecision = 2
+	multiplierBoundThreshold    = 10.0
+	multiplierBoundLowDecimals  = 1
+	multiplierBoundHighDecimals = 0
 )
 
 func CPUID(v uint32, decimal bool) string {
@@ -37,6 +48,39 @@ func CPUID(v uint32, decimal bool) string {
 
 func MHz(v float64) string {
 	return strconv.FormatFloat(v, 'f', 2, 64) + " MHz"
+}
+
+func MHzInt(v float64) string {
+	return fmt.Sprintf("%*d MHz", frequencyWidth, int(math.Round(v)))
+}
+
+func Voltage(v float64) string {
+	return fmt.Sprintf("%.3f V", v)
+}
+
+func MBps(v float64) string {
+	return fmt.Sprintf("%.1f MB/s", v)
+}
+
+func Multiplier(current, minimum, maximum float64) string {
+	if current <= 0 {
+		return ""
+	}
+	if minimum <= 0 && maximum <= 0 {
+		return "x " + strconv.FormatFloat(current, 'f', multiplierNoBoundsPrecision, 64)
+	}
+	return fmt.Sprintf("x%*.*f (%s-%s)", multiplierWidth, multiplierPrecision, current, multiplierBound(minimum), multiplierBound(maximum))
+}
+
+func multiplierBound(value float64) string {
+	if value <= 0 {
+		return "?"
+	}
+	decimals := multiplierBoundHighDecimals
+	if value < multiplierBoundThreshold {
+		decimals = multiplierBoundLowDecimals
+	}
+	return strconv.FormatFloat(value, 'f', decimals, 64)
 }
 
 func Percent(v float64) string {

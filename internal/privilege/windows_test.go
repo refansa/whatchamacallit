@@ -27,6 +27,7 @@ package privilege_test
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/refansa/whatchamacallit/internal/privilege"
 )
@@ -49,7 +50,13 @@ func TestWindowsClientIsUnavailable(t *testing.T) {
 	if err := client.LoadModule("msr"); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("LoadModule err = %v", err)
 	}
-	if err := privilege.Launch("helper.exe"); !errors.Is(err, privilege.ErrUnsupported) {
+	if err := privilege.Launch("helper.exe", ""); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("Launch err = %v", err)
+	}
+	if err := privilege.Ensure("helper.exe", time.Second); !errors.Is(err, privilege.ErrUnsupported) {
+		t.Errorf("Ensure err = %v", err)
+	}
+	if _, err := privilege.HelperPath(); !errors.Is(err, privilege.ErrUnsupported) {
+		t.Errorf("HelperPath err = %v", err)
 	}
 }

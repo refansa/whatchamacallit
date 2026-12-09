@@ -1,6 +1,6 @@
 # CAC-01: Cache descriptors, owning the CPUID parse
 
-**Section:** Caches tab · **Milestone:** M3 · **Status:** open
+**Section:** Caches tab · **Milestone:** M3 · **Status:** done
 **Depends on:** CPU-07 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -24,5 +24,5 @@ Every cache figure in the tool, on both tabs, comes from one parse of the CPUID 
 - A CPUID fixture with a zero first subleaf asserts an empty slice and no error, which is the no-cache-information case.
 - A cross-check test that runs the CPUID parse and the sysfs parse on the live machine and asserts the level count matches; mismatched count is the signal that the decode offset is wrong.
 - Windows test over a captured `RelationCache` buffer with an SMT-aware shared mask.
-- Integration: the CPU tab cache rows and the Caches tab detail rows come from the same slice, asserted by comparing values through the model.
+- Integration: the CPU tab cache rows and the Caches tab detail rows come from the same slice, asserted by comparing values through the model. This assertion lands with CPU-13, the consumer of this parse; CAC-01 is complete without it.
 - `go run . caches` renders only the Caches tab.

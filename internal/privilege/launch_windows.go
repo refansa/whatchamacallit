@@ -24,6 +24,6 @@
 
 package privilege
 
-func Launch(helperPath string) error {
+func Launch(helperPath, socket string) error {
 	return ErrUnsupported
 }

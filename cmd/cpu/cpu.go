@@ -23,7 +23,9 @@
 package cpu
 
 import (
+	"github.com/refansa/whatchamacallit/cmd/flags"
 	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/internal/render"
 	"github.com/refansa/whatchamacallit/internal/version"
@@ -31,7 +33,7 @@ import (
 )
 
 var shortMessage = "Printing the CPU tab"
-var longMessage = `Print the CPU tab.`
+var longMessage = `Print the CPU tab. Thread counts use the host CPU count, matching runtime.NumCPU. nproc reports the cgroup limit.`
 
 var CpuCmd = &cobra.Command{
 	Use:     "cpu",
@@ -42,10 +44,18 @@ var CpuCmd = &cobra.Command{
 }
 
 func run(cmd *cobra.Command, _ []string) error {
+	cfg, err := config.Load(config.Overrides{})
+	if err != nil {
+		return err
+	}
 	data := &model.Data{}
-	for _, err := range model.Run(cmd.Context(), data, defaultCollectors()) {
+	data.Selection = flags.SelectionFromBase(cmd, cfg.Selection)
+	for _, err := range model.Run(cmd.Context(), data, []model.Collector{
+		collect.NewCPUWithConfig(&cfg),
+	}) {
 		cmd.PrintErrln(err)
 	}
+	data.Selection = flags.ApplySelectionFrom(cmd, data, cfg.Selection)
 	tab := data.Tab("CPU")
 	render.NewTable(&model.Data{
 		Tabs: []model.Tab{
@@ -53,10 +63,4 @@ func run(cmd *cobra.Command, _ []string) error {
 		},
 	}).Fprint(cmd.OutOrStdout())
 	return nil
-}
-
-func defaultCollectors() []model.Collector {
-	return []model.Collector{
-		collect.NewCPU(),
-	}
 }

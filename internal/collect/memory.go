@@ -27,10 +27,12 @@ package collect
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/format"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
@@ -46,17 +48,35 @@ func NewMemory() Memory {
 	}
 }
 
+func NewMemoryWithConfig(cfg *config.Config) Memory {
+	c := NewMemory()
+	if cfg.DisabledSubsystem("dmi") {
+		c.Table = disabledDMI
+	}
+	return c
+}
+
 func (c Memory) Name() string {
 	return "memory"
 }
 
 func (c Memory) Fill(ctx context.Context, d *model.Data) error {
 	table, err := c.Table()
+	if errors.Is(err, model.ErrDisabled) {
+		tab := d.Tab("Memory")
+		tab.Frames = nil
+		frame := tab.Frame("Memory")
+		for _, name := range dimmLabels {
+			frame.Set(name, model.Unavailable(err.Error()))
+		}
+		return nil
+	}
 	if err != nil {
 		return err
 	}
 
 	tab := d.Tab("Memory")
+	frames := make([]model.Frame, 0, 2)
 	index := 0
 	unknownSlots := make([]string, 0, 2)
 	for _, device := range table.MemoryDevices() {
@@ -109,13 +129,27 @@ func (c Memory) Fill(ctx context.Context, d *model.Data) error {
 				Value: model.Known(voltageValue(&device)),
 			},
 		}
-		tab.Frames = append(tab.Frames, model.DIMMFrame(index, labels))
+		frames = append(frames, model.DIMMFrame(index, labels))
 		index++
 	}
+	tab.Frames = frames
 	if len(unknownSlots) > 0 {
 		return fmt.Errorf("memory slots with unknown size: %s", strings.Join(unknownSlots, ", "))
 	}
 	return nil
+}
+
+var dimmLabels = []string{
+	"Manufacturer",
+	"Part Number",
+	"Type",
+	"Type Detail",
+	"Device Locator",
+	"Bank Locator",
+	"Size",
+	"Rank",
+	"Speed",
+	"Voltage",
 }
 
 func rankValue(device *dmi.MemoryDevice) model.Value {

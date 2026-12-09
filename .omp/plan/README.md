@@ -33,6 +33,12 @@ Report files carry more detail than the UI, so they anchor the field lists. The 
 | [08-verification.md](08-verification.md) | How do we prove parity mechanically instead of trusting the tests? |
 | [09-work-breakdown.md](09-work-breakdown.md) | What are the 79 individual work items, one per gap row? |
 
+## Supporting plans
+
+[11-internal-wmi.md](11-internal-wmi.md) replaces the external WMI wrapper with an in-package thermal query. Its work items are infrastructure and are excluded from the parity total.
+
+[12-ci-cd.md](12-ci-cd.md) adds GitHub Actions for CI, Windows verification, cross-builds, and tag-driven releases. Its items are infrastructure and are excluded from the parity total.
+
 ## Scope statement
 
 CPU-X parity is the target. That means the same eight tabs, the same fields, the same three output modes (`--gtk` equivalent, `--ncurses` equivalent, `--dump`), the same CLI surface, daemon-backed privileged reads, and translations. CPU-X supports Linux and FreeBSD. `whatchamacallit` targets Linux and Windows, so this plan maps each Linux source CPU-X uses onto a Windows source with equal or better output, and calls out the ones Windows cannot match without a kernel driver.

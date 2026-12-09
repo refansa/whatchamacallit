@@ -22,9 +22,16 @@
 
 package collect
 
-import "github.com/refansa/whatchamacallit/internal/model"
+import (
+	"errors"
+
+	"github.com/refansa/whatchamacallit/internal/model"
+)
 
 func failed(err error) model.Value {
+	if errors.Is(err, model.ErrDisabled) {
+		return model.Unavailable(err.Error())
+	}
 	value := model.Value{}
 	value.Fail(err)
 	return value

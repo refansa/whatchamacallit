@@ -211,3 +211,99 @@ func TestVoltageComposite(t *testing.T) {
 		})
 	}
 }
+
+func TestMHzInt(t *testing.T) {
+	tests := []struct {
+		value float64
+		want  string
+	}{
+		{
+			99.9,
+			" 100 MHz",
+		},
+		{
+			3971.7,
+			"3972 MHz",
+		},
+	}
+	for _, tt := range tests {
+		if got := format.MHzInt(tt.value); got != tt.want {
+			t.Errorf("MHzInt(%v) = %q, want %q", tt.value, got, tt.want)
+		}
+	}
+}
+
+func TestMultiplier(t *testing.T) {
+	tests := []struct {
+		name    string
+		current float64
+		minimum float64
+		maximum float64
+		want    string
+	}{
+		{
+			name:    "no bounds",
+			current: 39.75,
+			want:    "x 39.75",
+		},
+		{
+			name:    "both bounds",
+			current: 39.75,
+			minimum: 9.5,
+			maximum: 12,
+			want:    "x39.8 (9.5-12)",
+		},
+		{
+			name:    "narrow current",
+			current: 4.5,
+			minimum: 22,
+			maximum: 40,
+			want:    "x 4.5 (22-40)",
+		},
+		{
+			name:    "missing minimum",
+			current: 39.75,
+			maximum: 40,
+			want:    "x39.8 (?-40)",
+		},
+		{
+			name:    "missing maximum",
+			current: 39.75,
+			minimum: 22,
+			want:    "x39.8 (22-?)",
+		},
+		{
+			name:    "reversed bounds",
+			current: 39.75,
+			minimum: 40,
+			maximum: 22,
+			want:    "x39.8 (40-22)",
+		},
+		{
+			name:    "zero current",
+			current: 0,
+			want:    "",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := format.Multiplier(tt.current, tt.minimum, tt.maximum); got != tt.want {
+				t.Errorf("Multiplier(%v, %v, %v) = %q, want %q", tt.current, tt.minimum, tt.maximum, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestVoltage(t *testing.T) {
+	got := format.Voltage(1.34)
+	if got != "1.340 V" {
+		t.Errorf("Voltage() = %q", got)
+	}
+}
+
+func TestMBps(t *testing.T) {
+	got := format.MBps(12345.6)
+	if got != "12345.6 MB/s" {
+		t.Errorf("MBps() = %q", got)
+	}
+}

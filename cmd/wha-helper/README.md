@@ -33,7 +33,7 @@ The helper checks the peer’s uid with `SO_PEERCRED` and accepts only root or t
 
 The client lives in `internal/privilege`. `privilege.NewClient()` dials `/run/whatchamacallit/helper.sock`, or the path in `WHA_HELPER_SOCKET`, once per request and gives each request a two-second deadline. `Available()` reports whether the socket can be dialled and is the check callers use before offering a privileged field.
 
-No command calls the client yet. The first consumers are the CPU items that need MSR voltage, bus clock, and temperature, and the memory item that needs SMBus. `privilege.Launch` exists to start the helper through `pkexec`, but nothing calls it so far.
+The CPU collector calls the client for the voltage MSR and the bus MSR fallback. The PCI and SMBus verbs have no production caller yet. The client reaches `cpu`, `report`, and `tui` through `NewCPUWithConfig`.
 
 ## How it is started
 
@@ -41,4 +41,4 @@ The helper is not meant to be started by hand. The supported path is for the CLI
 
 The helper builds with the rest of the module (`go build ./...`) and is installed beside the CLI. Once it runs, it creates the socket directory, removes a stale socket at the same path, and accepts connections until it is killed.
 
-Nothing starts it today: no command calls `privilege.Launch`, so no privileged field is filled yet. The tests exercise the protocol over an in-memory pipe with an injected backend, which needs neither the helper nor root.
+The CLI starts it by default: `privilege.Ensure` calls `privilege.Launch`, which runs `pkexec` on the installed helper with `--socket`, then waits for the socket before the collectors run. A cancelled prompt, a missing `pkexec`, or a socket that never appears prints a warning and leaves the fields on their fallbacks. Set `daemon_autostart` to `false` to leave the helper to an external start. The helper is not a systemd service; the launch is a Polkit prompt. `scripts/install.sh` installs the helper beside the CLI and renders this action with the helper's absolute path. The tests exercise the protocol over an in-memory pipe with an injected backend, which needs neither the helper nor root.

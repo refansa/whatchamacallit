@@ -28,6 +28,7 @@ import (
 
 	"github.com/refansa/whatchamacallit/cmd/flags"
 	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/internal/render"
 	"github.com/refansa/whatchamacallit/internal/render/html"
@@ -65,11 +66,16 @@ func run(cmd *cobra.Command, _ []string) error {
 	if !dump && !json && htmlPath == "" {
 		return errors.New("specify --dump, --json, or --html")
 	}
+	cfg, err := config.Load(config.Overrides{})
+	if err != nil {
+		return err
+	}
 	data := &model.Data{}
-	for _, err := range model.Run(cmd.Context(), data, defaultCollectors()) {
+	data.Selection = flags.SelectionFromBase(cmd, cfg.Selection)
+	for _, err := range model.Run(cmd.Context(), data, collect.All(&cfg)) {
 		cmd.PrintErrln(err)
 	}
-	selection := flags.ApplySelection(cmd, data)
+	selection := flags.ApplySelectionFrom(cmd, data, cfg.Selection)
 	if htmlPath != "" {
 		return writeHTML(htmlPath, data, selection)
 	}
@@ -97,12 +103,4 @@ func writeHTML(path string, data *model.Data, selection model.Selection) error {
 		return err
 	}
 	return file.Close()
-}
-
-func defaultCollectors() []model.Collector {
-	return []model.Collector{
-		collect.NewSystem(),
-		collect.NewUser(),
-		collect.NewAbout(),
-	}
 }

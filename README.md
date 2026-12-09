@@ -12,6 +12,18 @@ The stupid system monitoring tool. Displays basic system information from the co
 go build -o bin/whatchamacallit .
 ```
 
+## Install
+
+```bash
+./scripts/install.sh
+```
+
+Remove everything with:
+
+```bash
+./scripts/install.sh --uninstall
+```
+
 ## Usage
 
 ```bash
@@ -71,6 +83,10 @@ Example output (Linux):
 │  Warranty   This program comes with ABSOLUTELY NO WARRANTY       │
 ╰──────────────────────────────────────────────────────────────────╯
 ```
+
+## Configuration
+
+Whatchamacallit reads an optional JSON file and environment variables. See [Configuration](docs/configuration.md) for the paths, keys, and precedence order.
 
 ## Development
 

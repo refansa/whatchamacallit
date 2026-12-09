@@ -524,3 +524,33 @@ func TestTableSkipsTabWithoutFrames(t *testing.T) {
 		t.Fatalf("frameless tab printed %q", buf.String())
 	}
 }
+
+func TestTable_TitleWiderThanRowsKeepsBordersAligned(t *testing.T) {
+	table := &render.Table{
+		NoColor: true,
+		Sections: []render.Section{
+			{
+				Title: "CPU: Count",
+				Rows: []render.Row{
+					{
+						Label: "Cores",
+						Value: model.Known("4"),
+					},
+				},
+			},
+		},
+	}
+
+	var buf bytes.Buffer
+	table.Fprint(&buf)
+	lines := strings.Split(strings.TrimRight(buf.String(), "\n"), "\n")
+	if len(lines) != 3 {
+		t.Fatalf("lines = %d", len(lines))
+	}
+	width := utf8.RuneCountInString(lines[0])
+	for index, line := range lines {
+		if got := utf8.RuneCountInString(line); got != width {
+			t.Errorf("line %d width = %d, want %d: %q", index, got, width, line)
+		}
+	}
+}

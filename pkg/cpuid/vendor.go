@@ -144,7 +144,7 @@ func DetectVendor() Vendor {
 }
 
 func vendorIdentifier() string {
-	_, ebx, ecx, edx := cpuid(0)
+	_, ebx, ecx, edx := cpuid(0, 0)
 	if ebx == 0 && ecx == 0 && edx == 0 {
 		return ""
 	}
