@@ -29,6 +29,7 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/refansa/whatchamacallit/internal/model"
+	"github.com/refansa/whatchamacallit/internal/render"
 )
 
 var ErrKeymap = errors.New("unknown keymap")
@@ -43,6 +44,10 @@ type UI struct {
 	tabs       []model.Tab
 	tabIndex   int
 	help       bool
+	scroll     int
+	clipping   bool
+	clipTop    int
+	clipBottom int
 }
 
 func New(d *model.Data, screen tcell.Screen, collectors []model.Collector, keymapName string, refresh time.Duration) (*UI, error) {
@@ -66,6 +71,16 @@ func (u *UI) Selection() model.Selection {
 
 func (u *UI) SetSelection(selection model.Selection) {
 	u.selection = selection
+}
+
+func (u *UI) SetTab(name string) {
+	for index, tab := range u.tabs {
+		if tab.Name == name {
+			u.tabIndex = index
+			u.scroll = 0
+			return
+		}
+	}
 }
 
 func (u *UI) Run(ctx context.Context) error {
@@ -127,13 +142,13 @@ func (u *UI) handleKey(event *tcell.EventKey) bool {
 	case u.keymap.right.matches(event):
 		u.moveTab(1)
 	case u.keymap.up.matches(event):
-		u.moveFrame(1)
+		u.scrollBy(-u.scrollStep())
 	case u.keymap.down.matches(event):
-		u.moveFrame(-1)
-	case u.keymap.pageUp.matches(event):
-		u.moveType(1)
-	case u.keymap.pageDown.matches(event):
-		u.moveType(-1)
+		u.scrollBy(u.scrollStep())
+	case u.keymap.scrollTop.matches(event):
+		u.scrollTo(0)
+	case u.keymap.scrollBottom.matches(event):
+		u.scrollTo(u.maxScroll())
 	}
 	return false
 }
@@ -148,33 +163,53 @@ func (u *UI) moveTab(delta int) {
 		return
 	}
 	u.tabIndex = next
+	u.scroll = 0
 }
 
-func (u *UI) moveFrame(delta int) {
-	for _, kind := range []model.FrameKind{
-		model.KindCore,
-		model.KindDIMM,
-		model.KindCard,
-		model.KindCPUType,
-	} {
-		if u.shiftSelection(kind, delta) {
-			return
+func (u *UI) contentHeight() int {
+	total := 0
+	for _, frame := range u.currentTab().Frames {
+		if !render.SelectedFrame(frame, u.selection) {
+			continue
 		}
+		if total > 0 {
+			total += frameGap
+		}
+		total += len(frame.Labels) + 2*frameBorder
+	}
+	return total
+}
+
+func (u *UI) viewportHeight() int {
+	_, height := u.screen.Size()
+	return max(0, height-footerOffset-contentRow)
+}
+
+func (u *UI) maxScroll() int {
+	return max(0, u.contentHeight()-u.viewportHeight())
+}
+
+func (u *UI) clampScroll() {
+	if u.scroll < 0 {
+		u.scroll = 0
+	}
+	if maximum := u.maxScroll(); u.scroll > maximum {
+		u.scroll = maximum
 	}
 }
 
-func (u *UI) moveType(delta int) {
-	u.shiftSelection(model.KindCPUType, delta)
+func (u *UI) scrollStep() int {
+	return max(1, u.viewportHeight()/2)
 }
 
-func (u *UI) shiftSelection(kind model.FrameKind, delta int) bool {
-	indices := frameIndices(u.currentTab(), kind)
-	if len(indices) == 0 {
-		return false
-	}
-	next := stepIndex(indices, selectionIndex(u.selection, kind), delta)
-	setSelectionIndex(&u.selection, kind, next)
-	return true
+func (u *UI) scrollBy(delta int) {
+	u.scroll += delta
+	u.clampScroll()
+}
+
+func (u *UI) scrollTo(offset int) {
+	u.scroll = offset
+	u.clampScroll()
 }
 
 func (u *UI) refreshVisible(ctx context.Context) {
@@ -196,67 +231,16 @@ func collectorTab(name string) string {
 		return "System"
 	case "user":
 		return "User"
+	case "cpu":
+		return "CPU"
+	case "caches":
+		return "Caches"
+	case "motherboard":
+		return "Motherboard"
+	case "memory":
+		return "Memory"
+	case "about":
+		return "About"
 	}
 	return ""
-}
-
-func frameIndices(tab model.Tab, kind model.FrameKind) []int {
-	indices := make([]int, 0, len(tab.Frames))
-	for _, frame := range tab.Frames {
-		if frame.Kind != kind {
-			continue
-		}
-		indices = append(indices, frame.Index)
-	}
-	for i := 1; i < len(indices); i++ {
-		for j := i; j > 0 && indices[j] < indices[j-1]; j-- {
-			indices[j], indices[j-1] = indices[j-1], indices[j]
-		}
-	}
-	return indices
-}
-
-func stepIndex(indices []int, current, delta int) int {
-	position := 0
-	for i, index := range indices {
-		if index == current {
-			position = i
-			break
-		}
-	}
-	position += delta
-	if position < 0 {
-		position = 0
-	}
-	if position >= len(indices) {
-		position = len(indices) - 1
-	}
-	return indices[position]
-}
-
-func selectionIndex(selection model.Selection, kind model.FrameKind) int {
-	switch kind {
-	case model.KindCPUType:
-		return selection.Type
-	case model.KindCore:
-		return selection.Core
-	case model.KindDIMM:
-		return selection.Stick
-	case model.KindCard:
-		return selection.GPU
-	}
-	return 0
-}
-
-func setSelectionIndex(selection *model.Selection, kind model.FrameKind, value int) {
-	switch kind {
-	case model.KindCPUType:
-		selection.Type = value
-	case model.KindCore:
-		selection.Core = value
-	case model.KindDIMM:
-		selection.Stick = value
-	case model.KindCard:
-		selection.GPU = value
-	}
 }

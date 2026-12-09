@@ -1,6 +1,6 @@
 # CPU-19: Bus Speed label
 
-**Section:** CPU tab · **Milestone:** M3 · **Status:** open
+**Section:** CPU tab · **Milestone:** M3 · **Status:** done
 **Depends on:** PLT-09, PLT-05 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -20,3 +20,7 @@ The base clock, usually 100 MHz but sometimes 99.8 on a spread-spectrum board. C
 - Override test with `WHA_BCLK=100.0` asserting both the bus row and the multiplier row change consistently.
 - A machine whose SMBIOS clock is absent asserts the MSR path is used.
 - Compare against `cpu-x --dump` with the same override, which is the cleanest way to isolate this row.
+
+## Status note
+
+The Windows source is SMBIOS Type 4 `External Clock` through `pkg/dmi`, which is readable on both targets. The `Win32_Processor` derivation is not used because it would add a second WMI query for the same value.

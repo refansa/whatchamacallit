@@ -59,7 +59,12 @@ func (u *UI) draw() {
 	width, height := u.screen.Size()
 	u.drawTabBar(width)
 	u.drawSeparator(width)
+	u.clampScroll()
+	u.clipping = true
+	u.clipTop = contentRow
+	u.clipBottom = height - footerOffset
 	u.drawFrames(width, height)
+	u.clipping = false
 	if u.help {
 		u.drawHelpPanel(width, height)
 	}
@@ -91,18 +96,19 @@ func (u *UI) drawSeparator(width int) {
 }
 
 func (u *UI) drawFrames(width, height int) {
-	row := contentRow
 	limit := height - footerOffset
+	top := 0
 	for _, frame := range u.currentTab().Frames {
 		if !render.SelectedFrame(frame, u.selection) {
 			continue
 		}
 		boxHeight := len(frame.Labels) + 2*frameBorder
-		if row+boxHeight >= limit {
-			return
+		row := contentRow + top - u.scroll
+		bottom := row + boxHeight
+		if bottom > contentRow && row < limit {
+			u.drawFrame(row, width, frame)
 		}
-		u.drawFrame(row, width, frame)
-		row += boxHeight + frameGap
+		top += boxHeight + frameGap
 	}
 }
 
@@ -139,10 +145,15 @@ func (u *UI) drawFooter(width, height int) {
 	style := tcell.StyleDefault.Dim(true)
 	selection := fmt.Sprintf("type %d  core %d  stick %d  gpu %d",
 		u.selection.Type, u.selection.Core, u.selection.Stick, u.selection.GPU)
+	scroll := ""
+	if maximum := u.maxScroll(); maximum > 0 {
+		scroll = fmt.Sprintf("  scroll %d/%d", u.scroll, maximum)
+	}
+	head := selection + scroll
 	help := bindingLabel(u.keymap.help) + " help  q quit"
-	line := selection + "  " + help
-	if gap := width - utf8.RuneCountInString(selection) - utf8.RuneCountInString(help) - screenMargin; gap > 0 {
-		line = selection + strings.Repeat(" ", gap) + help
+	line := head + "  " + help
+	if gap := width - utf8.RuneCountInString(head) - utf8.RuneCountInString(help) - screenMargin; gap > 0 {
+		line = head + strings.Repeat(" ", gap) + help
 	}
 	u.print(screenMargin, height-1, style, line)
 }
@@ -151,10 +162,10 @@ func (u *UI) helpLines() []string {
 	return []string{
 		"Left / previous tab  " + bindingLabel(u.keymap.left),
 		"Right / next tab     " + bindingLabel(u.keymap.right),
-		"Up                   " + bindingLabel(u.keymap.up),
-		"Down                 " + bindingLabel(u.keymap.down),
-		"Page up              " + bindingLabel(u.keymap.pageUp),
-		"Page down            " + bindingLabel(u.keymap.pageDown),
+		"Scroll up            " + bindingLabel(u.keymap.up),
+		"Scroll down          " + bindingLabel(u.keymap.down),
+		"Scroll to top        " + bindingLabel(u.keymap.scrollTop),
+		"Scroll to bottom     " + bindingLabel(u.keymap.scrollBottom),
 		"Toggle help          " + bindingLabel(u.keymap.help),
 		"Quit                 q",
 	}
@@ -208,6 +219,9 @@ func (u *UI) drawHelpPanel(screenWidth, screenHeight int) {
 func (u *UI) print(x, y int, style tcell.Style, text string) {
 	width, height := u.screen.Size()
 	if y < 0 || y >= height {
+		return
+	}
+	if u.clipping && (y < u.clipTop || y >= u.clipBottom) {
 		return
 	}
 	for _, r := range text {

@@ -1,6 +1,6 @@
 # CPU-18: Multiplier label
 
-**Section:** CPU tab · **Milestone:** M3 · **Status:** open
+**Section:** CPU tab · **Milestone:** M3 · **Status:** done
 **Depends on:** CPU-17, CPU-19 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

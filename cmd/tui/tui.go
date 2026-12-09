@@ -29,6 +29,7 @@ import (
 	"github.com/gdamore/tcell/v2"
 	"github.com/refansa/whatchamacallit/cmd/flags"
 	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 	screentui "github.com/refansa/whatchamacallit/internal/render/tui"
 	"github.com/refansa/whatchamacallit/internal/version"
@@ -57,33 +58,34 @@ func init() {
 }
 
 func run(cmd *cobra.Command, _ []string) error {
-	if refreshSeconds < 1 {
+	cfg, err := config.Load(config.Overrides{})
+	if err != nil {
+		return err
+	}
+	if cmd.Flags().Changed("refresh") {
+		cfg.RefreshSeconds = refreshSeconds
+	}
+	if cfg.RefreshSeconds < 1 {
 		return errors.New("--refresh must be at least 1 second")
 	}
 
 	data := &model.Data{}
-	collectors := defaultCollectors()
+	data.Selection = flags.SelectionFromBase(cmd, cfg.Selection)
+	collectors := collect.All(&cfg)
 	for _, err := range model.Run(cmd.Context(), data, collectors) {
 		cmd.PrintErrln(err)
 	}
-	selection := flags.ApplySelection(cmd, data)
+	selection := flags.ApplySelectionFrom(cmd, data, cfg.Selection)
 
 	screen, err := tcell.NewScreen()
 	if err != nil {
 		return err
 	}
-	ui, err := screentui.New(data, screen, collectors, keymapName, time.Duration(refreshSeconds)*time.Second)
+	ui, err := screentui.New(data, screen, collectors, keymapName, time.Duration(cfg.RefreshSeconds)*time.Second)
 	if err != nil {
 		return err
 	}
 	ui.SetSelection(selection)
+	ui.SetTab(cfg.DefaultTab)
 	return ui.Run(cmd.Context())
-}
-
-func defaultCollectors() []model.Collector {
-	return []model.Collector{
-		collect.NewSystem(),
-		collect.NewUser(),
-		collect.NewAbout(),
-	}
 }

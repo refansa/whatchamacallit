@@ -22,7 +22,11 @@
 
 package model
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/refansa/whatchamacallit/internal/format"
+)
 
 type FrameKind string
 
@@ -42,7 +46,7 @@ type Frame struct {
 
 func CPUTypeFrame(index int, purpose string, labels []Label) Frame {
 	return Frame{
-		Name:   fmt.Sprintf("#%d %s", index, purpose),
+		Name:   format.CPUTypeName(index, purpose),
 		Index:  index,
 		Kind:   KindCPUType,
 		Labels: labels,

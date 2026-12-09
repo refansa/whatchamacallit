@@ -1,6 +1,6 @@
 # PLT-09: Configuration file and environment overrides
 
-**Section:** Platform foundations · **Milestone:** M9 · **Status:** open
+**Section:** Platform foundations · **Milestone:** M9 · **Status:** done
 **Depends on:** PLT-03 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

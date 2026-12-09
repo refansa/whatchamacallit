@@ -34,7 +34,7 @@ type binding struct {
 }
 
 func (b binding) matches(event *tcell.EventKey) bool {
-	if event.Modifiers() != b.modifiers {
+	if event.Modifiers()&^tcell.ModCtrl != b.modifiers {
 		return false
 	}
 	if b.key != noKey {
@@ -44,13 +44,13 @@ func (b binding) matches(event *tcell.EventKey) bool {
 }
 
 type keymap struct {
-	left     binding
-	right    binding
-	up       binding
-	down     binding
-	pageUp   binding
-	pageDown binding
-	help     binding
+	left         binding
+	right        binding
+	up           binding
+	down         binding
+	help         binding
+	scrollTop    binding
+	scrollBottom binding
 }
 
 var keymaps = map[string]keymap{
@@ -67,14 +67,14 @@ var keymaps = map[string]keymap{
 		down: binding{
 			key: tcell.KeyDown,
 		},
-		pageUp: binding{
-			key: tcell.KeyPgUp,
-		},
-		pageDown: binding{
-			key: tcell.KeyPgDn,
-		},
 		help: binding{
 			char: 'h',
+		},
+		scrollTop: binding{
+			key: tcell.KeyHome,
+		},
+		scrollBottom: binding{
+			key: tcell.KeyEnd,
 		},
 	},
 	"emacs": {
@@ -90,15 +90,14 @@ var keymaps = map[string]keymap{
 		down: binding{
 			key: tcell.KeyCtrlN,
 		},
-		pageUp: binding{
-			key: tcell.KeyCtrlV,
-		},
-		pageDown: binding{
-			char:      'v',
-			modifiers: tcell.ModAlt,
-		},
 		help: binding{
 			char: '?',
+		},
+		scrollTop: binding{
+			key: tcell.KeyHome,
+		},
+		scrollBottom: binding{
+			key: tcell.KeyEnd,
 		},
 	},
 	"inverted-t": {
@@ -114,14 +113,14 @@ var keymaps = map[string]keymap{
 		down: binding{
 			char: 'k',
 		},
-		pageUp: binding{
-			key: tcell.KeyCtrlB,
-		},
-		pageDown: binding{
-			key: tcell.KeyCtrlF,
-		},
 		help: binding{
 			char: '?',
+		},
+		scrollTop: binding{
+			key: tcell.KeyHome,
+		},
+		scrollBottom: binding{
+			key: tcell.KeyEnd,
 		},
 	},
 	"vim": {
@@ -137,14 +136,14 @@ var keymaps = map[string]keymap{
 		down: binding{
 			char: 'j',
 		},
-		pageUp: binding{
-			key: tcell.KeyCtrlB,
-		},
-		pageDown: binding{
-			key: tcell.KeyCtrlF,
-		},
 		help: binding{
 			char: '?',
+		},
+		scrollTop: binding{
+			key: tcell.KeyHome,
+		},
+		scrollBottom: binding{
+			key: tcell.KeyEnd,
 		},
 	},
 }

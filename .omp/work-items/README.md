@@ -1,6 +1,6 @@
 # Work items
 
-One file per item tracked in [09-work-breakdown.md](../plan/09-work-breakdown.md). Each file opens with the item section, milestone, status, and dependencies, then explains what the item is, how to build it, and how to prove it works.
+One file per item tracked in a plan file. The parity items are tracked in [09-work-breakdown.md](../plan/09-work-breakdown.md); the Windows WMI and CI/CD items are tracked in [11-internal-wmi.md](../plan/11-internal-wmi.md) and [12-ci-cd.md](../plan/12-ci-cd.md). Each file opens with the item section, milestone, status, and dependencies, then explains what the item is, how to build it, and how to prove it works.
 
 ## Naming
 
@@ -8,7 +8,7 @@ One file per item tracked in [09-work-breakdown.md](../plan/09-work-breakdown.md
 
 | Prefix | Area | Files |
 | --- | --- | --- |
-| PLT | Platform foundations | 12 |
+| PLT | Platform foundations | 16 |
 | CPU | CPU tab | 20 |
 | CAC | Caches tab | 4 |
 | MB | Motherboard tab | 9 |
@@ -17,8 +17,10 @@ One file per item tracked in [09-work-breakdown.md](../plan/09-work-breakdown.md
 | GPU | Graphics tab | 14 |
 | BEN | Bench tab | 4 |
 | ABT | About tab | 3 |
+| WMI | Windows WMI query | 3 |
+| CI | GitHub Actions CI/CD | 5 |
 | EXTEND | Post-parity extensions | 1 |
-| | Total | 81 |
+| | Total | 93 |
 
 ## Status values
 
@@ -31,7 +33,7 @@ The status line is edited in place as work lands. The four values match the brea
 
 ## Where to start
 
-Read the critical path in [09-work-breakdown.md](../plan/09-work-breakdown.md) before opening a file. `PLT-01` through `PLT-04` gate every field item, and `PLT-05` gates the three privileged ones.
+Read the critical path in [09-work-breakdown.md](../plan/09-work-breakdown.md) before opening a file. `PLT-01` through `PLT-04` gate every field item, and `PLT-05` gates the three privileged ones. The WMI and CI items are infrastructure and do not block the parity path.
 
 ## Rules that apply to every item
 

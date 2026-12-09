@@ -102,10 +102,14 @@ func (t *Table) measure(s Section) boxDims {
 		d.value = max(d.value, t.valueWidth(row.Value))
 	}
 	d.inner = max(
-		d.label+d.value+2*cellPad+cellGap,
+		rowWidth(d),
 		textWidth(s.Title)+titleLead+titleFollow,
 	)
 	return d
+}
+
+func rowWidth(d boxDims) int {
+	return d.label + d.value + 2*cellPad + cellGap
 }
 
 func (t *Table) fprintSection(w io.Writer, s Section) {
@@ -129,6 +133,7 @@ func (t *Table) rowLine(row Row, d boxDims) string {
 		t.muted(row.Label) + spaces(d.label-textWidth(row.Label)) +
 		spaces(cellGap) +
 		t.formatValue(row.Value) + spaces(d.value-t.valueWidth(row.Value)) +
+		spaces(d.inner-rowWidth(d)) +
 		spaces(cellPad) +
 		t.border("│")
 }

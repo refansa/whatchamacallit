@@ -1,6 +1,6 @@
 # CPU-12: Instruction set string
 
-**Section:** CPU tab · **Milestone:** M2 · **Status:** open
+**Section:** CPU tab · **Milestone:** M2 · **Status:** done
 **Depends on:** CPU-07, CPU-15 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

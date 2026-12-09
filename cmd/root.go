@@ -25,12 +25,15 @@ package cmd
 import (
 	"os"
 
+	"github.com/refansa/whatchamacallit/cmd/caches"
 	"github.com/refansa/whatchamacallit/cmd/cpu"
+	"github.com/refansa/whatchamacallit/cmd/helper"
 	"github.com/refansa/whatchamacallit/cmd/memory"
 	"github.com/refansa/whatchamacallit/cmd/motherboard"
 	"github.com/refansa/whatchamacallit/cmd/report"
 	"github.com/refansa/whatchamacallit/cmd/system"
 	"github.com/refansa/whatchamacallit/cmd/tui"
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/version"
 	"github.com/spf13/cobra"
 )
@@ -40,10 +43,20 @@ var longMessage = `Whatchamacallit is a system monitoring tool to monitors your 
 currently only supports basic system information and GPU.`
 
 var rootCmd = &cobra.Command{
-	Use:     "whatchamacallit",
-	Short:   shortMessage,
-	Long:    longMessage,
-	Version: version.Version(),
+	Use:               "whatchamacallit",
+	Short:             shortMessage,
+	Long:              longMessage,
+	Version:           version.Version(),
+	PersistentPreRunE: startHelper,
+}
+
+func startHelper(cmd *cobra.Command, _ []string) error {
+	cfg, err := config.Load(config.Overrides{})
+	if err != nil {
+		cfg = config.Default()
+	}
+	helper.Ensure(cmd, &cfg)
+	return nil
 }
 
 func Execute() {
@@ -58,6 +71,7 @@ func init() {
 	rootCmd.AddCommand(report.ReportCmd)
 	rootCmd.AddCommand(tui.TuiCmd)
 	rootCmd.AddCommand(cpu.CpuCmd)
+	rootCmd.AddCommand(caches.CachesCmd)
 	rootCmd.AddCommand(motherboard.MotherboardCmd)
 	rootCmd.AddCommand(memory.MemoryCmd)
 	rootCmd.PersistentFlags().Int("type", 0, "select the CPU type index")

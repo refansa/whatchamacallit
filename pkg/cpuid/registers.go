@@ -33,8 +33,8 @@ type Registers struct {
 	EDX uint32
 }
 
-func readLeaf(leaf uint32) Registers {
-	eax, ebx, ecx, edx := cpuid(leaf)
+func readLeaf(leaf, subleaf uint32) Registers {
+	eax, ebx, ecx, edx := cpuid(leaf, subleaf)
 	return Registers{
 		EAX: eax,
 		EBX: ebx,
@@ -43,9 +43,16 @@ func readLeaf(leaf uint32) Registers {
 	}
 }
 
+func Leaf(leaf, subleaf uint32) (Registers, bool) {
+	if CurrentArchitecture() != ArchitectureX86 {
+		return Registers{}, false
+	}
+	return readLeaf(leaf, subleaf), true
+}
+
 func Leaf1() (uint32, bool) {
 	if CurrentArchitecture() != ArchitectureX86 {
 		return 0, false
 	}
-	return readLeaf(1).EAX, true
+	return readLeaf(1, 0).EAX, true
 }

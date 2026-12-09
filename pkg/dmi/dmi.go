@@ -188,9 +188,12 @@ func (t *Table) Board() (Board, bool) {
 }
 
 type Processor struct {
-	Socket       string
-	Manufacturer string
-	Version      string
+	Socket        string
+	Manufacturer  string
+	Version       string
+	ExternalClock uint16
+	MaxSpeed      uint16
+	CurrentSpeed  uint16
 }
 
 func (t *Table) Processor() (Processor, bool) {
@@ -199,9 +202,12 @@ func (t *Table) Processor() (Processor, bool) {
 		return Processor{}, false
 	}
 	return Processor{
-		Socket:       trimString(structure.String(structure.field(0x04))),
-		Manufacturer: trimString(structure.String(structure.field(0x07))),
-		Version:      trimString(structure.String(structure.field(0x10))),
+		Socket:        trimString(structure.String(structure.field(0x04))),
+		Manufacturer:  trimString(structure.String(structure.field(0x07))),
+		Version:       trimString(structure.String(structure.field(0x10))),
+		ExternalClock: structure.word(0x12),
+		MaxSpeed:      structure.word(0x14),
+		CurrentSpeed:  structure.word(0x16),
 	}, true
 }
 

@@ -29,10 +29,10 @@ package privilege
 
 import "os/exec"
 
-func Launch(helperPath string) error {
+func Launch(helperPath, socket string) error {
 	pkexec, err := exec.LookPath("pkexec")
 	if err != nil {
 		return err
 	}
-	return exec.Command(pkexec, helperPath).Start()
+	return exec.Command(pkexec, helperPath, "--socket", socket).Start()
 }

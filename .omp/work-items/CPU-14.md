@@ -1,6 +1,6 @@
 # CPU-14: Cores label
 
-**Section:** CPU tab · **Milestone:** M2 · **Status:** open
+**Section:** CPU tab · **Milestone:** M2 · **Status:** done
 **Depends on:** PLT-04 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

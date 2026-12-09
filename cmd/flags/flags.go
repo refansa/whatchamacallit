@@ -30,20 +30,32 @@ import (
 )
 
 func SelectionFrom(cmd *cobra.Command) model.Selection {
-	typeIndex, _ := cmd.Flags().GetInt("type")
-	coreIndex, _ := cmd.Flags().GetInt("core")
-	stickIndex, _ := cmd.Flags().GetInt("stick")
-	gpuIndex, _ := cmd.Flags().GetInt("gpu")
-	return model.Selection{
-		Type:  typeIndex,
-		Core:  coreIndex,
-		Stick: stickIndex,
-		GPU:   gpuIndex,
+	return SelectionFromBase(cmd, model.Selection{})
+}
+
+func SelectionFromBase(cmd *cobra.Command, base model.Selection) model.Selection {
+	selection := base
+	if cmd.Flags().Changed("type") {
+		selection.Type, _ = cmd.Flags().GetInt("type")
 	}
+	if cmd.Flags().Changed("core") {
+		selection.Core, _ = cmd.Flags().GetInt("core")
+	}
+	if cmd.Flags().Changed("stick") {
+		selection.Stick, _ = cmd.Flags().GetInt("stick")
+	}
+	if cmd.Flags().Changed("gpu") {
+		selection.GPU, _ = cmd.Flags().GetInt("gpu")
+	}
+	return selection
 }
 
 func ApplySelection(cmd *cobra.Command, data *model.Data) model.Selection {
-	selection, warnings := model.ClampSelection(data, SelectionFrom(cmd))
+	return ApplySelectionFrom(cmd, data, model.Selection{})
+}
+
+func ApplySelectionFrom(cmd *cobra.Command, data *model.Data, base model.Selection) model.Selection {
+	selection, warnings := model.ClampSelection(data, SelectionFromBase(cmd, base))
 	for _, warning := range warnings {
 		if !changed(cmd, warning) {
 			continue

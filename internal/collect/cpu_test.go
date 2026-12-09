@@ -27,15 +27,21 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strconv"
 	"testing"
 
 	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/config"
+	"github.com/refansa/whatchamacallit/internal/format"
 	"github.com/refansa/whatchamacallit/internal/model"
+	"github.com/refansa/whatchamacallit/pkg/cache"
 	"github.com/refansa/whatchamacallit/pkg/cpuid"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
+	"github.com/refansa/whatchamacallit/pkg/topology"
 )
 
-func cpuWith(leaf1 uint32) collect.CPU {
+func cpuWith(leaf1 uint32) *collect.CPU {
 	c := collect.NewCPU()
 	c.Vendor = func() cpuid.Vendor { return cpuid.VendorIntel }
 	c.ARM = func() cpuid.ArmIdentity { return cpuid.ArmIdentity{} }
@@ -194,5 +200,599 @@ func TestCPUPackageFallback(t *testing.T) {
 	}
 	if values["Package"] != "BGA 1356" {
 		t.Errorf("Package = %q", values["Package"])
+	}
+}
+
+func TestCPUFormatsCores(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Topology = func() (topology.Topology, error) {
+		return topology.Topology{
+			Cores:   4,
+			Threads: 8,
+		}, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frame := d.Tab("CPU").Frame("Count")
+	value, ok := labelValue(frame, "Cores")
+	if !ok {
+		t.Fatal("Cores label missing")
+	}
+	if value.Text != "4" {
+		t.Errorf("Cores = %q", value.Text)
+	}
+	threads, ok := labelValue(frame, "Threads")
+	if !ok {
+		t.Fatal("Threads label missing")
+	}
+	if threads.Text != "8" {
+		t.Errorf("Threads = %q", threads.Text)
+	}
+}
+
+func TestCPUCoresFallBackToLogicalCount(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Topology = func() (topology.Topology, error) {
+		return topology.Topology{}, errors.New("no sysfs")
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frame := d.Tab("CPU").Frame("Count")
+	value, ok := labelValue(frame, "Cores")
+	if !ok {
+		t.Fatal("Cores label missing")
+	}
+	if value.Text != strconv.Itoa(runtime.NumCPU()) {
+		t.Errorf("Cores = %q", value.Text)
+	}
+	if value.Detail != "no sysfs" {
+		t.Errorf("detail = %q", value.Detail)
+	}
+	threads, ok := labelValue(frame, "Threads")
+	if !ok {
+		t.Fatal("Threads label missing")
+	}
+	if threads.Text != strconv.Itoa(runtime.NumCPU()) {
+		t.Errorf("Threads = %q", threads.Text)
+	}
+}
+
+func labelValue(frame *model.Frame, name string) (model.Value, bool) {
+	for _, label := range frame.Labels {
+		if label.Name == name {
+			return label.Value, true
+		}
+	}
+	return model.Value{}, false
+}
+
+func TestCPUFormatsUsage(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Usage = func() (float64, error) {
+		return 12.5, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frame := d.Tab("CPU").Frame("Clocks")
+	value, ok := labelValue(frame, "Usage")
+	if !ok {
+		t.Fatal("Usage label missing")
+	}
+	if value.Text != " 12.50 %" {
+		t.Errorf("Usage = %q", value.Text)
+	}
+}
+
+func TestCPUUsageError(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Usage = func() (float64, error) {
+		return 0, errors.New("no stat")
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Clocks"), "Usage")
+	if !ok {
+		t.Fatal("Usage label missing")
+	}
+	if value.State != model.StateUnknown {
+		t.Errorf("state = %v", value.State)
+	}
+	if value.Detail != "no stat" {
+		t.Errorf("detail = %q", value.Detail)
+	}
+}
+
+func TestCPUTemperatureUnits(t *testing.T) {
+	cases := []struct {
+		name string
+		unit format.TemperatureUnit
+		want string
+	}{
+		{
+			name: "celsius",
+			unit: format.Celsius,
+			want: "45.00°C",
+		},
+		{
+			name: "fahrenheit",
+			unit: format.Fahrenheit,
+			want: "113.00°F",
+		},
+		{
+			name: "kelvin",
+			unit: format.Kelvin,
+			want: "318.15K",
+		},
+		{
+			name: "rankine",
+			unit: format.Rankine,
+			want: "572.67Ra",
+		},
+	}
+	for _, testCase := range cases {
+		c := cpuWith(0x000006A9)
+		c.Temperature = func(core int) (float64, error) {
+			return 45, nil
+		}
+		c.Unit = testCase.unit
+
+		d := &model.Data{}
+		if err := c.Fill(context.Background(), d); err != nil {
+			t.Fatalf("%s: Fill returned %v", testCase.name, err)
+		}
+		value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "Temp.")
+		if !ok {
+			t.Fatalf("%s: Temp. label missing", testCase.name)
+		}
+		if value.Text != testCase.want {
+			t.Errorf("%s: Temp. = %q, want %q", testCase.name, value.Text, testCase.want)
+		}
+	}
+}
+
+func TestCPUTemperatureUsesSelectedCore(t *testing.T) {
+	selected := -1
+	c := cpuWith(0x000006A9)
+	c.Temperature = func(core int) (float64, error) {
+		selected = core
+		return 45, nil
+	}
+
+	d := &model.Data{}
+	d.Selection.Core = 3
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	if selected != 3 {
+		t.Errorf("core = %d", selected)
+	}
+}
+
+func TestCPUTemperatureError(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Temperature = func(core int) (float64, error) {
+		return 0, errors.New("no sensor")
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "Temp.")
+	if !ok {
+		t.Fatal("Temp. label missing")
+	}
+	if value.State != model.StateUnknown {
+		t.Errorf("state = %v", value.State)
+	}
+	if value.Detail != "no sensor" {
+		t.Errorf("detail = %q", value.Detail)
+	}
+}
+
+func TestCPUFormatsClocks(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Current = func(core int) (float64, string, error) {
+		return 1900, "", nil
+	}
+	c.Bus = func() (float64, error) {
+		return 100, nil
+	}
+	c.MinMax = func(core int) (float64, float64, error) {
+		return 800, 4200, nil
+	}
+	c.Usage = func() (float64, error) {
+		return 12.5, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frame := d.Tab("CPU").Frame("Clocks")
+	if len(frame.Labels) != 4 {
+		t.Fatalf("labels = %d", len(frame.Labels))
+	}
+	want := []struct {
+		name  string
+		value string
+	}{
+		{
+			name:  "Core Speed",
+			value: "1900 MHz",
+		},
+		{
+			name:  "Multiplier",
+			value: "x19.0 (8.0-42)",
+		},
+		{
+			name:  "Bus Speed",
+			value: "100.00 MHz",
+		},
+		{
+			name:  "Usage",
+			value: " 12.50 %",
+		},
+	}
+	for index, expected := range want {
+		label := frame.Labels[index]
+		if label.Name != expected.name || label.Value.Text != expected.value {
+			t.Errorf("label %d = %q/%q, want %q/%q", index, label.Name, label.Value.Text, expected.name, expected.value)
+		}
+	}
+}
+
+func TestCPUClocksZeroBus(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Current = func(core int) (float64, string, error) {
+		return 1900, "", nil
+	}
+	c.Bus = func() (float64, error) {
+		return 0, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frame := d.Tab("CPU").Frame("Clocks")
+	multiplier, ok := labelValue(frame, "Multiplier")
+	if !ok || multiplier.State != model.StateUnknown {
+		t.Errorf("multiplier = %+v", multiplier)
+	}
+	bus, ok := labelValue(frame, "Bus Speed")
+	if !ok || bus.State != model.StateUnknown {
+		t.Errorf("bus = %+v", bus)
+	}
+}
+
+func TestCPUClocksMissingCore(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Current = func(core int) (float64, string, error) {
+		return 0, "", errors.New("no frequency")
+	}
+	c.Bus = func() (float64, error) {
+		return 100, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frame := d.Tab("CPU").Frame("Clocks")
+	core, ok := labelValue(frame, "Core Speed")
+	if !ok || core.State != model.StateUnknown {
+		t.Errorf("core speed = %+v", core)
+	}
+	multiplier, ok := labelValue(frame, "Multiplier")
+	if !ok || multiplier.State != model.StateUnknown {
+		t.Errorf("multiplier = %+v", multiplier)
+	}
+	bus, ok := labelValue(frame, "Bus Speed")
+	if !ok || bus.Text != "100.00 MHz" {
+		t.Errorf("bus = %+v", bus)
+	}
+}
+
+func TestCPUTemperatureDisabled(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Temperature = func(core int) (float64, error) {
+		return 0, model.ErrDisabled
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "Temp.")
+	if !ok || value.State != model.StateUnavailable {
+		t.Errorf("temperature = %+v", value)
+	}
+}
+
+func TestCPUConfigBusOverride(t *testing.T) {
+	cfg := config.Default()
+	cfg.BusClock = 100
+	c := collect.NewCPUWithConfig(&cfg)
+	c.Vendor = func() cpuid.Vendor {
+		return cpuid.VendorIntel
+	}
+	c.ARM = func() cpuid.ArmIdentity {
+		return cpuid.ArmIdentity{}
+	}
+	c.Leaf1 = func() (uint32, bool) {
+		return 0x000006A9, true
+	}
+	c.Brand = func() (string, string) {
+		return "Intel(R) Core(TM) i7", ""
+	}
+	c.Current = func(core int) (float64, string, error) {
+		return 1900, "", nil
+	}
+	c.MinMax = func(core int) (float64, float64, error) {
+		return 800, 4200, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frame := d.Tab("CPU").Frame("Clocks")
+	bus, ok := labelValue(frame, "Bus Speed")
+	if !ok || bus.Text != "100.00 MHz" {
+		t.Errorf("bus = %+v", bus)
+	}
+	multiplier, ok := labelValue(frame, "Multiplier")
+	if !ok || multiplier.Text != "x19.0 (8.0-42)" {
+		t.Errorf("multiplier = %+v", multiplier)
+	}
+}
+
+func TestCPUClocksUseSelectedCore(t *testing.T) {
+	selected := -1
+	c := cpuWith(0x000006A9)
+	c.Current = func(core int) (float64, string, error) {
+		selected = core
+		return 1900, "", nil
+	}
+	c.Bus = func() (float64, error) {
+		return 100, nil
+	}
+
+	d := &model.Data{}
+	d.Selection.Core = 3
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	if selected != 3 {
+		t.Errorf("core = %d", selected)
+	}
+}
+
+func TestCPUFormatsCaches(t *testing.T) {
+	c := collect.NewCPU()
+	c.Caches = func() ([]cache.Level, error) {
+		return []cache.Level{
+			{
+				Depth:     1,
+				Kind:      cache.Data,
+				SizeKB:    32,
+				Instances: 4,
+				Assoc:     8,
+			},
+		}, nil
+	}
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "L1 Data")
+	if !ok {
+		t.Fatal("L1 Data label missing")
+	}
+	if value.Text != "4 x 32 KB, 8-way" {
+		t.Errorf("L1 Data = %q", value.Text)
+	}
+}
+
+func TestCPUFormatsVoltage(t *testing.T) {
+	c := collect.NewCPU()
+	c.Voltage = func() (float64, error) {
+		return 1.34, nil
+	}
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "Voltage")
+	if !ok {
+		t.Fatal("Voltage label missing")
+	}
+	if value.Text != "1.340 V" {
+		t.Errorf("Voltage = %q", value.Text)
+	}
+}
+
+func TestCPUVoltageError(t *testing.T) {
+	c := collect.NewCPU()
+	c.Voltage = func() (float64, error) {
+		return 0, errors.New("no voltage")
+	}
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "Voltage")
+	if !ok {
+		t.Fatal("Voltage label missing")
+	}
+	if value.State != model.StateUnknown {
+		t.Errorf("state = %v", value.State)
+	}
+	if value.Detail != "no voltage" {
+		t.Errorf("detail = %q", value.Detail)
+	}
+}
+
+func TestCPUFormatsInstructions(t *testing.T) {
+	c := collect.NewCPU()
+	c.Topology = func() (topology.Topology, error) {
+		return topology.Topology{}, nil
+	}
+	c.Instructions = func(threads, cores int) string {
+		return "HT, SSE"
+	}
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "Instructions")
+	if !ok {
+		t.Fatal("Instructions label missing")
+	}
+	if value.Text != "HT, SSE" {
+		t.Errorf("Instructions = %q", value.Text)
+	}
+}
+
+func TestCPUFormatsTypes(t *testing.T) {
+	c := collect.NewCPU()
+	c.Topology = func() (topology.Topology, error) {
+		return topology.Topology{
+			Cores:   4,
+			Threads: 8,
+			Types: []topology.CoreType{
+				{
+					Purpose:  topology.PurposePerformance,
+					Cores:    2,
+					Threads:  4,
+					FirstCPU: 0,
+				},
+				{
+					Purpose:  topology.PurposeEfficiency,
+					Cores:    2,
+					Threads:  4,
+					FirstCPU: 4,
+				},
+			},
+		}, nil
+	}
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	var frames []model.Frame
+	for _, frame := range d.Tab("CPU").Frames {
+		if frame.Kind == model.KindCPUType {
+			frames = append(frames, frame)
+		}
+	}
+	if len(frames) != 2 {
+		t.Fatalf("type frames = %d", len(frames))
+	}
+	if frames[0].Name != format.CPUTypeName(0, topology.PurposePerformance) {
+		t.Errorf("frame 0 = %q", frames[0].Name)
+	}
+	if frames[1].Name != format.CPUTypeName(1, topology.PurposeEfficiency) {
+		t.Errorf("frame 1 = %q", frames[1].Name)
+	}
+	value, ok := labelValue(&frames[0], "Cores")
+	if !ok || value.Text != "2" {
+		t.Errorf("frame 0 cores = %+v", value)
+	}
+}
+
+func TestCPUFormatsTypesAreIdempotent(t *testing.T) {
+	c := collect.NewCPU()
+	c.Topology = func() (topology.Topology, error) {
+		return topology.Topology{
+			Cores:   4,
+			Threads: 8,
+			Types: []topology.CoreType{
+				{
+					Purpose:  topology.PurposePerformance,
+					Cores:    2,
+					Threads:  4,
+					FirstCPU: 0,
+				},
+				{
+					Purpose:  topology.PurposeEfficiency,
+					Cores:    2,
+					Threads:  4,
+					FirstCPU: 4,
+				},
+			},
+		}, nil
+	}
+	d := &model.Data{}
+	for range 3 {
+		if err := c.Fill(context.Background(), d); err != nil {
+			t.Fatalf("Fill returned %v", err)
+		}
+	}
+	typeFrames := 0
+	for _, frame := range d.Tab("CPU").Frames {
+		if frame.Kind == model.KindCPUType {
+			typeFrames++
+		}
+	}
+	if typeFrames != 2 {
+		t.Errorf("type frames = %d, want 2", typeFrames)
+	}
+}
+
+func TestCPUTypesUseSelectedType(t *testing.T) {
+	selected := -1
+	c := collect.NewCPU()
+	c.Topology = func() (topology.Topology, error) {
+		return topology.Topology{
+			Cores:   4,
+			Threads: 8,
+			Types: []topology.CoreType{
+				{
+					Purpose:  topology.PurposePerformance,
+					Cores:    2,
+					Threads:  4,
+					FirstCPU: 0,
+				},
+				{
+					Purpose:  topology.PurposeEfficiency,
+					Cores:    2,
+					Threads:  4,
+					FirstCPU: 4,
+				},
+			},
+		}, nil
+	}
+	c.Current = func(core int) (float64, string, error) {
+		selected = core
+		return 800, "", nil
+	}
+	c.Bus = func() (float64, error) {
+		return 100, nil
+	}
+	d := &model.Data{}
+	d.Selection.Type = 1
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	if selected != 4 {
+		t.Errorf("core = %d", selected)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Count"), "Cores")
+	if !ok || value.Text != "2" {
+		t.Errorf("cores = %+v", value)
 	}
 }

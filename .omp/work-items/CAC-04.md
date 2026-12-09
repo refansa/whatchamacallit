@@ -1,6 +1,6 @@
 # CAC-04: Cache test selector and names
 
-**Section:** Caches tab · **Milestone:** M3 · **Status:** open
+**Section:** Caches tab · **Milestone:** M3 · **Status:** done
 **Depends on:** CAC-03 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

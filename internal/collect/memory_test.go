@@ -138,3 +138,20 @@ func TestMemorySkipsEmptySlots(t *testing.T) {
 		t.Errorf("frames = %d, want 0", got)
 	}
 }
+
+func TestMemoryFillIsIdempotent(t *testing.T) {
+	c := collect.NewMemory()
+	c.Table = func() (*dmi.Table, error) {
+		return memoryTable(t, "memory.bin"), nil
+	}
+
+	d := &model.Data{}
+	for range 2 {
+		if err := c.Fill(context.Background(), d); err != nil {
+			t.Fatalf("Fill returned %v", err)
+		}
+	}
+	if got := len(d.Tab("Memory").Frames); got != 2 {
+		t.Errorf("frames = %d, want 2", got)
+	}
+}

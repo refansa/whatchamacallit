@@ -1,6 +1,6 @@
 # CPU-11: Temperature label
 
-**Section:** CPU tab · **Milestone:** M3 · **Status:** open
+**Section:** CPU tab · **Milestone:** M3 · **Status:** done
 **Depends on:** PLT-03 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -13,7 +13,7 @@ CPU-X shows one temperature for the selected core, chosen by matching hwmon labe
 2. Implement the five rules exactly, in order: `coretemp` with `temp*_label` matching `Core N`, `k8temp` with the same, `k10temp` with `Tdie`, `k10temp` with `temp1_input`, `zenpower` with `temp1_input`. On a match, replace `_label` with `_input`.
 3. Add the generic fallback: any `temp*_label` containing `CPU`, case-insensitive.
 4. Read the chosen input, divide by 1000, and format through `format.Temperature` so the configured unit applies.
-5. On Windows, read the ACPI thermal zone through WMI and return the single zone value; keep per-core temperature unavailable and say so in the detail.
+5. On Windows, read the ACPI thermal zone through WMI and return the single zone value; keep per-core temperature unavailable and say so in the detail. Use `github.com/yusufpapurcu/wmi`, the maintained fork of the original StackExchange package.
 
 ## Verification
 
