@@ -34,7 +34,6 @@ import (
 
 // FIRMWARE_TYPE values returned by GetFirmwareType.
 const (
-	firmwareTypeBios = 1
 	firmwareTypeUefi = 2
 )
 

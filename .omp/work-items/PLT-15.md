@@ -1,6 +1,6 @@
 # PLT-15: Privileged DMI read
 
-**Section:** Platform foundations · **Milestone:** M9 · **Status:** open
+**Section:** Platform foundations · **Milestone:** M9 · **Status:** done
 **Depends on:** PLT-05, PLT-14 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -14,6 +14,7 @@ The SMBIOS tables under `/sys/firmware/dmi/tables/` are mode `0400` and owned by
 3. Extend the protocol, the client, the backend, and the server. Keep the request and response layout in one file so both ends stay in sync.
 4. The tests use a fake backend over `net.Pipe`, a valid fixture, a missing fixture, and an oversized fixture.
 5. Linux only. Windows returns `ErrUnsupported` and the Windows DMI path through WMI is unaffected.
+6. Implemented: the frame version is raised to 2 with a 4-byte length so one response carries the entry point and a table up to the SMBIOS limit, the request payload must be empty, and the backend opens only `/sys/firmware/dmi/tables/{smbios_entry_point,DMI}` through a bounded reader.
 
 ## Verification
 

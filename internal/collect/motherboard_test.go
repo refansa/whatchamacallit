@@ -25,6 +25,7 @@ package collect_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -32,6 +33,7 @@ import (
 	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
+	"github.com/refansa/whatchamacallit/pkg/pci"
 )
 
 func fixtureTable(t *testing.T) *dmi.Table {
@@ -53,6 +55,8 @@ func testMotherboard(table *dmi.Table, err error) collect.Motherboard {
 	c.Read = func() (*dmi.Table, error) { return table, err }
 	c.FallbackBoard = func() (dmi.Board, bool) { return dmi.Board{}, false }
 	c.FallbackBIOS = func() (dmi.BIOS, bool) { return dmi.BIOS{}, false }
+	c.Devices = func() ([]pci.Device, error) { return nil, nil }
+	c.Names = func() (*pci.Names, error) { return nil, pci.ErrNamesUnavailable }
 	return c
 }
 
@@ -189,6 +193,130 @@ func TestBIOSMalformedDateKeepsRaw(t *testing.T) {
 	}
 	if values["ROM Size"].Text != "16384 KB" {
 		t.Errorf("ROM size = %q", values["ROM Size"].Text)
+	}
+}
+
+func TestMotherboardHelperUnavailableLeavesFieldsUnavailable(t *testing.T) {
+	names, err := pci.LoadNames(filepath.Join("..", "..", "pkg", "pci", "testdata", "pci.ids"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := testMotherboard(nil, fmt.Errorf("%w: %w", dmi.ErrHelperUnavailable, errors.New("dial: no such file")))
+	c.Devices = func() ([]pci.Device, error) {
+		return []pci.Device{
+			{
+				Address:  "0000:00:14.0",
+				VendorID: 0x1022,
+				DeviceID: 0x790e,
+				Class:    0x060100,
+			},
+		}, nil
+	}
+	c.Names = func() (*pci.Names, error) { return names, nil }
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	for _, frame := range d.Tab("Motherboard").Frames {
+		if frame.Name == "Chipset" {
+			continue
+		}
+		if len(frame.Labels) == 0 {
+			t.Fatalf("%s has no labels", frame.Name)
+		}
+		for _, label := range frame.Labels {
+			if label.Value.State != model.StateUnavailable {
+				t.Errorf("%s/%s state = %v", frame.Name, label.Name, label.Value.State)
+			}
+		}
+	}
+	chipset := d.Tab("Motherboard").Frame("Chipset")
+	if chipset.Labels[0].Value.Text != "Advanced Micro Devices, Inc. [AMD]" {
+		t.Errorf("chipset vendor = %q", chipset.Labels[0].Value.Text)
+	}
+}
+
+func TestMotherboardChipsetNames(t *testing.T) {
+	names, err := pci.LoadNames(filepath.Join("..", "..", "pkg", "pci", "testdata", "pci.ids"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	devices := []pci.Device{
+		{
+			Address:  "0000:00:01.0",
+			VendorID: 0x10de,
+			DeviceID: 0x2484,
+			Class:    0x030000,
+		},
+		{
+			Address:  "0000:00:14.0",
+			VendorID: 0x1022,
+			DeviceID: 0x790e,
+			Class:    0x060100,
+		},
+	}
+	c := testMotherboard(fixtureTable(t), nil)
+	c.Devices = func() ([]pci.Device, error) { return devices, nil }
+	c.Names = func() (*pci.Names, error) { return names, nil }
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	chipset := map[string]model.Value{}
+	for _, label := range d.Tab("Motherboard").Frame("Chipset").Labels {
+		chipset[label.Name] = label.Value
+	}
+	if chipset["Vendor"].Text != "Advanced Micro Devices, Inc. [AMD]" {
+		t.Errorf("vendor = %q", chipset["Vendor"].Text)
+	}
+	if chipset["Model"].Text != "FCH LPC Bridge" {
+		t.Errorf("model = %q", chipset["Model"].Text)
+	}
+}
+
+func TestMotherboardChipsetUnknownDeviceKeepsHex(t *testing.T) {
+	names, err := pci.LoadNames(filepath.Join("..", "..", "pkg", "pci", "testdata", "pci.ids"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := testMotherboard(fixtureTable(t), nil)
+	c.Devices = func() ([]pci.Device, error) {
+		return []pci.Device{
+			{
+				Address:  "0000:00:14.0",
+				VendorID: 0x1022,
+				DeviceID: 0x9999,
+				Class:    0x060100,
+			},
+		}, nil
+	}
+	c.Names = func() (*pci.Names, error) { return names, nil }
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	chipset := d.Tab("Motherboard").Frame("Chipset")
+	if chipset.Labels[1].Value.Text != "1022:9999" {
+		t.Errorf("model = %q", chipset.Labels[1].Value.Text)
+	}
+}
+
+func TestMotherboardChipsetUnavailableWhenDisabled(t *testing.T) {
+	c := testMotherboard(fixtureTable(t), nil)
+	c.Devices = func() ([]pci.Device, error) { return nil, model.ErrDisabled }
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	chipset := d.Tab("Motherboard").Frame("Chipset")
+	for _, label := range chipset.Labels {
+		if label.Value.State != model.StateUnavailable {
+			t.Errorf("%s = %+v", label.Name, label.Value)
+		}
 	}
 }
 

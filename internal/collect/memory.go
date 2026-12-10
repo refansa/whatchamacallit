@@ -62,13 +62,8 @@ func (c Memory) Name() string {
 
 func (c Memory) Fill(ctx context.Context, d *model.Data) error {
 	table, err := c.Table()
-	if errors.Is(err, model.ErrDisabled) {
-		tab := d.Tab("Memory")
-		tab.Frames = nil
-		frame := tab.Frame("Memory")
-		for _, name := range dimmLabels {
-			frame.Set(name, model.Unavailable(err.Error()))
-		}
+	if errors.Is(err, model.ErrDisabled) || dmiUnavailable(err) {
+		fillUnavailableMemory(d, err)
 		return nil
 	}
 	if err != nil {
@@ -137,6 +132,15 @@ func (c Memory) Fill(ctx context.Context, d *model.Data) error {
 		return fmt.Errorf("memory slots with unknown size: %s", strings.Join(unknownSlots, ", "))
 	}
 	return nil
+}
+
+func fillUnavailableMemory(d *model.Data, err error) {
+	tab := d.Tab("Memory")
+	tab.Frames = nil
+	frame := tab.Frame("Memory")
+	for _, name := range dimmLabels {
+		frame.Set(name, model.Unavailable(err.Error()))
+	}
 }
 
 var dimmLabels = []string{

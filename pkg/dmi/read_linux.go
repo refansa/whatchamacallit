@@ -40,21 +40,6 @@ const (
 	dmiIDPath      = "/sys/devices/virtual/dmi/id/"
 )
 
-func Read() (*Table, error) {
-	data, err := os.ReadFile(tablesPath + structureFile)
-	if err != nil {
-		return nil, err
-	}
-	table, err := Parse(data)
-	if err != nil {
-		return nil, err
-	}
-	if entryPoint, err := os.ReadFile(tablesPath + entryPointFile); err == nil {
-		table.Version = entryPointVersion(entryPoint)
-	}
-	return table, nil
-}
-
 func FallbackBoard() (Board, bool) {
 	board := Board{
 		Manufacturer: readDMIFile("board_vendor"),

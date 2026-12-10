@@ -44,6 +44,9 @@ type fakeBackend struct {
 	smbus                                            []byte
 
 	module string
+
+	dmiEntry []byte
+	dmiTable []byte
 }
 
 func (f *fakeBackend) ReadMSR(cpu int, index uint32) (uint64, error) {
@@ -67,6 +70,10 @@ func (f *fakeBackend) LoadModule(name string) error {
 	return f.err
 }
 
+func (f *fakeBackend) ReadDMI() ([]byte, []byte, error) {
+	return f.dmiEntry, f.dmiTable, f.err
+}
+
 func pipeClient(backend privilege.Backend) *privilege.Client {
 	return privilege.NewClientWithDialer(func() (net.Conn, error) {
 		server, client := net.Pipe()
@@ -88,6 +95,8 @@ func TestClientRoundTrip(t *testing.T) {
 			0x12,
 			0x34,
 		},
+		dmiEntry: []byte("entry-point"),
+		dmiTable: []byte("smbios-table"),
 	}
 	client := pipeClient(backend)
 
@@ -129,6 +138,37 @@ func TestClientRoundTrip(t *testing.T) {
 	}
 	if backend.module != "msr" {
 		t.Errorf("module = %q", backend.module)
+	}
+
+	entryPoint, table, err := client.ReadDMI()
+	if err != nil {
+		t.Fatalf("ReadDMI: %v", err)
+	}
+	if !bytes.Equal(entryPoint, backend.dmiEntry) || !bytes.Equal(table, backend.dmiTable) {
+		t.Errorf("dmi = %q/%q", entryPoint, table)
+	}
+}
+
+func TestClientTransfersFullSizeDMITable(t *testing.T) {
+	backend := &fakeBackend{
+		dmiEntry: bytes.Repeat([]byte{
+			0xAA,
+		}, 31),
+		dmiTable: bytes.Repeat([]byte{
+			0x5A,
+		}, 64*1024),
+	}
+	client := pipeClient(backend)
+
+	entryPoint, table, err := client.ReadDMI()
+	if err != nil {
+		t.Fatalf("ReadDMI: %v", err)
+	}
+	if !bytes.Equal(entryPoint, backend.dmiEntry) {
+		t.Errorf("entry point = %d bytes", len(entryPoint))
+	}
+	if !bytes.Equal(table, backend.dmiTable) {
+		t.Errorf("table = %d bytes, want %d", len(table), len(backend.dmiTable))
 	}
 }
 

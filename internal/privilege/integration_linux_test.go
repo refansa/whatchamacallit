@@ -41,6 +41,20 @@ func TestLinuxBackendReadsMSR(t *testing.T) {
 	}
 }
 
+func TestLinuxBackendReadsDMI(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("requires root")
+	}
+	backend := privilege.NewLinuxBackend()
+	entryPoint, table, err := backend.ReadDMI()
+	if err != nil {
+		t.Fatalf("ReadDMI: %v", err)
+	}
+	if len(entryPoint) == 0 || len(table) == 0 {
+		t.Fatalf("entry point = %d bytes, table = %d bytes", len(entryPoint), len(table))
+	}
+}
+
 func TestLinuxBackendReadsPCI(t *testing.T) {
 	if os.Geteuid() != 0 {
 		t.Skip("requires root")

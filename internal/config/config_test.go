@@ -30,6 +30,7 @@ import (
 
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/format"
+	"github.com/refansa/whatchamacallit/pkg/bench"
 )
 
 func writeConfig(t *testing.T, content string) string {
@@ -162,6 +163,28 @@ func TestSelectionFromFile(t *testing.T) {
 	}
 	if cfg.Selection.Type != 1 || cfg.Selection.Core != 2 || cfg.Selection.Stick != 3 || cfg.Selection.GPU != 4 {
 		t.Errorf("selection = %+v", cfg.Selection)
+	}
+}
+
+func TestBenchModeFromFile(t *testing.T) {
+	path := writeConfig(t, `{
+	"bench_mode": "slow"
+}`)
+	cfg, err := config.LoadFile(path, nil, config.Overrides{})
+	if err != nil {
+		t.Fatalf("LoadFile returned %v", err)
+	}
+	if cfg.BenchMode != bench.Slow {
+		t.Errorf("bench mode = %v", cfg.BenchMode)
+	}
+}
+
+func TestBenchModeInvalid(t *testing.T) {
+	path := writeConfig(t, `{
+	"bench_mode": "turbo"
+}`)
+	if _, err := config.LoadFile(path, nil, config.Overrides{}); err == nil {
+		t.Fatal("expected an error")
 	}
 }
 

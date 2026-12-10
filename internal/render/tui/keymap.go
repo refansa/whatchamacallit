@@ -51,6 +51,8 @@ type keymap struct {
 	help         binding
 	scrollTop    binding
 	scrollBottom binding
+	toggle       binding
+	mode         binding
 }
 
 var keymaps = map[string]keymap{
@@ -76,6 +78,12 @@ var keymaps = map[string]keymap{
 		scrollBottom: binding{
 			key: tcell.KeyEnd,
 		},
+		toggle: binding{
+			key: tcell.KeyEnter,
+		},
+		mode: binding{
+			char: 'm',
+		},
 	},
 	"emacs": {
 		left: binding{
@@ -98,6 +106,12 @@ var keymaps = map[string]keymap{
 		},
 		scrollBottom: binding{
 			key: tcell.KeyEnd,
+		},
+		toggle: binding{
+			key: tcell.KeyEnter,
+		},
+		mode: binding{
+			char: 'm',
 		},
 	},
 	"inverted-t": {
@@ -122,6 +136,12 @@ var keymaps = map[string]keymap{
 		scrollBottom: binding{
 			key: tcell.KeyEnd,
 		},
+		toggle: binding{
+			key: tcell.KeyEnter,
+		},
+		mode: binding{
+			char: 'm',
+		},
 	},
 	"vim": {
 		left: binding{
@@ -144,6 +164,12 @@ var keymaps = map[string]keymap{
 		},
 		scrollBottom: binding{
 			key: tcell.KeyEnd,
+		},
+		toggle: binding{
+			key: tcell.KeyEnter,
+		},
+		mode: binding{
+			char: 'm',
 		},
 	},
 }

@@ -24,6 +24,8 @@ package collect_test
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -92,6 +94,42 @@ func TestMemoryBuildsOccupiedFrames(t *testing.T) {
 		if values[name] != expected {
 			t.Errorf("%s = %q, want %q", name, values[name], expected)
 		}
+	}
+}
+
+func TestMemoryHelperUnavailableRendersUnavailable(t *testing.T) {
+	c := collect.NewMemory()
+	c.Table = func() (*dmi.Table, error) {
+		return nil, fmt.Errorf("%w: %w", dmi.ErrHelperUnavailable, errors.New("dial: no such file"))
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frames := d.Tab("Memory").Frames
+	if len(frames) != 1 {
+		t.Fatalf("frames = %d, want 1", len(frames))
+	}
+	if len(frames[0].Labels) == 0 {
+		t.Fatal("no labels rendered")
+	}
+	for _, label := range frames[0].Labels {
+		if label.Value.State != model.StateUnavailable {
+			t.Errorf("%s state = %v", label.Name, label.Value.State)
+		}
+	}
+}
+
+func TestMemoryOtherErrorsAbort(t *testing.T) {
+	c := collect.NewMemory()
+	c.Table = func() (*dmi.Table, error) {
+		return nil, errors.New("corrupt table")
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err == nil {
+		t.Fatal("expected an error")
 	}
 }
 

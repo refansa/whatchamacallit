@@ -25,6 +25,7 @@ package cmd
 import (
 	"os"
 
+	"github.com/refansa/whatchamacallit/cmd/bench"
 	"github.com/refansa/whatchamacallit/cmd/caches"
 	"github.com/refansa/whatchamacallit/cmd/cpu"
 	"github.com/refansa/whatchamacallit/cmd/helper"
@@ -74,6 +75,7 @@ func init() {
 	rootCmd.AddCommand(caches.CachesCmd)
 	rootCmd.AddCommand(motherboard.MotherboardCmd)
 	rootCmd.AddCommand(memory.MemoryCmd)
+	rootCmd.AddCommand(bench.BenchCmd)
 	rootCmd.PersistentFlags().Int("type", 0, "select the CPU type index")
 	rootCmd.PersistentFlags().Int("core", 0, "select the CPU core index for per-core readings")
 	rootCmd.PersistentFlags().Int("stick", 0, "select the memory stick index")

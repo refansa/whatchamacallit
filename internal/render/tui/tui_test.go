@@ -32,8 +32,10 @@ import (
 	"unicode/utf8"
 
 	"github.com/gdamore/tcell/v2"
+	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/internal/render"
+	"github.com/refansa/whatchamacallit/pkg/bench"
 )
 
 func fixture() *model.Data {
@@ -124,6 +126,100 @@ func rightEvent(keymapName string) *tcell.EventKey {
 		return tcell.NewEventKey(tcell.KeyCtrlF, 0, tcell.ModNone)
 	default:
 		return tcell.NewEventKey(tcell.KeyRune, 'l', tcell.ModNone)
+	}
+}
+
+func benchUI(t *testing.T) (*UI, tcell.SimulationScreen, collect.Bench) {
+	t.Helper()
+
+	controller := bench.NewController(bench.Fast, 2, time.Minute)
+	collector := collect.NewBenchWithController(controller)
+	t.Cleanup(collector.Stop)
+
+	screen := tcell.NewSimulationScreen("UTF-8")
+	if err := screen.Init(); err != nil {
+		t.Fatal(err)
+	}
+	screen.SetSize(100, 40)
+
+	ui, err := New(fixture(), screen, []model.Collector{
+		collector,
+	}, "arrows", time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui.SetTab("Bench")
+	return ui, screen, collector
+}
+
+func enterEvent() *tcell.EventKey {
+	return tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone)
+}
+
+func TestBenchToggleRunsTheBenchmark(t *testing.T) {
+	ui, screen, collector := benchUI(t)
+	ui.refreshVisible(context.Background())
+	ui.draw()
+	if !strings.Contains(screenText(screen), "Inactive") {
+		t.Fatalf("bench should start inactive")
+	}
+
+	ui.handleKey(enterEvent())
+	if !collector.Running() {
+		t.Fatal("bench did not start")
+	}
+	ui.refreshVisible(context.Background())
+	ui.draw()
+	if !strings.Contains(screenText(screen), "Active") {
+		t.Fatal("running state did not reach the pane")
+	}
+
+	ui.handleKey(enterEvent())
+	if collector.Running() {
+		t.Fatal("bench did not stop")
+	}
+	ui.refreshVisible(context.Background())
+	ui.draw()
+	if !strings.Contains(screenText(screen), "Inactive") {
+		t.Fatal("stopped state did not reach the pane")
+	}
+}
+
+func TestBenchModeCyclesWithKey(t *testing.T) {
+	ui, screen, collector := benchUI(t)
+	ui.refreshVisible(context.Background())
+	ui.draw()
+	if !strings.Contains(screenText(screen), "Fast") {
+		t.Fatalf("bench should start fast")
+	}
+
+	ui.handleKey(tcell.NewEventKey(tcell.KeyRune, 'm', tcell.ModNone))
+	if collector.Controller.Mode() != bench.Slow {
+		t.Fatalf("mode = %v, want Slow", collector.Controller.Mode())
+	}
+	ui.refreshVisible(context.Background())
+	ui.draw()
+	if !strings.Contains(screenText(screen), "Slow") {
+		t.Fatal("slow mode did not reach the pane")
+	}
+
+	ui.handleKey(enterEvent())
+	if !collector.Running() {
+		t.Fatal("bench did not start")
+	}
+	ui.handleKey(tcell.NewEventKey(tcell.KeyRune, 'm', tcell.ModNone))
+	if collector.Controller.Mode() != bench.Slow {
+		t.Error("mode changed during a run")
+	}
+}
+
+func TestBenchToggleIgnoredOnOtherTabs(t *testing.T) {
+	ui, _, collector := benchUI(t)
+	ui.SetTab("CPU")
+
+	ui.handleKey(enterEvent())
+	if collector.Running() {
+		t.Fatal("bench started from another tab")
 	}
 }
 

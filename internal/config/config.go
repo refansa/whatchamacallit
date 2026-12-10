@@ -38,6 +38,7 @@ import (
 
 	"github.com/refansa/whatchamacallit/internal/format"
 	"github.com/refansa/whatchamacallit/internal/model"
+	"github.com/refansa/whatchamacallit/pkg/bench"
 	"github.com/refansa/whatchamacallit/pkg/cache"
 )
 
@@ -80,6 +81,7 @@ type Config struct {
 	DaemonAutostart bool
 	BusClock        float64
 	CacheTest       int
+	BenchMode       bench.Mode
 	Disabled        map[string]bool
 	ForceFallback   map[string]bool
 }
@@ -97,6 +99,7 @@ type fileConfig struct {
 	DaemonAutostart *bool            `json:"daemon_autostart"`
 	BusClock        *float64         `json:"bus_clock"`
 	CacheTest       *int             `json:"cache_test"`
+	BenchMode       *string          `json:"bench_mode"`
 }
 
 type selectionConfig struct {
@@ -233,6 +236,13 @@ func (f fileConfig) apply(cfg *Config) error {
 			return errors.New("bus_clock must not be negative")
 		}
 		cfg.BusClock = *f.BusClock
+	}
+	if f.BenchMode != nil {
+		mode, err := bench.ParseMode(*f.BenchMode)
+		if err != nil {
+			return err
+		}
+		cfg.BenchMode = mode
 	}
 	if f.CacheTest != nil {
 		cfg.CacheTest = *f.CacheTest

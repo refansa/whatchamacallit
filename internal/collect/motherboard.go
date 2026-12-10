@@ -33,12 +33,15 @@ import (
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
+	"github.com/refansa/whatchamacallit/pkg/pci"
 )
 
 type Motherboard struct {
 	Read          func() (*dmi.Table, error)
 	FallbackBoard func() (dmi.Board, bool)
 	FallbackBIOS  func() (dmi.BIOS, bool)
+	Devices       func() ([]pci.Device, error)
+	Names         func() (*pci.Names, error)
 }
 
 func NewMotherboard() Motherboard {
@@ -46,6 +49,8 @@ func NewMotherboard() Motherboard {
 		Read:          dmi.Read,
 		FallbackBoard: dmi.FallbackBoard,
 		FallbackBIOS:  dmi.FallbackBIOS,
+		Devices:       pci.Read,
+		Names:         pci.SystemNames,
 	}
 }
 
@@ -59,6 +64,9 @@ func NewMotherboardWithConfig(cfg *config.Config) Motherboard {
 		c.FallbackBIOS = func() (dmi.BIOS, bool) {
 			return dmi.BIOS{}, false
 		}
+	}
+	if cfg.DisabledSubsystem("pci") {
+		c.Devices = disabledPCI
 	}
 	return c
 }
@@ -74,13 +82,12 @@ func (c Motherboard) Fill(ctx context.Context, d *model.Data) error {
 	bios := dmi.BIOS{}
 	table, err := c.Read()
 	if errors.Is(err, model.ErrDisabled) {
-		for _, name := range motherboardLabels {
-			frame.Set(name, model.Unavailable(err.Error()))
-		}
-		biosFrame := d.Tab("Motherboard").Frame("BIOS")
-		for _, name := range biosLabels {
-			biosFrame.Set(name, model.Unavailable(err.Error()))
-		}
+		fillUnavailableMotherboard(d, err)
+		return nil
+	}
+	if dmiUnavailable(err) {
+		fillUnavailableMotherboard(d, err)
+		fillChipset(d.Tab("Motherboard").Frame("Chipset"), c)
 		return nil
 	}
 	if err == nil {
@@ -132,10 +139,56 @@ func (c Motherboard) Fill(ctx context.Context, d *model.Data) error {
 		biosFrame.Set("ROM Size", model.Unknown("no SMBIOS table"))
 	}
 
+	fillChipset(d.Tab("Motherboard").Frame("Chipset"), c)
+
 	if board.Manufacturer == "" && err != nil {
 		return err
 	}
 	return nil
+}
+
+func fillUnavailableMotherboard(d *model.Data, err error) {
+	detail := err.Error()
+	board := d.Tab("Motherboard").Frame("Motherboard")
+	for _, name := range motherboardLabels {
+		board.Set(name, model.Unavailable(detail))
+	}
+	bios := d.Tab("Motherboard").Frame("BIOS")
+	for _, name := range biosLabels {
+		bios.Set(name, model.Unavailable(detail))
+	}
+}
+
+func fillChipset(frame *model.Frame, c Motherboard) {
+	devices, err := c.Devices()
+	if err != nil {
+		frame.Set("Vendor", failed(err))
+		frame.Set("Model", failed(err))
+		return
+	}
+	device, ok := pci.FindChipset(devices)
+	if !ok {
+		frame.Set("Vendor", model.Unknown("no ISA bridge found"))
+		frame.Set("Model", model.Unknown("no ISA bridge found"))
+		return
+	}
+	names, _ := c.Names()
+	vendor, chipset := chipsetValues(device, names)
+	frame.Set("Vendor", vendor)
+	frame.Set("Model", chipset)
+}
+
+func chipsetValues(device pci.Device, names *pci.Names) (model.Value, model.Value) {
+	raw := fmt.Sprintf("%04x:%04x", device.VendorID, device.DeviceID)
+	vendor := model.Known(raw)
+	if name, ok := names.Vendor(device.VendorID); ok {
+		vendor = model.Known(name)
+	}
+	chipset := model.Known(raw)
+	if name, ok := names.Device(device.VendorID, device.DeviceID); ok {
+		chipset = model.Known(name)
+	}
+	return vendor, chipset
 }
 
 var motherboardLabels = []string{

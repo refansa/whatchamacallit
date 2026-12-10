@@ -34,7 +34,7 @@ import (
 )
 
 func TestAllCollectors(t *testing.T) {
-	names := make([]string, 0, 7)
+	names := make([]string, 0, 8)
 	cfg := config.Default()
 	for _, collector := range collect.All(&cfg) {
 		names = append(names, collector.Name())
@@ -47,6 +47,7 @@ func TestAllCollectors(t *testing.T) {
 		"motherboard",
 		"memory",
 		"caches",
+		"bench",
 	}
 	if len(names) != len(want) {
 		t.Fatalf("collectors = %v", names)
