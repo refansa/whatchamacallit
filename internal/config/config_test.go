@@ -213,3 +213,25 @@ func TestCacheTestOutOfRange(t *testing.T) {
 		t.Errorf("cache test = %d", cfg.CacheTest)
 	}
 }
+
+func TestBenchModeDefaultsToFast(t *testing.T) {
+	if config.Default().BenchMode != bench.Fast {
+		t.Errorf("bench mode = %v, want Fast", config.Default().BenchMode)
+	}
+}
+
+func TestHideEmptyGraphicsFromFile(t *testing.T) {
+	path := writeConfig(t, `{
+	"hide_empty_graphics": false
+}`)
+	cfg, err := config.LoadFile(path, nil, config.Overrides{})
+	if err != nil {
+		t.Fatalf("LoadFile returned %v", err)
+	}
+	if cfg.HideEmptyGraphics {
+		t.Error("hide_empty_graphics should be false")
+	}
+	if !config.Default().HideEmptyGraphics {
+		t.Error("hide_empty_graphics should default to true")
+	}
+}

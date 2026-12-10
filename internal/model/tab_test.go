@@ -40,3 +40,22 @@ func TestTreeReusesNamedTabAndFrame(t *testing.T) {
 		t.Fatalf("tree grew twice: %+v", d)
 	}
 }
+
+func TestOrderedTabsSkipsHidden(t *testing.T) {
+	d := &model.Data{}
+	d.Tab("Graphics").Hidden = true
+	d.Tab("System").Frame("System").Set("Hostname", model.Known("box"))
+
+	names := make([]string, 0, len(model.OrderedTabs(d)))
+	for _, tab := range model.OrderedTabs(d) {
+		names = append(names, tab.Name)
+	}
+	for _, name := range names {
+		if name == "Graphics" {
+			t.Fatalf("hidden tab rendered: %v", names)
+		}
+	}
+	if len(names) != 7 {
+		t.Errorf("tabs = %v", names)
+	}
+}

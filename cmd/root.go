@@ -28,6 +28,7 @@ import (
 	"github.com/refansa/whatchamacallit/cmd/bench"
 	"github.com/refansa/whatchamacallit/cmd/caches"
 	"github.com/refansa/whatchamacallit/cmd/cpu"
+	"github.com/refansa/whatchamacallit/cmd/graphics"
 	"github.com/refansa/whatchamacallit/cmd/helper"
 	"github.com/refansa/whatchamacallit/cmd/memory"
 	"github.com/refansa/whatchamacallit/cmd/motherboard"
@@ -75,6 +76,7 @@ func init() {
 	rootCmd.AddCommand(caches.CachesCmd)
 	rootCmd.AddCommand(motherboard.MotherboardCmd)
 	rootCmd.AddCommand(memory.MemoryCmd)
+	rootCmd.AddCommand(graphics.GraphicsCmd)
 	rootCmd.AddCommand(bench.BenchCmd)
 	rootCmd.PersistentFlags().Int("type", 0, "select the CPU type index")
 	rootCmd.PersistentFlags().Int("core", 0, "select the CPU core index for per-core readings")

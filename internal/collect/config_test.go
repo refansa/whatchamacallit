@@ -34,7 +34,7 @@ import (
 )
 
 func TestAllCollectors(t *testing.T) {
-	names := make([]string, 0, 8)
+	names := make([]string, 0, 9)
 	cfg := config.Default()
 	for _, collector := range collect.All(&cfg) {
 		names = append(names, collector.Name())
@@ -46,6 +46,7 @@ func TestAllCollectors(t *testing.T) {
 		"cpu",
 		"motherboard",
 		"memory",
+		"graphics",
 		"caches",
 		"bench",
 	}

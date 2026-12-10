@@ -9,7 +9,7 @@
 
 ## How to do it
 
-1. Extend `--version` to print the program version, the Go version, the OS and architecture, and then one line per optional source: whether `pci.ids` was found, whether hwmon is readable, whether OpenCL and Vulkan loaders loaded, and whether the privileged helper is available.
+1. Extend `--version` to print the program version, the Go version, the OS and architecture, and then one line per optional source: whether `pci.ids` was found, whether hwmon is readable, whether the `glxinfo`, `vulkaninfo`, `clinfo`, and `nvidia-smi` probes were found, and whether the privileged helper is available including its DMI verb.
 2. Detect each at version time rather than at collection time, and never fail the version command because a dependency is missing.
 3. Print in a stable order so a diff of two bug reports lines up.
 4. Include the same information in the issue-diagnostics file from PLT-10.

@@ -48,7 +48,10 @@ const (
 	minimumWorkingSetWords  = minimumWorkingSetBytes / bytesPerWord
 	sequentialTargetBytes   = 256 * bytesPerMB
 	sequentialBasePasses    = 4
-	maximumSequentialPasses = 256
+	maximumSequentialPasses = 4096
+	warmupDuration          = 30 * time.Millisecond
+	frequencyWarmupDuration = 150 * time.Millisecond
+	accumulatorCount        = 8
 	randomIterationMultiple = 4
 	randomMinimumIterations = 1 << 12
 	randomMaximumIterations = 1 << 16
@@ -77,11 +80,23 @@ func Measure(levels []Level, test Test) ([]float64, error) {
 	defer runtime.UnlockOSThread()
 	restore := pinCPU()
 	defer restore()
+	warmupFrequency()
 	for index, level := range levels {
 		speeds[index] = measureLevel(level, spec)
 	}
 	runtime.KeepAlive(benchmarkSink)
 	return speeds, nil
+}
+
+func warmupFrequency() {
+	deadline := cpuTime() + frequencyWarmupDuration
+	value := uint64(1)
+	for cpuTime() < deadline {
+		for range 4096 {
+			value = value*1664525 + 1013904223
+		}
+	}
+	benchmarkSink ^= value
 }
 
 func measureLevel(level Level, spec testSpec) float64 {
@@ -125,8 +140,11 @@ func measureSequential(words int, spec testSpec) []float64 {
 		passes = maximumSequentialPasses
 	}
 	totalBytes := float64(passes) * float64(workingBytes)
-	for range passes {
-		runSequential(buffer, wordsPerOperation, spec.operation)
+	warmupDeadline := cpuTime() + warmupDuration
+	for cpuTime() < warmupDeadline {
+		for range passes {
+			runSequential(buffer, wordsPerOperation, spec.operation)
+		}
 	}
 	speeds := make([]float64, measureRuns)
 	for run := range speeds {
@@ -139,16 +157,60 @@ func measureSequential(words int, spec testSpec) []float64 {
 	return speeds
 }
 
+func sumWords(buffer []uint64, wordsPerOperation int) uint64 {
+	if wordsPerOperation <= 1 {
+		return sumSingleWord(buffer)
+	}
+	var sum [accumulatorCount]uint64
+	block := accumulatorCount * wordsPerOperation
+	offset := 0
+	for ; offset+block <= len(buffer); offset += block {
+		for lane := range accumulatorCount {
+			sum[lane] += readLane(buffer, offset+lane*wordsPerOperation, wordsPerOperation)
+		}
+	}
+	for ; offset+wordsPerOperation <= len(buffer); offset += wordsPerOperation {
+		sum[0] += readLane(buffer, offset, wordsPerOperation)
+	}
+	total := uint64(0)
+	for _, value := range sum {
+		total ^= value
+	}
+	return total
+}
+
+func sumSingleWord(buffer []uint64) uint64 {
+	var first, second, third, fourth, fifth, sixth, seventh, eighth uint64
+	index := 0
+	limit := len(buffer) - len(buffer)%accumulatorCount
+	for ; index < limit; index += accumulatorCount {
+		first += buffer[index]
+		second += buffer[index+1]
+		third += buffer[index+2]
+		fourth += buffer[index+3]
+		fifth += buffer[index+4]
+		sixth += buffer[index+5]
+		seventh += buffer[index+6]
+		eighth += buffer[index+7]
+	}
+	for ; index < len(buffer); index++ {
+		first += buffer[index]
+	}
+	return first ^ second ^ third ^ fourth ^ fifth ^ sixth ^ seventh ^ eighth
+}
+
+func readLane(buffer []uint64, offset, words int) uint64 {
+	value := uint64(0)
+	for word := range words {
+		value += buffer[offset+word]
+	}
+	return value
+}
+
 func runSequential(buffer []uint64, wordsPerOperation int, op operation) {
 	switch op {
 	case operationRead:
-		sum := uint64(0)
-		for offset := 0; offset+wordsPerOperation <= len(buffer); offset += wordsPerOperation {
-			for word := range wordsPerOperation {
-				sum += buffer[offset+word]
-			}
-		}
-		benchmarkSink = sum
+		benchmarkSink = sumWords(buffer, wordsPerOperation)
 	case operationWrite:
 		value := uint64(len(buffer))
 		for offset := 0; offset+wordsPerOperation <= len(buffer); offset += wordsPerOperation {

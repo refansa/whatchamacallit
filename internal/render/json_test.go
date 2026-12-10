@@ -26,6 +26,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/refansa/whatchamacallit/internal/model"
@@ -121,4 +122,40 @@ func TestJSONHonoursSelection(t *testing.T) {
 		return
 	}
 	t.Fatal("Memory tab missing")
+}
+
+func TestJSONSkipsHiddenTabs(t *testing.T) {
+	data := &model.Data{
+		Tabs: []model.Tab{
+			{
+				Name:   "Graphics",
+				Hidden: true,
+			},
+			{
+				Name: "System",
+				Frames: []model.Frame{
+					{
+						Name: "System",
+						Labels: []model.Label{
+							{
+								Name:  "Hostname",
+								Value: model.Known("box"),
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+	var buffer bytes.Buffer
+	if err := render.NewJSON(data).Fprint(&buffer); err != nil {
+		t.Fatal(err)
+	}
+	text := buffer.String()
+	if strings.Contains(text, "Graphics") {
+		t.Errorf("hidden tab rendered:\n%s", text)
+	}
+	if !strings.Contains(text, "Hostname") {
+		t.Errorf("visible tab missing:\n%s", text)
+	}
 }

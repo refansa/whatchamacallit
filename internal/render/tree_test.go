@@ -218,3 +218,37 @@ func TestTreeHonoursSelection(t *testing.T) {
 		t.Errorf("unselected stick rendered:\n%s", out)
 	}
 }
+
+func TestTreeSkipsHiddenTabs(t *testing.T) {
+	data := &model.Data{
+		Tabs: []model.Tab{
+			{
+				Name:   "Graphics",
+				Hidden: true,
+			},
+			{
+				Name: "System",
+				Frames: []model.Frame{
+					{
+						Name: "System",
+						Labels: []model.Label{
+							{
+								Name:  "Hostname",
+								Value: model.Known("box"),
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+	var buffer bytes.Buffer
+	render.NewTree(data).Fprint(&buffer)
+	text := buffer.String()
+	if strings.Contains(text, "Graphics") {
+		t.Errorf("hidden tab rendered:\n%s", text)
+	}
+	if !strings.Contains(text, "Hostname") {
+		t.Errorf("visible tab missing:\n%s", text)
+	}
+}

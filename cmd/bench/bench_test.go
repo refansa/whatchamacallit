@@ -54,6 +54,24 @@ func TestResolveModeFromConfig(t *testing.T) {
 	}
 }
 
+func TestResolveModeDefaultsToFast(t *testing.T) {
+	mode, err := resolveMode(&config.Config{}, modeCommand(t))
+	if err != nil {
+		t.Fatalf("resolveMode: %v", err)
+	}
+	if mode != bench.Slow {
+		t.Errorf("mode = %v, want the zero-value config mode", mode)
+	}
+	cfg := config.Default()
+	mode, err = resolveMode(&cfg, modeCommand(t))
+	if err != nil {
+		t.Fatalf("resolveMode: %v", err)
+	}
+	if mode != bench.Fast {
+		t.Errorf("mode = %v, want Fast", mode)
+	}
+}
+
 func TestResolveModeFromFlag(t *testing.T) {
 	cfg := config.Default()
 	mode, err := resolveMode(&cfg, modeCommand(t, "--bench-mode", "slow"))

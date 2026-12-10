@@ -28,8 +28,12 @@ package collect
 
 import (
 	"context"
+	"errors"
 	"strconv"
+	"sync"
+	"time"
 
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/format"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/cache"
@@ -44,17 +48,49 @@ const (
 	bytesPerMegabyte     = 1024
 )
 
+const defaultMeasureInterval = 2 * time.Second
+
+var errNoBenchmark = errors.New("no benchmark configured")
+
+type cachesState struct {
+	mu         sync.Mutex
+	test       cache.Test
+	running    bool
+	generation uint64
+	finished   time.Time
+	done       chan struct{}
+	speeds     []float64
+	err        error
+}
+
 type Caches struct {
-	Read  func() ([]cache.Level, error)
-	Bench func([]cache.Level, cache.Test) ([]float64, error)
-	Test  cache.Test
+	Read     func() ([]cache.Level, error)
+	Bench    func([]cache.Level, cache.Test) ([]float64, error)
+	Interval time.Duration
+	state    *cachesState
 }
 
 func NewCaches() Caches {
+	return NewCachesWithTest(cache.Test(0))
+}
+
+func NewCachesWithTest(test cache.Test) Caches {
 	return Caches{
-		Read:  cache.Read,
-		Bench: cache.Measure,
+		Read:     cache.Read,
+		Bench:    cache.Measure,
+		Interval: defaultMeasureInterval,
+		state: &cachesState{
+			test: test,
+		},
 	}
+}
+
+func NewCachesWithConfig(cfg *config.Config) Caches {
+	test := cache.Test(0)
+	if cfg != nil {
+		test = cache.Test(cfg.CacheTest)
+	}
+	return NewCachesWithTest(test)
 }
 
 func (c Caches) Name() string {
@@ -66,8 +102,9 @@ func (c Caches) Fill(ctx context.Context, d *model.Data) error {
 	if err != nil {
 		return err
 	}
+	c.startMeasurement(levels)
 	tab := d.Tab("Caches")
-	for _, level := range levels {
+	for levelIndex, level := range levels {
 		if level.Depth > maximumCacheTabDepth {
 			continue
 		}
@@ -75,10 +112,10 @@ func (c Caches) Fill(ctx context.Context, d *model.Data) error {
 		frame.Set("Size", model.Known(cacheSize(level)))
 		frame.Set("Associativity", model.Known(cacheAssociativity(level.Assoc)))
 		frame.Set("Line Size", model.Known(strconv.Itoa(level.LineSize)+" B"))
-		frame.Set("Speed", model.Unknown("measuring"))
+		frame.Set("Speed", c.speedValue(levelIndex))
 	}
 	frame := tab.Frame("Test")
-	frame.Set("Selected", model.Known(c.Test.Label(cache.CurrentFeatures())))
+	frame.Set("Selected", model.Known(c.currentTest().Label(cache.CurrentFeatures())))
 	return nil
 }
 
@@ -87,8 +124,10 @@ func (c Caches) Measure(d *model.Data) {
 	if err != nil {
 		return
 	}
-	speeds, err := c.Bench(levels, c.Test)
-	if err != nil {
+	c.startMeasurement(levels)
+	c.Wait()
+	speeds, measureErr := c.measured()
+	if measureErr != nil {
 		return
 	}
 	tab := d.Tab("Caches")
@@ -103,6 +142,129 @@ func (c Caches) Measure(d *model.Data) {
 		tab.Frames[index].Set("Speed", model.Known(format.MBps(speeds[levelIndex])))
 		index++
 	}
+}
+
+func (c Caches) Wait() {
+	state := c.state
+	if state == nil {
+		return
+	}
+	state.mu.Lock()
+	done := state.done
+	running := state.running
+	state.mu.Unlock()
+	if running && done != nil {
+		<-done
+	}
+}
+
+func (c Caches) CycleTest() bool {
+	state := c.state
+	if state == nil {
+		return false
+	}
+	features := cache.CurrentFeatures()
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	current := int(state.test)
+	next := current
+	for step := 1; step <= cache.TestCount; step++ {
+		candidate := cache.Test((current + step) % cache.TestCount)
+		if candidate.Available(features) {
+			next = int(candidate)
+			break
+		}
+	}
+	if next == current {
+		return false
+	}
+	state.test = cache.Test(next)
+	state.generation++
+	state.finished = time.Time{}
+	state.speeds = nil
+	state.err = nil
+	return true
+}
+
+func (c Caches) currentTest() cache.Test {
+	state := c.state
+	if state == nil {
+		return cache.Test(0)
+	}
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	return state.test
+}
+
+func (c Caches) interval() time.Duration {
+	if c.Interval <= 0 {
+		return defaultMeasureInterval
+	}
+	return c.Interval
+}
+
+func (c Caches) startMeasurement(levels []cache.Level) {
+	state := c.state
+	if state == nil {
+		return
+	}
+	state.mu.Lock()
+	due := !state.running && (state.finished.IsZero() || time.Since(state.finished) >= c.interval())
+	if !due {
+		state.mu.Unlock()
+		return
+	}
+	state.running = true
+	state.generation++
+	generation := state.generation
+	test := state.test
+	done := make(chan struct{})
+	state.done = done
+	state.mu.Unlock()
+	go func() {
+		var speeds []float64
+		var err error
+		if c.Bench == nil {
+			err = errNoBenchmark
+		} else {
+			speeds, err = c.Bench(levels, test)
+		}
+		state.mu.Lock()
+		state.running = false
+		if state.generation == generation {
+			state.speeds = speeds
+			state.err = err
+			state.finished = time.Now()
+		}
+		state.mu.Unlock()
+		close(done)
+	}()
+}
+
+func (c Caches) measured() ([]float64, error) {
+	state := c.state
+	if state == nil {
+		return nil, errNoBenchmark
+	}
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	return state.speeds, state.err
+}
+
+func (c Caches) speedValue(index int) model.Value {
+	state := c.state
+	if state == nil {
+		return model.Unknown("measuring")
+	}
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	if state.err != nil {
+		return model.Unknown(state.err.Error())
+	}
+	if index >= len(state.speeds) || state.speeds[index] <= 0 {
+		return model.Unknown("measuring")
+	}
+	return model.Known(format.MBps(state.speeds[index]))
 }
 
 func cacheFrameName(level cache.Level) string {

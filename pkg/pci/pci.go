@@ -32,9 +32,10 @@ import (
 )
 
 const (
-	hexBase   = 16
-	hexPrefix = "0x"
-	isaBridge = 0x060100
+	hexBase                = 16
+	hexPrefix              = "0x"
+	ISABridgeClass         = 0x060100
+	DisplayControllerClass = 0x030000
 )
 
 type Device struct {
@@ -46,7 +47,7 @@ type Device struct {
 
 func FindChipset(devices []Device) (Device, bool) {
 	for _, device := range devices {
-		if device.Class == isaBridge {
+		if device.Class == ISABridgeClass {
 			return device, true
 		}
 	}

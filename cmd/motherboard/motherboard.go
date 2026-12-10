@@ -58,6 +58,7 @@ func run(cmd *cobra.Command, _ []string) error {
 		Tabs: []model.Tab{
 			*tab,
 		},
+		Selection: data.Selection,
 	}).Fprint(cmd.OutOrStdout())
 	return nil
 }

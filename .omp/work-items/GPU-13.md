@@ -1,6 +1,6 @@
 # GPU-13: API versions: OpenGL, Vulkan, OpenCL, Vulkan RT
 
-**Section:** Graphics tab · **Milestone:** M7 · **Status:** open
+**Section:** Graphics tab · **Milestone:** M7 · **Status:** done
 **Depends on:** GPU-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -14,6 +14,8 @@ Four capability rows. Each loader can hang or crash on a broken driver, which is
 3. Match the probed device to the adapter by PCI bus ID, so a two-GPU machine attributes each version correctly.
 4. Cache per adapter, since these values do not change while the process runs.
 5. On Windows, the same loaders are available; the child-process isolation matters even more there because a bad driver bug takes down the whole machine’s graphics stack.
+
+Implemented as child-process probes of `glxinfo -B`, `vulkaninfo`, and `clinfo --raw` with a 2 second timeout each and one cached probe per process, rather than dlopening the EGL, Vulkan, and OpenCL loaders, because cgo is not used here. Ray tracing comes from the `VK_KHR_ray_tracing_pipeline` token in the Vulkan output. Windows renders `StateUnavailable`.
 
 ## Verification
 

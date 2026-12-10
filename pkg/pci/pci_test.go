@@ -38,13 +38,13 @@ func TestFindChipsetPicksTheISABridge(t *testing.T) {
 			Address:  "0000:00:14.0",
 			VendorID: 0x1022,
 			DeviceID: 0x790e,
-			Class:    isaBridge,
+			Class:    ISABridgeClass,
 		},
 		{
 			Address:  "0000:00:1f.0",
 			VendorID: 0x8086,
 			DeviceID: 0x7a04,
-			Class:    isaBridge,
+			Class:    ISABridgeClass,
 		},
 	}
 	chipset, ok := FindChipset(devices)

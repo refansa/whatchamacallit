@@ -31,3 +31,11 @@ type Runner interface {
 type ModeCycler interface {
 	CycleMode() bool
 }
+
+type TestCycler interface {
+	CycleTest() bool
+}
+
+type Waiting interface {
+	Wait()
+}

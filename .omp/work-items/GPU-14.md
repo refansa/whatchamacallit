@@ -1,6 +1,6 @@
 # GPU-14: Hide the Graphics tab when no adapter is found
 
-**Section:** Graphics tab · **Milestone:** M7 · **Status:** open
+**Section:** Graphics tab · **Milestone:** M7 · **Status:** done
 **Depends on:** GPU-01, PLT-09 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -13,6 +13,8 @@ CPU-X hides the Graphics tab entirely on a machine with no adapter it recognizes
 2. Honour the `WHA_DISABLE=gpu` switch from PLT-09, which forces the tab hidden regardless of count.
 3. Apply the same rule to the Caches and Memory tabs, matching CPU-X’s `set_page_visibility_auto`, so the dump shape is consistent across tabs.
 4. Record the reason for hiding in the log, so a reader with a GPU that was not detected can see that the tab was hidden deliberately.
+
+Implemented as `Tab.Hidden` plus the `hide_empty_graphics` setting, default true. The collector hides the Graphics tab when detection yields no adapters, and the table, tree, JSON, and TUI tab list skip hidden tabs. Setting the key to false keeps the empty tab.
 
 ## Verification
 

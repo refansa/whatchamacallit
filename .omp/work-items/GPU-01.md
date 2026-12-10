@@ -1,6 +1,6 @@
 # GPU-01: Card enumeration and selection
 
-**Section:** Graphics tab · **Milestone:** M7 · **Status:** open
+**Section:** Graphics tab · **Milestone:** M7 · **Status:** done
 **Depends on:** PLT-04, PLT-06 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -16,6 +16,7 @@ The Graphics tab builds one frame per adapter and lets the reader switch between
 5. Build frames through `model.CardFrame(i, ...)` and mark the primary adapter, which is the one attached to the boot display, so the dump can say `(primary)` as CPU-Z does.
 
 6. Add `cmd/graphics/graphics.go` with a `graphics` Cobra command that runs the collectors backing the Graphics tab and renders only that tab through the table renderer.
+7. Implemented: Linux walks `/sys/class/drm/card[0-9]*`, skips nodes without a `device` subdirectory, resolves the PCI address from the symlink, and marks the card with a `connected` connector as primary, falling back to the first adapter. Windows enumerates `pkg/pci`'s registry view and keeps class `0x030000`, so no WMI or DXGI code was needed; both OSes get friendly names from the `pci.ids` table in GPU-02. The frame carries a `Bus` row and the `(primary)` suffix, and the command filters to the selected card because the table renderer does not apply selection.
 
 ## Verification
 

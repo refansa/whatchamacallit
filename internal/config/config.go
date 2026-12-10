@@ -73,17 +73,18 @@ var allowedFallbacks = []string{
 }
 
 type Config struct {
-	TemperatureUnit format.TemperatureUnit
-	RefreshSeconds  int
-	DefaultTab      string
-	Selection       model.Selection
-	CPUIDDecimal    bool
-	DaemonAutostart bool
-	BusClock        float64
-	CacheTest       int
-	BenchMode       bench.Mode
-	Disabled        map[string]bool
-	ForceFallback   map[string]bool
+	TemperatureUnit   format.TemperatureUnit
+	RefreshSeconds    int
+	DefaultTab        string
+	Selection         model.Selection
+	CPUIDDecimal      bool
+	DaemonAutostart   bool
+	BusClock          float64
+	CacheTest         int
+	BenchMode         bench.Mode
+	HideEmptyGraphics bool
+	Disabled          map[string]bool
+	ForceFallback     map[string]bool
 }
 
 type Overrides struct {
@@ -91,15 +92,16 @@ type Overrides struct {
 }
 
 type fileConfig struct {
-	TemperatureUnit *string          `json:"temperature_unit"`
-	RefreshSeconds  *int             `json:"refresh_seconds"`
-	DefaultTab      *string          `json:"default_tab"`
-	Selection       *selectionConfig `json:"selection"`
-	CPUIDDecimal    *bool            `json:"cpuid_decimal"`
-	DaemonAutostart *bool            `json:"daemon_autostart"`
-	BusClock        *float64         `json:"bus_clock"`
-	CacheTest       *int             `json:"cache_test"`
-	BenchMode       *string          `json:"bench_mode"`
+	TemperatureUnit   *string          `json:"temperature_unit"`
+	RefreshSeconds    *int             `json:"refresh_seconds"`
+	DefaultTab        *string          `json:"default_tab"`
+	Selection         *selectionConfig `json:"selection"`
+	CPUIDDecimal      *bool            `json:"cpuid_decimal"`
+	DaemonAutostart   *bool            `json:"daemon_autostart"`
+	BusClock          *float64         `json:"bus_clock"`
+	CacheTest         *int             `json:"cache_test"`
+	BenchMode         *string          `json:"bench_mode"`
+	HideEmptyGraphics *bool            `json:"hide_empty_graphics"`
 }
 
 type selectionConfig struct {
@@ -111,13 +113,15 @@ type selectionConfig struct {
 
 func Default() Config {
 	return Config{
-		TemperatureUnit: format.Celsius,
-		RefreshSeconds:  defaultRefresh,
-		DefaultTab:      defaultTab,
-		DaemonAutostart: true,
-		Selection:       model.Selection{},
-		Disabled:        map[string]bool{},
-		ForceFallback:   map[string]bool{},
+		TemperatureUnit:   format.Celsius,
+		RefreshSeconds:    defaultRefresh,
+		DefaultTab:        defaultTab,
+		DaemonAutostart:   true,
+		BenchMode:         bench.Fast,
+		HideEmptyGraphics: true,
+		Selection:         model.Selection{},
+		Disabled:          map[string]bool{},
+		ForceFallback:     map[string]bool{},
 	}
 }
 
@@ -200,7 +204,7 @@ func loadFile(path string) (Config, error) {
 	return cfg, nil
 }
 
-func (f fileConfig) apply(cfg *Config) error {
+func (f *fileConfig) apply(cfg *Config) error {
 	if f.TemperatureUnit != nil {
 		unit, err := parseUnit(*f.TemperatureUnit)
 		if err != nil {
@@ -236,6 +240,9 @@ func (f fileConfig) apply(cfg *Config) error {
 			return errors.New("bus_clock must not be negative")
 		}
 		cfg.BusClock = *f.BusClock
+	}
+	if f.HideEmptyGraphics != nil {
+		cfg.HideEmptyGraphics = *f.HideEmptyGraphics
 	}
 	if f.BenchMode != nil {
 		mode, err := bench.ParseMode(*f.BenchMode)

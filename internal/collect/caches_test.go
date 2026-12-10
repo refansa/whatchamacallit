@@ -25,16 +25,49 @@ package collect_test
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/format"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/cache"
 )
 
+func stubBench(speeds ...float64) func([]cache.Level, cache.Test) ([]float64, error) {
+	return func(levels []cache.Level, _ cache.Test) ([]float64, error) {
+		values := make([]float64, len(levels))
+		for index := range values {
+			if index < len(speeds) {
+				values[index] = speeds[index]
+			}
+		}
+		return values, nil
+	}
+}
+
+func waitForKnownSpeed(t *testing.T, c collect.Caches, d *model.Data) model.Value {
+	t.Helper()
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if err := c.Fill(context.Background(), d); err != nil {
+			t.Fatalf("Fill returned %v", err)
+		}
+		value, ok := labelValue(&d.Tab("Caches").Frames[0], "Speed")
+		if ok && value.State != model.StateUnknown {
+			return value
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatal("speed never left the unknown state")
+	return model.Value{}
+}
+
 func TestCachesBuildsLevelFrames(t *testing.T) {
 	c := collect.NewCaches()
+	c.Bench = stubBench()
 	c.Read = func() ([]cache.Level, error) {
 		return []cache.Level{
 			{
@@ -132,6 +165,7 @@ func TestCachesIncludesLevelFour(t *testing.T) {
 
 func TestCachesPropagatesError(t *testing.T) {
 	c := collect.NewCaches()
+	c.Bench = stubBench()
 	c.Read = func() ([]cache.Level, error) {
 		return nil, errors.New("cpuid unavailable")
 	}
@@ -142,8 +176,8 @@ func TestCachesPropagatesError(t *testing.T) {
 }
 
 func TestCachesRendersTestName(t *testing.T) {
-	c := collect.NewCaches()
-	c.Test = cache.Test(1)
+	c := collect.NewCachesWithTest(cache.Test(1))
+	c.Bench = stubBench()
 	c.Read = func() ([]cache.Level, error) {
 		return nil, nil
 	}
@@ -155,7 +189,7 @@ func TestCachesRendersTestName(t *testing.T) {
 	if !ok {
 		t.Fatal("Selected label missing")
 	}
-	if value.Text != c.Test.Label(cache.CurrentFeatures()) {
+	if value.Text != cache.Test(1).Label(cache.CurrentFeatures()) {
 		t.Errorf("Selected = %q", value.Text)
 	}
 }
@@ -189,5 +223,228 @@ func TestCachesMeasureUpdatesSpeed(t *testing.T) {
 	}
 	if value.Text != format.MBps(12345.6) {
 		t.Errorf("Speed = %q", value.Text)
+	}
+}
+
+func TestCachesMeasuresInBackground(t *testing.T) {
+	release := make(chan struct{})
+	c := collect.NewCaches()
+	c.Read = func() ([]cache.Level, error) {
+		return []cache.Level{
+			{
+				Depth:    1,
+				Kind:     cache.Data,
+				SizeKB:   32,
+				LineSize: 64,
+			},
+			{
+				Depth:    2,
+				Kind:     cache.Unified,
+				SizeKB:   512,
+				LineSize: 64,
+			},
+		}, nil
+	}
+	c.Bench = func(levels []cache.Level, _ cache.Test) ([]float64, error) {
+		<-release
+		return []float64{
+			1111.1,
+			2222.2,
+		}, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(&d.Tab("Caches").Frames[0], "Speed")
+	if !ok || value.State != model.StateUnknown {
+		t.Fatalf("speed before release = %+v", value)
+	}
+
+	close(release)
+	value = waitForKnownSpeed(t, c, d)
+	if value.Text != format.MBps(1111.1) {
+		t.Errorf("speed = %q, want %q", value.Text, format.MBps(1111.1))
+	}
+}
+
+func TestCachesMeasurementErrorRendersUnknown(t *testing.T) {
+	c := collect.NewCaches()
+	c.Read = func() ([]cache.Level, error) {
+		return []cache.Level{
+			{
+				Depth:    1,
+				Kind:     cache.Data,
+				SizeKB:   32,
+				LineSize: 64,
+			},
+		}, nil
+	}
+	c.Bench = func(levels []cache.Level, _ cache.Test) ([]float64, error) {
+		return nil, errors.New("bench failed")
+	}
+
+	d := &model.Data{}
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if err := c.Fill(context.Background(), d); err != nil {
+			t.Fatalf("Fill returned %v", err)
+		}
+		value, _ := labelValue(&d.Tab("Caches").Frames[0], "Speed")
+		if value.Detail == "bench failed" {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatal("measurement error never surfaced")
+}
+
+func TestCachesRemeasuresOnInterval(t *testing.T) {
+	var mu sync.Mutex
+	calls := 0
+	c := collect.NewCaches()
+	c.Interval = 10 * time.Millisecond
+	c.Read = func() ([]cache.Level, error) {
+		return []cache.Level{
+			{
+				Depth:    1,
+				Kind:     cache.Data,
+				SizeKB:   32,
+				LineSize: 64,
+			},
+		}, nil
+	}
+	c.Bench = func(levels []cache.Level, _ cache.Test) ([]float64, error) {
+		mu.Lock()
+		calls++
+		mu.Unlock()
+		return []float64{
+			1000,
+		}, nil
+	}
+
+	d := &model.Data{}
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if err := c.Fill(context.Background(), d); err != nil {
+			t.Fatalf("Fill returned %v", err)
+		}
+		mu.Lock()
+		count := calls
+		mu.Unlock()
+		if count >= 2 {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatal("measurement was never re-armed")
+}
+
+func TestCachesCycleTestResetsMeasurement(t *testing.T) {
+	var mu sync.Mutex
+	used := cache.Test(0)
+	c := collect.NewCaches()
+	c.Read = func() ([]cache.Level, error) {
+		return []cache.Level{
+			{
+				Depth:    1,
+				Kind:     cache.Data,
+				SizeKB:   32,
+				LineSize: 64,
+			},
+		}, nil
+	}
+	c.Bench = func(levels []cache.Level, test cache.Test) ([]float64, error) {
+		mu.Lock()
+		used = test
+		mu.Unlock()
+		return []float64{
+			1000,
+		}, nil
+	}
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	c.Wait()
+	if !c.CycleTest() {
+		t.Fatal("cycle refused")
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if err := c.Fill(context.Background(), d); err != nil {
+			t.Fatalf("Fill returned %v", err)
+		}
+		mu.Lock()
+		current := used
+		mu.Unlock()
+		if current != cache.Test(0) {
+			if !current.Available(cache.CurrentFeatures()) {
+				t.Errorf("selected an unavailable test %v", current)
+			}
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatal("measurement did not restart with the new test")
+}
+
+func TestNewCachesWithConfigHonorsTest(t *testing.T) {
+	cfg := config.Default()
+	cfg.CacheTest = 2
+	c := collect.NewCachesWithConfig(&cfg)
+	c.Bench = stubBench()
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("Caches").Frame("Test"), "Selected")
+	if !ok {
+		t.Fatal("Selected label missing")
+	}
+	if value.Text != cache.Test(2).Label(cache.CurrentFeatures()) {
+		t.Errorf("Selected = %q", value.Text)
+	}
+}
+
+func TestCachesWaitBlocksUntilMeasured(t *testing.T) {
+	release := make(chan struct{})
+	c := collect.NewCaches()
+	c.Read = func() ([]cache.Level, error) {
+		return []cache.Level{
+			{
+				Depth:    1,
+				Kind:     cache.Data,
+				SizeKB:   32,
+				LineSize: 64,
+			},
+		}, nil
+	}
+	c.Bench = func(levels []cache.Level, _ cache.Test) ([]float64, error) {
+		<-release
+		return []float64{
+			1000,
+		}, nil
+	}
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	done := make(chan struct{})
+	go func() {
+		c.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+		t.Fatal("Wait returned before the measurement finished")
+	case <-time.After(20 * time.Millisecond):
+	}
+	close(release)
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("Wait did not return after the measurement finished")
 	}
 }

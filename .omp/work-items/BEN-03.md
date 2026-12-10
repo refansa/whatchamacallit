@@ -9,10 +9,11 @@ How long the benchmark runs, in minutes. CPU-X bounds it below 1440 minutes and 
 
 ## How to do it
 
-1. Add `Parameters.Duration` with a setter validating `1 <= n < 1440`, resetting to one otherwise.
+1. Add `Parameters.Duration` with a setter validating `1 <= n < 1440`, resetting to one otherwise, exposed as `--bench-duration` and a `bench_duration` key through `collect.NewBenchWithConfig`.
 2. Drive the stop from a ticker rather than a single timer, so the elapsed time is computed from the wall clock and survives a delayed goroutine wake-up.
 3. Signal workers through a closed channel rather than a shared boolean polled per iteration, so a worker blocked in a long trial division still sees the stop promptly.
-4. Format `%u mins`, matching CPU-X.
+4. The shipped controller stops through a `Stop func() bool` predicate checked per candidate. Either replace that predicate with the closed channel this item describes, or say in the implementation note why the predicate is sufficient at the bounded durations.
+5. Format `%u mins`, matching CPU-X.
 
 ## Verification
 

@@ -42,8 +42,8 @@ func TestParseInstanceID(t *testing.T) {
 
 func TestParseClassID(t *testing.T) {
 	cases := map[string]uint32{
-		`PCI\CC_060100`: isaBridge,
-		`PCI\CC_0601`:   isaBridge,
+		`PCI\CC_060100`: ISABridgeClass,
+		`PCI\CC_0601`:   ISABridgeClass,
 		`PCI\CC_030000`: 0x030000,
 	}
 	for id, want := range cases {

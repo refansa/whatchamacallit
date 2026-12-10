@@ -23,8 +23,10 @@
 package model
 
 type Tab struct {
-	Name   string
-	Frames []Frame
+	Name         string
+	Frames       []Frame
+	Hidden       bool
+	HiddenReason string
 }
 
 var tabOrder = []string{
@@ -46,15 +48,19 @@ func OrderedTabs(d *Data) []Tab {
 			Name: name,
 		}
 		if existing := d.findTab(name); existing != nil {
+			if existing.Hidden {
+				continue
+			}
 			tab = *existing
 		}
 		tabs = append(tabs, tab)
 		seen[name] = true
 	}
 	for _, tab := range d.Tabs {
-		if !seen[tab.Name] {
-			tabs = append(tabs, tab)
+		if tab.Hidden || seen[tab.Name] {
+			continue
 		}
+		tabs = append(tabs, tab)
 	}
 	return tabs
 }

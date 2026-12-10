@@ -5,6 +5,9 @@
 	144d  Unknown PCIe bridge
 8086  Intel Corporation
 	7a04  Raptor Lake LPC/eSPI Controller
+	5917  Kaby Lake-R GT2 [UHD Graphics 620]
+10de  NVIDIA Corporation
+	2484  GA104 [GeForce RTX 3070]
 C 06  Bridge
 	0601  ISA bridge
 	0600  Host bridge

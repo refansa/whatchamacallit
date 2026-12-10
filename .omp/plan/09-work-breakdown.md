@@ -192,7 +192,7 @@ The twelve cross-cutting rows of the gap table do not sit under a tab, so here i
 
 ## Recording progress
 
-Each gap-table item maps to exactly one row in [04-gap-cpux.md](04-gap-cpux.md), so parity progress is countable: 84 work items; sixty-one are done and 23 are open. `SYS-00` is counted among the open items but already ships and needs no work. `PLT-13`, `PLT-14`, `PLT-15`, `PLT-16`, and `EXTEND-01` are outside the gap table and are excluded from parity progress.
+Each gap-table item maps to exactly one row in [04-gap-cpux.md](04-gap-cpux.md), so parity progress is countable: 84 work items; seventy are done and 14 are open. `SYS-00` is counted among the open items but already ships and needs no work. `PLT-13`, `PLT-14`, `PLT-15`, `PLT-16`, and `EXTEND-01` are outside the gap table and are excluded from parity progress. The `ISSUES-*` items track audit follow-ups from GitHub issues and are excluded as well.
 
 The status of an item is one of four values, and the last two need a note in the item:
 
