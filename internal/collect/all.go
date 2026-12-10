@@ -36,5 +36,6 @@ func All(cfg *config.Config) []model.Collector {
 		NewMotherboardWithConfig(cfg),
 		NewMemoryWithConfig(cfg),
 		NewCaches(),
+		NewBenchWithConfig(cfg),
 	}
 }

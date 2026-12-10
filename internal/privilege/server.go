@@ -28,15 +28,15 @@ import (
 )
 
 func Serve(conn net.Conn, backend Backend) error {
-	code, payload, err := readFrame(conn)
+	code, payload, err := readFrame(conn, maxPayload)
 	if err != nil {
 		return err
 	}
 	out, err := execute(backend, code, payload)
 	if err != nil {
-		return writeFrame(conn, statusError, []byte(err.Error()))
+		return writeFrame(conn, statusError, []byte(err.Error()), maxResponsePayload)
 	}
-	return writeFrame(conn, statusOK, out)
+	return writeFrame(conn, statusOK, out, maxResponsePayload)
 }
 
 func execute(backend Backend, code byte, payload []byte) ([]byte, error) {
@@ -81,6 +81,16 @@ func execute(backend Backend, code byte, payload []byte) ([]byte, error) {
 			return nil, ErrProtocol
 		}
 		return backend.ReadSMBus(bus, address, register, size)
+
+	case opReadDMI:
+		if len(payload) != 0 {
+			return nil, ErrProtocol
+		}
+		entryPoint, table, err := backend.ReadDMI()
+		if err != nil {
+			return nil, err
+		}
+		return encodeDMI(entryPoint, table)
 
 	case opLoadModule:
 		if len(payload) == 0 || len(payload) > 64 {

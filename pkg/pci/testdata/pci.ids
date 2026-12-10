@@ -1,0 +1,10 @@
+# trimmed device table for tests
+1022  Advanced Micro Devices, Inc. [AMD]
+	790e  FCH LPC Bridge
+		1022 790e  FCH LPC Bridge
+	144d  Unknown PCIe bridge
+8086  Intel Corporation
+	7a04  Raptor Lake LPC/eSPI Controller
+C 06  Bridge
+	0601  ISA bridge
+	0600  Host bridge

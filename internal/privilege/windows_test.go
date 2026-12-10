@@ -50,6 +50,9 @@ func TestWindowsClientIsUnavailable(t *testing.T) {
 	if err := client.LoadModule("msr"); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("LoadModule err = %v", err)
 	}
+	if _, _, err := client.ReadDMI(); !errors.Is(err, privilege.ErrUnsupported) {
+		t.Errorf("ReadDMI err = %v", err)
+	}
 	if err := privilege.Launch("helper.exe", ""); !errors.Is(err, privilege.ErrUnsupported) {
 		t.Errorf("Launch err = %v", err)
 	}

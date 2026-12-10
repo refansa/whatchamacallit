@@ -24,9 +24,15 @@ package collect
 
 import (
 	"errors"
+	"io/fs"
 
 	"github.com/refansa/whatchamacallit/internal/model"
+	"github.com/refansa/whatchamacallit/pkg/dmi"
 )
+
+func dmiUnavailable(err error) bool {
+	return errors.Is(err, dmi.ErrHelperUnavailable) || errors.Is(err, fs.ErrPermission)
+}
 
 func failed(err error) model.Value {
 	if errors.Is(err, model.ErrDisabled) {

@@ -149,8 +149,42 @@ func (u *UI) handleKey(event *tcell.EventKey) bool {
 		u.scrollTo(0)
 	case u.keymap.scrollBottom.matches(event):
 		u.scrollTo(u.maxScroll())
+	case u.keymap.toggle.matches(event):
+		u.toggleRunner()
+	case u.keymap.mode.matches(event):
+		u.cycleRunnerMode()
 	}
 	return false
+}
+
+func (u *UI) toggleRunner() {
+	for _, collector := range u.collectors {
+		if collectorTab(collector.Name()) != u.currentTab().Name {
+			continue
+		}
+		runner, ok := collector.(model.Runner)
+		if !ok {
+			return
+		}
+		if runner.Running() {
+			runner.Stop()
+			return
+		}
+		runner.Start()
+		return
+	}
+}
+
+func (u *UI) cycleRunnerMode() {
+	for _, collector := range u.collectors {
+		if collectorTab(collector.Name()) != u.currentTab().Name {
+			continue
+		}
+		if cycler, ok := collector.(model.ModeCycler); ok {
+			cycler.CycleMode()
+		}
+		return
+	}
 }
 
 func (u *UI) currentTab() model.Tab {
@@ -241,6 +275,8 @@ func collectorTab(name string) string {
 		return "Memory"
 	case "about":
 		return "About"
+	case "bench":
+		return "Bench"
 	}
 	return ""
 }

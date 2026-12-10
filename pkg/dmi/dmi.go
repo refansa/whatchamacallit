@@ -37,6 +37,8 @@ const (
 	structureTypeEnd      = 127
 )
 
+var ErrHelperUnavailable = errors.New("SMBIOS tables need the privileged helper")
+
 type Structure struct {
 	Type      byte
 	Handle    uint16

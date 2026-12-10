@@ -40,6 +40,7 @@ type Backend interface {
 	ReadPCI(bus, device, function, offset, size int) ([]byte, error)
 	ReadSMBus(bus, address, register, size int) ([]byte, error)
 	LoadModule(name string) error
+	ReadDMI() ([]byte, []byte, error)
 }
 
 type Client struct {
@@ -101,6 +102,14 @@ func (c *Client) ReadSMBus(bus, address, register, size int) ([]byte, error) {
 	return c.do(opReadSMBus, payload)
 }
 
+func (c *Client) ReadDMI() ([]byte, []byte, error) {
+	out, err := c.do(opReadDMI, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	return decodeDMI(out)
+}
+
 func (c *Client) LoadModule(name string) error {
 	_, err := c.do(opLoadModule, []byte(name))
 	return err
@@ -116,7 +125,7 @@ func (c *Client) do(code byte, payload []byte) ([]byte, error) {
 	if err := conn.SetDeadline(time.Now().Add(c.timeout)); err != nil {
 		return nil, err
 	}
-	if err := writeFrame(conn, code, payload); err != nil {
+	if err := writeFrame(conn, code, payload, maxPayload); err != nil {
 		return nil, err
 	}
 	return readResponse(conn)

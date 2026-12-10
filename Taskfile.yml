@@ -20,6 +20,9 @@ tasks:
   lint:
     cmds:
       - golangci-lint run
+      
+      # Custom linters
+      - go test -p 1 -parallel 1 ./internal/lint -run TestRepositoryHasNoUnusedConstants -count=1
 
   fmt:
     cmds:

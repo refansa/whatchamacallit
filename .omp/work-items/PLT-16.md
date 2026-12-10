@@ -1,6 +1,6 @@
 # PLT-16: DMI helper fallback in the collectors
 
-**Section:** Platform foundations · **Milestone:** M4, M5 · **Status:** open
+**Section:** Platform foundations · **Milestone:** M4, M5 · **Status:** done
 **Depends on:** PLT-15, MEM-01, MB-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -14,6 +14,7 @@ Even with the new helper verb, the collectors still open the DMI files themselve
 3. Preserve `WHA_DISABLE=dmi`. A disabled DMI subsystem must not read the files or call the helper, and must render unavailable instead.
 4. Keep the Windows implementation on WMI. The fallback is Linux only.
 5. Tests cover a denied direct read with a fake client, a missing helper, and a successful parse from the helper table.
+6. Implemented: `dmi.Read` keeps the entry point optional, retries only on `fs.ErrPermission`, and wraps a failed retry as `ErrHelperUnavailable` while preserving the permission cause. Both collectors render the SMBIOS rows `StateUnavailable` on that error and return nil, so the command exits 0; the motherboard collector still fills the Chipset frame because PCI is independent of DMI.
 
 ## Verification
 

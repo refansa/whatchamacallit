@@ -32,24 +32,32 @@ const (
 	opReadPCI    byte = 2
 	opReadSMBus  byte = 3
 	opLoadModule byte = 4
+	opReadDMI    byte = 5
 
 	statusOK    byte = 0
 	statusError byte = 1
 
-	frameMagic        = "WHA1"
-	frameVersion byte = 1
-	maxPayload        = 1024
+	frameMagic      = "WHA1"
+	frameVersion    = 2
+	frameHeaderSize = 10
+
+	maxPayload      = 1024
+	maxDMIEntrySize = 64
+	maxDMITableSize = 64 * 1024
+
+	dmiLengthSize      = 4
+	maxResponsePayload = dmiLengthSize + maxDMIEntrySize + maxDMITableSize
 )
 
-func writeFrame(w io.Writer, code byte, payload []byte) error {
-	if len(payload) > maxPayload {
+func writeFrame(w io.Writer, code byte, payload []byte, limit int) error {
+	if len(payload) > limit {
 		return ErrProtocol
 	}
-	head := make([]byte, 8)
+	head := make([]byte, frameHeaderSize)
 	copy(head[0:4], frameMagic)
 	head[4] = frameVersion
 	head[5] = code
-	binary.BigEndian.PutUint16(head[6:8], uint16(len(payload)))
+	binary.BigEndian.PutUint32(head[6:10], uint32(len(payload)))
 	if _, err := w.Write(head); err != nil {
 		return err
 	}
@@ -60,8 +68,8 @@ func writeFrame(w io.Writer, code byte, payload []byte) error {
 	return err
 }
 
-func readFrame(r io.Reader) (byte, []byte, error) {
-	head := make([]byte, 8)
+func readFrame(r io.Reader, limit int) (byte, []byte, error) {
+	head := make([]byte, frameHeaderSize)
 	if _, err := io.ReadFull(r, head); err != nil {
 		return 0, nil, err
 	}
@@ -71,8 +79,8 @@ func readFrame(r io.Reader) (byte, []byte, error) {
 	if head[4] != frameVersion {
 		return 0, nil, ErrProtocol
 	}
-	size := int(binary.BigEndian.Uint16(head[6:8]))
-	if size > maxPayload {
+	size := int(binary.BigEndian.Uint32(head[6:10]))
+	if size > limit {
 		return 0, nil, ErrProtocol
 	}
 	payload := make([]byte, size)
@@ -85,7 +93,7 @@ func readFrame(r io.Reader) (byte, []byte, error) {
 }
 
 func readResponse(r io.Reader) ([]byte, error) {
-	status, payload, err := readFrame(r)
+	status, payload, err := readFrame(r, maxResponsePayload)
 	if err != nil {
 		return nil, err
 	}
@@ -96,6 +104,36 @@ func readResponse(r io.Reader) ([]byte, error) {
 		return nil, ErrProtocol
 	}
 	return payload, nil
+}
+
+func encodeDMI(entryPoint, table []byte) ([]byte, error) {
+	if len(entryPoint) == 0 || len(entryPoint) > maxDMIEntrySize {
+		return nil, ErrProtocol
+	}
+	if len(table) == 0 || len(table) > maxDMITableSize {
+		return nil, ErrProtocol
+	}
+	out := make([]byte, dmiLengthSize+len(entryPoint)+len(table))
+	binary.BigEndian.PutUint32(out[0:dmiLengthSize], uint32(len(entryPoint)))
+	copy(out[dmiLengthSize:], entryPoint)
+	copy(out[dmiLengthSize+len(entryPoint):], table)
+	return out, nil
+}
+
+func decodeDMI(payload []byte) ([]byte, []byte, error) {
+	if len(payload) <= dmiLengthSize {
+		return nil, nil, ErrProtocol
+	}
+	size := int(binary.BigEndian.Uint32(payload[0:dmiLengthSize]))
+	if size == 0 || size > maxDMIEntrySize || dmiLengthSize+size >= len(payload) {
+		return nil, nil, ErrProtocol
+	}
+	entryPoint := payload[dmiLengthSize : dmiLengthSize+size]
+	table := payload[dmiLengthSize+size:]
+	if len(table) > maxDMITableSize {
+		return nil, nil, ErrProtocol
+	}
+	return entryPoint, table, nil
 }
 
 type payloadError string

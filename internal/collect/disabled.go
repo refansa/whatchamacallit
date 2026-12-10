@@ -25,9 +25,14 @@ package collect
 import (
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
+	"github.com/refansa/whatchamacallit/pkg/pci"
 )
 
 func disabledDMI() (*dmi.Table, error) {
+	return nil, model.ErrDisabled
+}
+
+func disabledPCI() ([]pci.Device, error) {
 	return nil, model.ErrDisabled
 }
 
