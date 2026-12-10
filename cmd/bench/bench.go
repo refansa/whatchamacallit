@@ -35,7 +35,9 @@ import (
 )
 
 var shortMessage = "Printing the Bench tab"
-var longMessage = `Run the prime benchmark and print the Bench tab.`
+var longMessage = `Run the prime benchmark and print the Bench tab.
+
+This runs one full duration. The TUI starts and stops a run with Enter on the Bench tab, and the report renders the tab Inactive because a snapshot never starts one.`
 
 var BenchCmd = &cobra.Command{
 	Use:     "bench",

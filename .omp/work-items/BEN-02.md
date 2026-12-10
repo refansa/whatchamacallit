@@ -10,9 +10,10 @@ How many workers the benchmark runs. CPU-X bounds it at the logical CPU count an
 ## How to do it
 
 1. Add `Parameters.Threads` with a setter that validates `1 <= n <= runtime.NumCPU()` and resets out-of-range values to one.
-2. Expose it as a `--bench-threads` flag and a settings key.
+2. Expose it as a `--bench-threads` flag and a `bench_threads` settings key, threaded through `collect.NewBenchWithConfig` so the TUI and report honor it the way they already honor `bench_mode`.
 3. Format as a bare decimal string, which is what CPU-X’s `set_threads` writes.
 4. Record the reason for a reset in the log rather than failing the command.
+5. If a TUI binding is added, pick one that does not collide with Enter, `m`, or `t`, which are already taken.
 
 ## Verification
 

@@ -33,9 +33,11 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/internal/render"
 	"github.com/refansa/whatchamacallit/pkg/bench"
+	"github.com/refansa/whatchamacallit/pkg/cache"
 )
 
 func fixture() *model.Data {
@@ -154,6 +156,83 @@ func benchUI(t *testing.T) (*UI, tcell.SimulationScreen, collect.Bench) {
 
 func enterEvent() *tcell.EventKey {
 	return tcell.NewEventKey(tcell.KeyEnter, 0, tcell.ModNone)
+}
+
+func TestRegisteredCollectorsMapToTabs(t *testing.T) {
+	cfg := config.Default()
+	for _, collector := range collect.All(&cfg) {
+		if collectorTab(collector.Name()) == "" {
+			t.Errorf("collector %q has no tab mapping", collector.Name())
+		}
+	}
+}
+
+func cachesUI(t *testing.T) (*UI, tcell.SimulationScreen, collect.Caches) {
+	t.Helper()
+
+	collector := collect.NewCaches()
+	collector.Read = func() ([]cache.Level, error) {
+		return []cache.Level{
+			{
+				Depth:    1,
+				Kind:     cache.Data,
+				SizeKB:   32,
+				LineSize: 64,
+			},
+		}, nil
+	}
+	collector.Bench = func(levels []cache.Level, test cache.Test) ([]float64, error) {
+		return []float64{
+			1000,
+		}, nil
+	}
+
+	screen := tcell.NewSimulationScreen("UTF-8")
+	if err := screen.Init(); err != nil {
+		t.Fatal(err)
+	}
+	screen.SetSize(100, 40)
+
+	ui, err := New(fixture(), screen, []model.Collector{
+		collector,
+	}, "arrows", time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui.SetTab("Caches")
+	return ui, screen, collector
+}
+
+func selectedTest(t *testing.T, ui *UI) string {
+	t.Helper()
+	value, ok := labelValueInFrame(ui.data.Tab("Caches").Frame("Test"), "Selected")
+	if !ok {
+		t.Fatal("Selected label missing")
+	}
+	return value
+}
+
+func labelValueInFrame(frame *model.Frame, name string) (string, bool) {
+	for _, label := range frame.Labels {
+		if label.Name == name {
+			return label.Value.Text, true
+		}
+	}
+	return "", false
+}
+
+func TestCacheTestCyclesWithKey(t *testing.T) {
+	ui, _, _ := cachesUI(t)
+	ui.refreshVisible(context.Background())
+	before := selectedTest(t, ui)
+
+	ui.handleKey(tcell.NewEventKey(tcell.KeyRune, 't', tcell.ModNone))
+	ui.refreshVisible(context.Background())
+	after := selectedTest(t, ui)
+
+	if before == after {
+		t.Fatalf("test selection did not change: %q", before)
+	}
 }
 
 func TestBenchToggleRunsTheBenchmark(t *testing.T) {

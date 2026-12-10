@@ -14,6 +14,7 @@ Parity has to be measured, not remembered. CPU-X pins its awk and grep expressio
 3. Write the source-name rule into a short README in `testdata`: every parser has a test that reads a fixture, and every parse path with a fallback has a fixture for the fallback firing.
 4. Add `.github/workflows/ci.yml` with three jobs: build on `linux/amd64` and `windows/amd64`; `go test ./...`; and a `parity` job that runs the binary and fails if any field marked expected-known is empty. The expected-known set comes from a small table committed in the repo.
 5. Keep the parity job hardware-dependent, so it runs on the maintainer’s runners rather than every push, and make the build and unit-test jobs required checks.
+6. Whole-model goldens and the parity job must inject a stub `Bench` into `collect.Caches`. The shipped collector re-measures every two seconds and `report` waits for a result, so a real benchmark makes a golden or parity run non-deterministic; the `Bench` field is the seam every collector already exposes.
 
 ## Verification
 

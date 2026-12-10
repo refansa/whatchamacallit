@@ -1,6 +1,6 @@
 # GPU-07: VBIOS Version
 
-**Section:** Graphics tab · **Milestone:** M7 · **Status:** open
+**Section:** Graphics tab · **Milestone:** M7 · **Status:** done
 **Depends on:** GPU-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -13,6 +13,8 @@ The graphics card firmware version. Useful when a reader is chasing a vendor fix
 2. On NVIDIA, query `nvidia-smi --query-gpu=vbios_version --format=csv,noheader,nounits` and match by `--id=` the PCI bus ID.
 3. On Windows, read `Win32_VideoController.VideoBIOSVersion`, which is a version quad rather than a vendor string, so format it consistently.
 4. When no source yields a value, leave the row empty; do not fabricate from the model table.
+
+Implemented from the `vbios_version` file, then `nvidia-smi` CSV for NVIDIA cards, parsed by `parseVBIOS`. Windows has no source because the WMI route was declined in GPU-01, so the row is empty there.
 
 ## Verification
 

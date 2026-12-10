@@ -168,6 +168,7 @@ func (u *UI) helpLines() []string {
 		"Scroll to bottom     " + bindingLabel(u.keymap.scrollBottom),
 		"Start / stop (Bench) " + bindingLabel(u.keymap.toggle),
 		"Cycle test mode      " + bindingLabel(u.keymap.mode),
+		"Cycle cache test     " + bindingLabel(u.keymap.test),
 		"Toggle help          " + bindingLabel(u.keymap.help),
 		"Quit                 q",
 	}

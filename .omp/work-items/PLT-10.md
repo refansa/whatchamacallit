@@ -12,8 +12,9 @@ Once 120 fields can fail independently, silence becomes the bug. This item adds 
 1. Create `internal/logx/logx.go` with five levels: error, warn, info, debug, verbose. Default to warn on stderr; `--verbose` lowers to debug and `--debug` to verbose.
 2. Give every entry a source field, so a failure reads `level=error source=pkg/hwmon msg="no temp1_input"` rather than a bare sentence.
 3. Add `--log-file path`. When set, write to the file and keep stderr at warn, so a script can keep a machine-readable log.
-4. Implement issue mode on the root command: run the full collection, then write `whatchamacallit-issue-<timestamp>.txt` containing the `--version` banner, the effective config, each tab with every label and state, and the `Detail` strings. Print only the path to stdout.
-5. Scrub nothing at this stage except the hostname, which CPU-X also replaces with `sensitive data`; note that decision in the help text so the reader knows why the file is shareable.
+4. Log cache measurement outcomes with source `internal/collect/caches`, including the error that a failed measurement leaves in the Speed row's detail, and include the hidden-tab reason in the diagnostics.
+5. Implement issue mode on the root command: run the full collection, then write `whatchamacallit-issue-<timestamp>.txt` containing the `--version` banner, the effective config, each tab with every label and state, and the `Detail` strings. Print only the path to stdout.
+6. Scrub nothing at this stage except the hostname, which CPU-X also replaces with `sensitive data`; note that decision in the help text so the reader knows why the file is shareable.
 
 ## Verification
 

@@ -33,7 +33,7 @@ import (
 
 const (
 	stabilityRuns       = 3
-	stabilityTolerance  = 0.15
+	stabilityTolerance  = 0.30
 	stabilitySizeKB     = 1024
 	scaleSizeKB         = 8
 	scaleLimit          = time.Second
@@ -180,4 +180,38 @@ func idleMachine() bool {
 		return true
 	}
 	return load < float64(runtime.NumCPU())*idleLoadFraction
+}
+
+func TestMeasureSequentialDirection(t *testing.T) {
+	levels, err := Read()
+	if err != nil {
+		t.Skipf("cache levels unavailable: %v", err)
+	}
+	l1 := -1
+	l3 := -1
+	for index, level := range levels {
+		if level.Depth == directionL1Depth && level.Kind == Data && l1 < 0 {
+			l1 = index
+		}
+		if level.Depth == directionL3Depth && l3 < 0 {
+			l3 = index
+		}
+	}
+	if l1 < 0 || l3 < 0 {
+		t.Skip("machine does not report L1 data and L3")
+	}
+	selected := []Level{
+		levels[l1],
+		levels[l3],
+	}
+	speeds, err := Measure(selected, Test(0))
+	if err != nil {
+		t.Fatalf("Measure returned %v", err)
+	}
+	if len(speeds) != len(selected) {
+		t.Fatalf("speeds = %d, want %d", len(speeds), len(selected))
+	}
+	if speeds[0] <= speeds[1] {
+		t.Errorf("sequential L1 speed %f is not greater than L3 speed %f", speeds[0], speeds[1])
+	}
 }

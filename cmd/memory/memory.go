@@ -23,6 +23,7 @@
 package memory
 
 import (
+	"github.com/refansa/whatchamacallit/cmd/flags"
 	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
@@ -48,16 +49,19 @@ func run(cmd *cobra.Command, _ []string) error {
 		return err
 	}
 	data := &model.Data{}
+	data.Selection = flags.SelectionFromBase(cmd, cfg.Selection)
 	for _, err := range model.Run(cmd.Context(), data, []model.Collector{
 		collect.NewMemoryWithConfig(&cfg),
 	}) {
 		cmd.PrintErrln(err)
 	}
+	data.Selection = flags.ApplySelectionFrom(cmd, data, cfg.Selection)
 	tab := data.Tab("Memory")
 	render.NewTable(&model.Data{
 		Tabs: []model.Tab{
 			*tab,
 		},
+		Selection: data.Selection,
 	}).Fprint(cmd.OutOrStdout())
 	return nil
 }

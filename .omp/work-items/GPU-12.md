@@ -9,7 +9,7 @@ A flag that answers whether the card can see its whole VRAM, which matters for s
 
 ## How to do it
 
-1. Compute the largest BAR size from the PCI resource files and compare against the VRAM total.
+1. Compare the largest BAR size from the PCI resource files against `gpu.Adapter.VRAM.TotalBytes`, which GPU-11 now fills, rather than reading the VRAM files again.
 2. Apply CPU-X’s rule: enabled when 90 percent of the VRAM size is at or below the BAR size, disabled otherwise.
 3. On Windows, use `D3D12_FEATURE_D3D12_OPTIONS` where available, or the vendor API; report unavailable when neither is reachable.
 4. Render `Enabled` or `Disabled`, and leave the row empty when either input is missing rather than defaulting to disabled, which would be a false reading.

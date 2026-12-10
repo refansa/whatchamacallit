@@ -445,8 +445,12 @@ func TestTable_Fprint_BoxWidthWithMixedValues(t *testing.T) {
 	}
 }
 
-func TestTableRendersEveryFrameInOrder(t *testing.T) {
+func TestTableRendersSelectedFramesInOrder(t *testing.T) {
 	data := &model.Data{
+		Selection: model.Selection{
+			Stick: 1,
+			GPU:   1,
+		},
 		Tabs: []model.Tab{
 			{
 				Name: "Memory",
@@ -474,6 +478,12 @@ func TestTableRendersEveryFrameInOrder(t *testing.T) {
 							Value: model.Known("A750"),
 						},
 					}),
+					model.CardFrame(1, []model.Label{
+						{
+							Name:  "Model",
+							Value: model.Known("B580"),
+						},
+					}),
 				},
 			},
 		},
@@ -488,9 +498,8 @@ func TestTableRendersEveryFrameInOrder(t *testing.T) {
 
 	previous := -1
 	for _, heading := range []string{
-		"Memory: Stick 0",
 		"Memory: Stick 1",
-		"Graphics: Card 0",
+		"Graphics: Card 1",
 	} {
 		index := strings.Index(out, heading)
 		if index < 0 {
@@ -500,6 +509,14 @@ func TestTableRendersEveryFrameInOrder(t *testing.T) {
 			t.Fatalf("heading %q out of order", heading)
 		}
 		previous = index
+	}
+	for _, hidden := range []string{
+		"Memory: Stick 0",
+		"Graphics: Card 0",
+	} {
+		if strings.Contains(out, hidden) {
+			t.Fatalf("unselected frame %q rendered:\n%s", hidden, out)
+		}
 	}
 	if !strings.Contains(out, "\n\n") {
 		t.Fatalf("frames should be separated by a blank line:\n%s", out)
@@ -552,5 +569,50 @@ func TestTable_TitleWiderThanRowsKeepsBordersAligned(t *testing.T) {
 		if got := utf8.RuneCountInString(line); got != width {
 			t.Errorf("line %d width = %d, want %d: %q", index, got, width, line)
 		}
+	}
+}
+
+func TestTableSkipsHiddenTabs(t *testing.T) {
+	data := &model.Data{
+		Tabs: []model.Tab{
+			{
+				Name:   "Graphics",
+				Hidden: true,
+				Frames: []model.Frame{
+					{
+						Name: "Card 0",
+						Labels: []model.Label{
+							{
+								Name:  "Bus",
+								Value: model.Known("0000:00:02.0"),
+							},
+						},
+					},
+				},
+			},
+			{
+				Name: "System",
+				Frames: []model.Frame{
+					{
+						Name: "System",
+						Labels: []model.Label{
+							{
+								Name:  "Hostname",
+								Value: model.Known("box"),
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+	var buffer bytes.Buffer
+	render.NewTable(data).Fprint(&buffer)
+	text := buffer.String()
+	if strings.Contains(text, "Graphics") || strings.Contains(text, "Card 0") {
+		t.Errorf("hidden tab rendered:\n%s", text)
+	}
+	if !strings.Contains(text, "Hostname") {
+		t.Errorf("visible tab missing:\n%s", text)
 	}
 }

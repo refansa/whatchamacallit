@@ -20,7 +20,8 @@ One file per item tracked in a plan file. The parity items are tracked in [09-wo
 | WMI | Windows WMI query | 3 |
 | CI | GitHub Actions CI/CD | 5 |
 | EXTEND | Post-parity extensions | 1 |
-| | Total | 93 |
+| ISSUES | Audit follow-ups | 7 |
+| | Total | 100 |
 
 ## Status values
 

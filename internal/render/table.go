@@ -50,7 +50,13 @@ type Table struct {
 func NewTable(d *model.Data) *Table {
 	table := &Table{}
 	for _, tab := range d.Tabs {
+		if tab.Hidden {
+			continue
+		}
 		for _, frame := range tab.Frames {
+			if !SelectedFrame(frame, d.Selection) {
+				continue
+			}
 			section := Section{
 				Title: tab.Name,
 			}

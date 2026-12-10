@@ -55,7 +55,7 @@ func TestReadSysfsDevice(t *testing.T) {
 	if err != nil {
 		t.Fatalf("readSysfsDevice: %v", err)
 	}
-	if device.VendorID != 0x1022 || device.DeviceID != 0x790e || device.Class != isaBridge {
+	if device.VendorID != 0x1022 || device.DeviceID != 0x790e || device.Class != ISABridgeClass {
 		t.Errorf("device = %+v", device)
 	}
 }

@@ -153,6 +153,8 @@ func (u *UI) handleKey(event *tcell.EventKey) bool {
 		u.toggleRunner()
 	case u.keymap.mode.matches(event):
 		u.cycleRunnerMode()
+	case u.keymap.test.matches(event):
+		u.cycleTester()
 	}
 	return false
 }
@@ -182,6 +184,18 @@ func (u *UI) cycleRunnerMode() {
 		}
 		if cycler, ok := collector.(model.ModeCycler); ok {
 			cycler.CycleMode()
+		}
+		return
+	}
+}
+
+func (u *UI) cycleTester() {
+	for _, collector := range u.collectors {
+		if collectorTab(collector.Name()) != u.currentTab().Name {
+			continue
+		}
+		if cycler, ok := collector.(model.TestCycler); ok {
+			cycler.CycleTest()
 		}
 		return
 	}
@@ -277,6 +291,8 @@ func collectorTab(name string) string {
 		return "About"
 	case "bench":
 		return "Bench"
+	case "graphics":
+		return "Graphics"
 	}
 	return ""
 }

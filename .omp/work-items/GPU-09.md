@@ -9,11 +9,12 @@ Four live rows, and the hardest item in the tab because every driver exposes a d
 
 ## How to do it
 
-1. Build a per-driver reader table, mirroring `src/core/libpci.cpp`: `amdgpu` reads hwmon `temp1_input`, `gpu_busy_percent`, `in0_input`, and `power1_input`; `radeon` reads hwmon temperature and `radeon_pm_info` for voltage; `nvidia` shells out to `nvidia-smi`; `nouveau` reads hwmon temperature and `pstate`.
-2. Apply the divisors exactly: millidegrees for temperature, microvolts for voltage, microwatts for power, and percent as-is for usage. A divisor mistake produces a plausible wrong number, so each one gets a test.
-3. Match the GPU tool output by PCI bus ID, so a two-card machine reports each card’s own values.
-4. Mark a row `StateUnknown` when its source file is absent, and log once per card rather than once per refresh, which is what CPU-X’s `init_done` flag does.
-5. On Windows, use NVAPI or the vendor SDK for NVIDIA, and vendor APIs otherwise; there is no generic WMI source. Report unavailable per row when no SDK is linked.
+1. Consume `gpu.Adapter.Driver` and `DriverKind` from `pkg/gpu` rather than detecting the driver again; the enum already covers amdgpu, radeon, i915, xe, nouveau, and nvidia.
+2. Build a per-driver reader table, mirroring `src/core/libpci.cpp`: `amdgpu` reads hwmon `temp1_input`, `gpu_busy_percent`, `in0_input`, and `power1_input`; `radeon` reads hwmon temperature and `radeon_pm_info` for voltage; `nvidia` shells out to `nvidia-smi`; `nouveau` reads hwmon temperature and `pstate`.
+3. Apply the divisors exactly: millidegrees for temperature, microvolts for voltage, microwatts for power, and percent as-is for usage. A divisor mistake produces a plausible wrong number, so each one gets a test.
+4. Match the GPU tool output by PCI bus ID, so a two-card machine reports each card’s own values.
+5. Mark a row `StateUnknown` when its source file is absent, and log once per card rather than once per refresh, which is what CPU-X’s `init_done` flag does.
+6. On Windows, use NVAPI or the vendor SDK for NVIDIA, and vendor APIs otherwise; there is no generic WMI source. Report unavailable per row when no SDK is linked.
 
 ## Verification
 

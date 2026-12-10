@@ -71,8 +71,12 @@ func TestMemoryBuildsOccupiedFrames(t *testing.T) {
 	if second["Voltage"] != "1.200 V (min) / 1.350 V (max)" {
 		t.Errorf("second voltage = %q", second["Voltage"])
 	}
-	if frames[0].Labels[0].Value.Text != "Micron" || frames[1].Labels[0].Value.Text != "Samsung" {
-		t.Errorf("manufacturers = %q, %q", frames[0].Labels[0].Value.Text, frames[1].Labels[0].Value.Text)
+	first := map[string]string{}
+	for _, label := range frames[0].Labels {
+		first[label.Name] = label.Value.Text
+	}
+	if first["Manufacturer"] != "Micron" || second["Manufacturer"] != "Samsung" {
+		t.Errorf("manufacturers = %q, %q", first["Manufacturer"], second["Manufacturer"])
 	}
 	values := map[string]string{}
 	for _, label := range frames[0].Labels {
@@ -94,6 +98,51 @@ func TestMemoryBuildsOccupiedFrames(t *testing.T) {
 		if values[name] != expected {
 			t.Errorf("%s = %q, want %q", name, values[name], expected)
 		}
+	}
+}
+
+func TestMemorySkipsEmptyStrings(t *testing.T) {
+	const memoryDeviceType = 17
+	table := memoryTable(t, "memory.bin")
+	blanked := false
+	for index := range table.Structures {
+		if table.Structures[index].Type != memoryDeviceType {
+			continue
+		}
+		table.Structures[index].Strings = []string{
+			"",
+			"",
+			"",
+		}
+		blanked = true
+		break
+	}
+	if !blanked {
+		t.Fatal("no memory device structure in the fixture")
+	}
+
+	c := collect.NewMemory()
+	c.Table = func() (*dmi.Table, error) { return table, nil }
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	values := map[string]string{}
+	for _, label := range d.Tab("Memory").Frames[0].Labels {
+		values[label.Name] = label.Value.Text
+	}
+	for _, name := range []string{
+		"Manufacturer",
+		"Part Number",
+		"Device Locator",
+		"Bank Locator",
+	} {
+		if _, ok := values[name]; ok {
+			t.Errorf("%s should be omitted, got %q", name, values[name])
+		}
+	}
+	if values["Size"] == "" {
+		t.Error("Size should still render")
 	}
 }
 

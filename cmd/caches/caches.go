@@ -62,8 +62,7 @@ func run(cmd *cobra.Command, _ []string) error {
 	if !ok {
 		cmd.PrintErrln("--cachetest: out of range, using 0")
 	}
-	collector := collect.NewCaches()
-	collector.Test = cache.Test(test)
+	collector := collect.NewCachesWithTest(cache.Test(test))
 	data := &model.Data{}
 	for _, err := range model.Run(cmd.Context(), data, []model.Collector{
 		collector,
@@ -82,6 +81,7 @@ func run(cmd *cobra.Command, _ []string) error {
 		Tabs: []model.Tab{
 			*tab,
 		},
+		Selection: data.Selection,
 	}).Fprint(cmd.OutOrStdout())
 	return nil
 }

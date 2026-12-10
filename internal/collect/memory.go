@@ -82,48 +82,39 @@ func (c Memory) Fill(ctx context.Context, d *model.Data) error {
 			unknownSlots = append(unknownSlots, device.Locator)
 			continue
 		}
-		labels := []model.Label{
-			{
-				Name:  "Manufacturer",
-				Value: model.Known(device.Manufacturer),
-			},
-			{
-				Name:  "Part Number",
-				Value: model.Known(device.PartNumber),
-			},
-			{
+		labels := make([]model.Label, 0, len(dimmLabels))
+		labels = appendText(labels, "Manufacturer", device.Manufacturer)
+		labels = appendText(labels, "Part Number", device.PartNumber)
+		labels = append(labels,
+			model.Label{
 				Name:  "Type",
 				Value: model.Known(dmi.MemoryTypeName(device.Type)),
 			},
-			{
+			model.Label{
 				Name:  "Type Detail",
 				Value: model.Known(dmi.MemoryTypeDetail(device.TypeDetail)),
 			},
-			{
-				Name:  "Device Locator",
-				Value: model.Known(device.Locator),
-			},
-			{
-				Name:  "Bank Locator",
-				Value: model.Known(device.BankLocator),
-			},
-			{
+		)
+		labels = appendText(labels, "Device Locator", device.Locator)
+		labels = appendText(labels, "Bank Locator", device.BankLocator)
+		labels = append(labels,
+			model.Label{
 				Name:  "Size",
 				Value: model.Known(strconv.FormatUint(device.SizeMB, 10) + " MBytes"),
 			},
-			{
+			model.Label{
 				Name:  "Rank",
 				Value: rankValue(&device),
 			},
-			{
+			model.Label{
 				Name:  "Speed",
 				Value: model.Known(speedValue(&device)),
 			},
-			{
+			model.Label{
 				Name:  "Voltage",
 				Value: model.Known(voltageValue(&device)),
 			},
-		}
+		)
 		frames = append(frames, model.DIMMFrame(index, labels))
 		index++
 	}
@@ -132,6 +123,16 @@ func (c Memory) Fill(ctx context.Context, d *model.Data) error {
 		return fmt.Errorf("memory slots with unknown size: %s", strings.Join(unknownSlots, ", "))
 	}
 	return nil
+}
+
+func appendText(labels []model.Label, name, value string) []model.Label {
+	if value == "" {
+		return labels
+	}
+	return append(labels, model.Label{
+		Name:  name,
+		Value: model.Known(value),
+	})
 }
 
 func fillUnavailableMemory(d *model.Data, err error) {

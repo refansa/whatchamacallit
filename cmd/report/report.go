@@ -23,6 +23,7 @@
 package report
 
 import (
+	"context"
 	"errors"
 	"os"
 
@@ -37,7 +38,9 @@ import (
 )
 
 var shortMessage = "Printing the data model"
-var longMessage = `Print the collected data as a tree (--dump), as JSON (--json), or as a static HTML page (--html).`
+var longMessage = `Print the collected data as a tree (--dump), as JSON (--json), or as a static HTML page (--html).
+
+The Bench tab stays Inactive in a snapshot: a benchmark is an explicit action, started by the bench command or by Enter on the Bench tab in the TUI.`
 
 var (
 	dump     bool
@@ -72,7 +75,7 @@ func run(cmd *cobra.Command, _ []string) error {
 	}
 	data := &model.Data{}
 	data.Selection = flags.SelectionFromBase(cmd, cfg.Selection)
-	for _, err := range model.Run(cmd.Context(), data, collect.All(&cfg)) {
+	for _, err := range runAndWait(cmd.Context(), data, collect.All(&cfg)) {
 		cmd.PrintErrln(err)
 	}
 	selection := flags.ApplySelectionFrom(cmd, data, cfg.Selection)
@@ -89,6 +92,20 @@ func run(cmd *cobra.Command, _ []string) error {
 	tree.Selection = selection
 	tree.Fprint(cmd.OutOrStdout())
 	return nil
+}
+
+func runAndWait(ctx context.Context, data *model.Data, collectors []model.Collector) []error {
+	errs := model.Run(ctx, data, collectors)
+	waited := make([]model.Collector, 0, len(collectors))
+	for _, collector := range collectors {
+		waiter, ok := collector.(model.Waiting)
+		if !ok {
+			continue
+		}
+		waiter.Wait()
+		waited = append(waited, collector)
+	}
+	return append(errs, model.Run(ctx, data, waited)...)
 }
 
 func writeHTML(path string, data *model.Data, selection model.Selection) error {
