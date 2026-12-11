@@ -62,6 +62,8 @@ func enrichFromPCI(adapter *Adapter) {
 }
 
 func sysfsEnrich(adapter *Adapter, device string) {
+	adapter.Paths.Device = device
+	adapter.Paths.Hwmon = firstHwmon(device)
 	adapter.VendorID = fileHex16(filepath.Join(device, vendorFile))
 	adapter.DeviceID = fileHex16(filepath.Join(device, deviceFile))
 	adapter.Driver = driverName(device)

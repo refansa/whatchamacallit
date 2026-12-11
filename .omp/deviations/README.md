@@ -14,9 +14,9 @@ Entries are grouped by area, one file per area, newest last. The rule `record-de
 
 | Area | File | Items |
 | --- | --- | --- |
-| Graphics | [graphics.md](graphics.md) | GPU-01, GPU-02, GPU-03, GPU-07, GPU-11, GPU-13, GPU-14 |
-| Motherboard | [motherboard.md](motherboard.md) | MB-09 |
+| Graphics | [graphics.md](graphics.md) | GPU-01, GPU-02, GPU-03, GPU-04, GPU-05, GPU-07, GPU-09, GPU-10, GPU-11, GPU-12, GPU-13, GPU-14 |
+| Motherboard | [motherboard.md](motherboard.md) | MB-08, MB-09 |
 | Privileged helper | [privilege.md](privilege.md) | PLT-15 |
-| Bench | [bench.md](bench.md) | BEN-01 |
+| Bench | [bench.md](bench.md) | BEN-01, BEN-02, BEN-03 |
 | Cache | [cache.md](cache.md) | CAC-03 |
 | Tooling | [tooling.md](tooling.md) | the unused-constant gate |

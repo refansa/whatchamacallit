@@ -39,6 +39,8 @@ Report files carry more detail than the UI, so they anchor the field lists. The 
 
 [12-ci-cd.md](12-ci-cd.md) adds GitHub Actions for CI, Windows verification, cross-builds, and tag-driven releases. Its items are infrastructure and are excluded from the parity total.
 
+[13-charm-tui.md](13-charm-tui.md) replaces the full-screen interface with Bubble Tea, Lip Gloss, and Bubbles. Its items are infrastructure and are excluded from the parity total.
+
 ## Scope statement
 
 CPU-X parity is the target. That means the same eight tabs, the same fields, the same three output modes (`--gtk` equivalent, `--ncurses` equivalent, `--dump`), the same CLI surface, daemon-backed privileged reads, and translations. CPU-X supports Linux and FreeBSD. `whatchamacallit` targets Linux and Windows, so this plan maps each Linux source CPU-X uses onto a Windows source with equal or better output, and calls out the ones Windows cannot match without a kernel driver.

@@ -1,6 +1,6 @@
 # GPU-10: Core clock and memory clock
 
-**Section:** Graphics tab · **Milestone:** M7 · **Status:** open
+**Section:** Graphics tab · **Milestone:** M7 · **Status:** done
 **Depends on:** GPU-09 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

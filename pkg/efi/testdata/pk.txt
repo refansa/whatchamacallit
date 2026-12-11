@@ -1,0 +1,7 @@
+Variable PK, length 1331
+PK: List 0, type X509
+    Signature 0, size 1303, owner 68b8e83c-3fc1-4070-99be-d862b3531421
+        Subject:
+            CN=SMT PK
+        Issuer:
+            CN=SMT PK

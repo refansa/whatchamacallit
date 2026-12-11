@@ -24,7 +24,6 @@ package collect
 
 import (
 	"context"
-	"runtime"
 	"strconv"
 
 	"github.com/refansa/whatchamacallit/internal/config"
@@ -38,15 +37,18 @@ type Bench struct {
 }
 
 func NewBench() Bench {
-	return NewBenchWithController(bench.NewController(bench.Fast, runtime.NumCPU(), bench.DefaultDuration))
+	return NewBenchWithController(bench.NewControllerWithParameters(bench.Fast, bench.DefaultParameters()))
 }
 
 func NewBenchWithConfig(cfg *config.Config) Bench {
 	mode := bench.Fast
+	params := bench.DefaultParameters()
 	if cfg != nil {
 		mode = cfg.BenchMode
+		_ = params.SetThreads(cfg.BenchThreads)
+		_ = params.SetDuration(cfg.BenchDuration)
 	}
-	return NewBenchWithController(bench.NewController(mode, runtime.NumCPU(), bench.DefaultDuration))
+	return NewBenchWithController(bench.NewControllerWithParameters(mode, params))
 }
 
 func NewBenchWithController(controller *bench.Controller) Bench {
@@ -80,7 +82,7 @@ func (b Bench) Fill(ctx context.Context, d *model.Data) error {
 	frame := d.Tab("Bench").Frame("Benchmark")
 	frame.Set("Test", model.Known(status.Mode.String()))
 	frame.Set("Threads", model.Known(strconv.Itoa(status.Threads)))
-	frame.Set("Duration", model.Known(bench.DurationText(status.Duration)))
+	frame.Set("Duration", model.Known(bench.DurationMinutesText(status.Duration)))
 	frame.Set("State", model.Known(status.State.String()))
 	frame.Set("Score", model.Known(strconv.FormatUint(status.Score, 10)))
 	frame.Set("Time Remaining", model.Known(status.RemainingText()))

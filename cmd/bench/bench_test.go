@@ -23,6 +23,7 @@
 package bench
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/refansa/whatchamacallit/internal/config"
@@ -36,6 +37,8 @@ func modeCommand(t *testing.T, args ...string) *cobra.Command {
 		Use: "bench",
 	}
 	command.Flags().String("bench-mode", "", "benchmark mode: fast or slow")
+	command.Flags().Int("bench-threads", bench.DefaultThreads(), "benchmark worker threads")
+	command.Flags().Int("bench-duration", bench.MinimumDurationMinutes, "benchmark duration in minutes")
 	if err := command.ParseFlags(args); err != nil {
 		t.Fatal(err)
 	}
@@ -87,5 +90,63 @@ func TestResolveModeRejectsUnknown(t *testing.T) {
 	cfg := config.Default()
 	if _, err := resolveMode(&cfg, modeCommand(t, "--bench-mode", "turbo")); err == nil {
 		t.Fatal("expected an error")
+	}
+}
+
+func TestResolveParametersFlagOverridesConfig(t *testing.T) {
+	cfg := config.Default()
+	cfg.BenchThreads = 1
+	cfg.BenchDuration = 5
+	flagThreads := bench.DefaultThreads()
+	command := modeCommand(t,
+		"--bench-threads", strconv.Itoa(flagThreads),
+		"--bench-duration", "2",
+	)
+	warnings, err := resolveParameters(&cfg, command)
+	if err != nil {
+		t.Fatalf("resolveParameters: %v", err)
+	}
+	if len(warnings) != 0 {
+		t.Errorf("warnings = %v", warnings)
+	}
+	if cfg.BenchThreads != flagThreads {
+		t.Errorf("threads = %d, want %d", cfg.BenchThreads, flagThreads)
+	}
+	if cfg.BenchDuration != 2 {
+		t.Errorf("duration = %d, want 2", cfg.BenchDuration)
+	}
+}
+
+func TestResolveParametersKeepsConfigWithoutFlags(t *testing.T) {
+	cfg := config.Default()
+	cfg.BenchThreads = 1
+	cfg.BenchDuration = 7
+	warnings, err := resolveParameters(&cfg, modeCommand(t))
+	if err != nil {
+		t.Fatalf("resolveParameters: %v", err)
+	}
+	if len(warnings) != 0 {
+		t.Errorf("warnings = %v", warnings)
+	}
+	if cfg.BenchThreads != 1 || cfg.BenchDuration != 7 {
+		t.Errorf("parameters changed: %+v", cfg)
+	}
+}
+
+func TestResolveParametersResetsOutOfRangeFlags(t *testing.T) {
+	cfg := config.Default()
+	command := modeCommand(t,
+		"--bench-threads", "0",
+		"--bench-duration", "0",
+	)
+	warnings, err := resolveParameters(&cfg, command)
+	if err != nil {
+		t.Fatalf("resolveParameters: %v", err)
+	}
+	if len(warnings) != 2 {
+		t.Errorf("warnings = %v, want two", warnings)
+	}
+	if cfg.BenchThreads != bench.MinimumThreads || cfg.BenchDuration != bench.MinimumDurationMinutes {
+		t.Errorf("parameters = %+v, want the minimums", cfg)
 	}
 }

@@ -1,6 +1,6 @@
 # Work items
 
-One file per item tracked in a plan file. The parity items are tracked in [09-work-breakdown.md](../plan/09-work-breakdown.md); the Windows WMI and CI/CD items are tracked in [11-internal-wmi.md](../plan/11-internal-wmi.md) and [12-ci-cd.md](../plan/12-ci-cd.md). Each file opens with the item section, milestone, status, and dependencies, then explains what the item is, how to build it, and how to prove it works.
+One file per item tracked in a plan file. The parity items are tracked in [09-work-breakdown.md](../plan/09-work-breakdown.md); the Windows WMI and CI/CD items are tracked in [11-internal-wmi.md](../plan/11-internal-wmi.md) and [12-ci-cd.md](../plan/12-ci-cd.md); the TUI replacement is tracked in [13-charm-tui.md](../plan/13-charm-tui.md). Each file opens with the item section, milestone, status, and dependencies, then explains what the item is, how to build it, and how to prove it works.
 
 ## Naming
 
@@ -21,7 +21,8 @@ One file per item tracked in a plan file. The parity items are tracked in [09-wo
 | CI | GitHub Actions CI/CD | 5 |
 | EXTEND | Post-parity extensions | 1 |
 | ISSUES | Audit follow-ups | 7 |
-| | Total | 100 |
+| TUI | Charm TUI replacement | 22 |
+| | Total | 122 |
 
 ## Status values
 
@@ -34,7 +35,7 @@ The status line is edited in place as work lands. The four values match the brea
 
 ## Where to start
 
-Read the critical path in [09-work-breakdown.md](../plan/09-work-breakdown.md) before opening a file. `PLT-01` through `PLT-04` gate every field item, and `PLT-05` gates the three privileged ones. The WMI and CI items are infrastructure and do not block the parity path.
+Read the critical path in [09-work-breakdown.md](../plan/09-work-breakdown.md) before opening a file. `PLT-01` through `PLT-04` gate every field item, and `PLT-05` gates the three privileged ones. The WMI and CI items are infrastructure and do not block the parity path. The TUI replacement starts at `TUI-01` and is independent of the parity path until it cuts `cmd/tui` over.
 
 ## Rules that apply to every item
 

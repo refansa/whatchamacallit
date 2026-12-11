@@ -33,6 +33,7 @@ import (
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
+	"github.com/refansa/whatchamacallit/pkg/efi"
 	"github.com/refansa/whatchamacallit/pkg/pci"
 )
 
@@ -42,6 +43,7 @@ type Motherboard struct {
 	FallbackBIOS  func() (dmi.BIOS, bool)
 	Devices       func() ([]pci.Device, error)
 	Names         func() (*pci.Names, error)
+	EFIKey        func(ctx context.Context) (efi.Key, error)
 }
 
 func NewMotherboard() Motherboard {
@@ -51,6 +53,7 @@ func NewMotherboard() Motherboard {
 		FallbackBIOS:  dmi.FallbackBIOS,
 		Devices:       pci.Read,
 		Names:         pci.SystemNames,
+		EFIKey:        efi.Read,
 	}
 }
 
@@ -83,10 +86,12 @@ func (c Motherboard) Fill(ctx context.Context, d *model.Data) error {
 	table, err := c.Read()
 	if errors.Is(err, model.ErrDisabled) {
 		fillUnavailableMotherboard(d, err)
+		fillEFIKey(ctx, d.Tab("Motherboard").Frame("BIOS"), c)
 		return nil
 	}
 	if dmiUnavailable(err) {
 		fillUnavailableMotherboard(d, err)
+		fillEFIKey(ctx, d.Tab("Motherboard").Frame("BIOS"), c)
 		fillChipset(d.Tab("Motherboard").Frame("Chipset"), c)
 		return nil
 	}
@@ -139,6 +144,8 @@ func (c Motherboard) Fill(ctx context.Context, d *model.Data) error {
 		biosFrame.Set("ROM Size", model.Unknown("no SMBIOS table"))
 	}
 
+	fillEFIKey(ctx, biosFrame, c)
+
 	fillChipset(d.Tab("Motherboard").Frame("Chipset"), c)
 
 	if board.Manufacturer == "" && err != nil {
@@ -156,6 +163,22 @@ func fillUnavailableMotherboard(d *model.Data, err error) {
 	bios := d.Tab("Motherboard").Frame("BIOS")
 	for _, name := range biosLabels {
 		bios.Set(name, model.Unavailable(detail))
+	}
+}
+
+func fillEFIKey(ctx context.Context, frame *model.Frame, c Motherboard) {
+	key, err := c.EFIKey(ctx)
+	switch {
+	case errors.Is(err, efi.ErrToolUnavailable):
+		frame.Set("EFI PK", model.Unavailable(err.Error()))
+	case errors.Is(err, efi.ErrUnsupported):
+		frame.Set("EFI PK", model.Unavailable(err.Error()))
+	case err != nil:
+		frame.Set("EFI PK", failed(err))
+	case key.Empty():
+		frame.Set("EFI PK", model.Unknown("no EFI Platform Key"))
+	default:
+		frame.Set("EFI PK", model.Known(fmt.Sprintf("%s (subject) / %s (issuer)", key.Subject, key.Issuer)))
 	}
 }
 

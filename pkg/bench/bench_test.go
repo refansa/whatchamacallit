@@ -163,3 +163,121 @@ func TestRemainingTextAfterStop(t *testing.T) {
 		t.Errorf("remaining = %q", got)
 	}
 }
+
+func TestParametersThreadsBounds(t *testing.T) {
+	cases := []struct {
+		name  string
+		input int
+		want  int
+	}{
+		{
+			name:  "zero",
+			input: 0,
+			want:  MinimumThreads,
+		},
+		{
+			name:  "minimum",
+			input: 1,
+			want:  MinimumThreads,
+		},
+		{
+			name:  "maximum",
+			input: DefaultThreads(),
+			want:  DefaultThreads(),
+		},
+		{
+			name:  "above maximum",
+			input: DefaultThreads() + 1,
+			want:  MinimumThreads,
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			params := DefaultParameters()
+			err := params.SetThreads(test.input)
+			if params.Threads != test.want {
+				t.Errorf("threads = %d, want %d", params.Threads, test.want)
+			}
+			invalid := test.input < MinimumThreads || test.input > DefaultThreads()
+			if invalid && err == nil {
+				t.Error("expected a reset reason")
+			}
+			if !invalid && err != nil {
+				t.Errorf("unexpected reason: %v", err)
+			}
+		})
+	}
+}
+
+func TestParametersDurationBounds(t *testing.T) {
+	cases := []struct {
+		name    string
+		input   int
+		want    int
+		invalid bool
+	}{
+		{
+			name:    "zero",
+			input:   0,
+			want:    MinimumDurationMinutes,
+			invalid: true,
+		},
+		{
+			name:  "minimum",
+			input: MinimumDurationMinutes,
+			want:  MinimumDurationMinutes,
+		},
+		{
+			name:  "maximum",
+			input: MaximumDurationMinutes,
+			want:  MaximumDurationMinutes,
+		},
+		{
+			name:    "above maximum",
+			input:   MaximumDurationMinutes + 1,
+			want:    MinimumDurationMinutes,
+			invalid: true,
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			params := DefaultParameters()
+			err := params.SetDuration(test.input)
+			if got := params.DurationMinutes(); got != test.want {
+				t.Errorf("duration = %d, want %d", got, test.want)
+			}
+			if test.invalid && err == nil {
+				t.Error("expected a reset reason")
+			}
+			if !test.invalid && err != nil {
+				t.Errorf("unexpected reason: %v", err)
+			}
+		})
+	}
+}
+
+func TestControllerStopsAfterInjectedDuration(t *testing.T) {
+	duration := 50 * time.Millisecond
+	controller := NewController(Fast, 1, duration)
+	started := time.Now()
+	if !controller.Start() {
+		t.Fatal("Start returned false")
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for controller.Status().State == Active {
+		if time.Now().After(deadline) {
+			t.Fatal("run did not stop")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	elapsed := time.Since(started)
+	if elapsed < duration {
+		t.Errorf("stopped after %v, before duration %v", elapsed, duration)
+	}
+	if elapsed > duration+time.Second {
+		t.Errorf("stopped after %v, want near %v", elapsed, duration)
+	}
+	if status := controller.Status(); status.Elapsed != duration {
+		t.Errorf("elapsed = %v, want %v", status.Elapsed, duration)
+	}
+}

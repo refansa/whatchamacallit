@@ -53,7 +53,7 @@ func run(cmd *cobra.Command, _ []string) error {
 	data := &model.Data{}
 	data.Selection = flags.SelectionFromBase(cmd, cfg.Selection)
 	for _, err := range model.Run(cmd.Context(), data, []model.Collector{
-		collect.NewGraphics(),
+		collect.NewGraphicsWithConfig(&cfg),
 	}) {
 		cmd.PrintErrln(err)
 	}

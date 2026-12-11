@@ -1,6 +1,6 @@
 # GPU-12: Resizable BAR
 
-**Section:** Graphics tab · **Milestone:** M7 · **Status:** open
+**Section:** Graphics tab · **Milestone:** M7 · **Status:** done
 **Depends on:** GPU-11 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

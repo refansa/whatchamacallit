@@ -33,6 +33,7 @@ import (
 	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
+	"github.com/refansa/whatchamacallit/pkg/efi"
 	"github.com/refansa/whatchamacallit/pkg/pci"
 )
 
@@ -57,6 +58,7 @@ func testMotherboard(table *dmi.Table, err error) collect.Motherboard {
 	c.FallbackBIOS = func() (dmi.BIOS, bool) { return dmi.BIOS{}, false }
 	c.Devices = func() ([]pci.Device, error) { return nil, nil }
 	c.Names = func() (*pci.Names, error) { return nil, pci.ErrNamesUnavailable }
+	c.EFIKey = func(context.Context) (efi.Key, error) { return efi.Key{}, nil }
 	return c
 }
 
@@ -202,6 +204,9 @@ func TestMotherboardHelperUnavailableLeavesFieldsUnavailable(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := testMotherboard(nil, fmt.Errorf("%w: %w", dmi.ErrHelperUnavailable, errors.New("dial: no such file")))
+	c.EFIKey = func(context.Context) (efi.Key, error) {
+		return efi.Key{}, efi.ErrToolUnavailable
+	}
 	c.Devices = func() ([]pci.Device, error) {
 		return []pci.Device{
 			{
@@ -330,5 +335,118 @@ func TestMotherboardFailureMarksManufacturer(t *testing.T) {
 	label := d.Tab("Motherboard").Frame("Motherboard").Labels[0]
 	if label.Value.State != model.StateUnknown {
 		t.Errorf("state = %v, want unknown", label.Value.State)
+	}
+}
+
+func TestMotherboardEFIKey(t *testing.T) {
+	c := testMotherboard(fixtureTable(t), nil)
+	c.EFIKey = func(context.Context) (efi.Key, error) {
+		return efi.Key{
+			Subject: "SMT PK",
+			Issuer:  "SMT PK",
+		}, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value := labelMap(*d.Tab("Motherboard").Frame("BIOS"))["EFI PK"]
+	if value.Text != "SMT PK (subject) / SMT PK (issuer)" {
+		t.Errorf("EFI PK = %q", value.Text)
+	}
+	if value.State != model.StateKnown {
+		t.Errorf("state = %v", value.State)
+	}
+}
+
+func TestMotherboardEFIKeyOnlyOneHalf(t *testing.T) {
+	c := testMotherboard(fixtureTable(t), nil)
+	c.EFIKey = func(context.Context) (efi.Key, error) {
+		return efi.Key{
+			Subject: "SMT PK",
+		}, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value := labelMap(*d.Tab("Motherboard").Frame("BIOS"))["EFI PK"]
+	if value.Text != "SMT PK (subject) /  (issuer)" {
+		t.Errorf("EFI PK = %q", value.Text)
+	}
+}
+
+func TestMotherboardEFIKeyAbsent(t *testing.T) {
+	c := testMotherboard(fixtureTable(t), nil)
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value := labelMap(*d.Tab("Motherboard").Frame("BIOS"))["EFI PK"]
+	if value.Text != "" {
+		t.Errorf("text = %q, want empty", value.Text)
+	}
+	if value.State != model.StateUnknown || value.Detail == "" {
+		t.Errorf("EFI PK = %+v", value)
+	}
+}
+
+func TestMotherboardEFIKeyToolUnavailable(t *testing.T) {
+	c := testMotherboard(fixtureTable(t), nil)
+	c.EFIKey = func(context.Context) (efi.Key, error) {
+		return efi.Key{}, efi.ErrToolUnavailable
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value := labelMap(*d.Tab("Motherboard").Frame("BIOS"))["EFI PK"]
+	if value.State != model.StateUnavailable {
+		t.Errorf("state = %v", value.State)
+	}
+	if value.Detail != "efi-readvar is not installed" {
+		t.Errorf("detail = %q", value.Detail)
+	}
+}
+
+func TestMotherboardEFIKeyUnsupported(t *testing.T) {
+	c := testMotherboard(fixtureTable(t), nil)
+	c.EFIKey = func(context.Context) (efi.Key, error) {
+		return efi.Key{}, efi.ErrUnsupported
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value := labelMap(*d.Tab("Motherboard").Frame("BIOS"))["EFI PK"]
+	if value.State != model.StateUnavailable {
+		t.Errorf("state = %v", value.State)
+	}
+	if value.Detail != "no user-mode access to EFI variables" {
+		t.Errorf("detail = %q", value.Detail)
+	}
+}
+
+func TestMotherboardEFIKeyReadFailure(t *testing.T) {
+	c := testMotherboard(fixtureTable(t), nil)
+	c.EFIKey = func(context.Context) (efi.Key, error) {
+		return efi.Key{}, errors.New("exit status 1")
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value := labelMap(*d.Tab("Motherboard").Frame("BIOS"))["EFI PK"]
+	if value.State != model.StateUnknown {
+		t.Errorf("state = %v", value.State)
+	}
+	if value.Detail != "exit status 1" {
+		t.Errorf("detail = %q", value.Detail)
 	}
 }

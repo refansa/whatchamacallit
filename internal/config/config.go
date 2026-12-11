@@ -82,6 +82,8 @@ type Config struct {
 	BusClock          float64
 	CacheTest         int
 	BenchMode         bench.Mode
+	BenchThreads      int
+	BenchDuration     int
 	HideEmptyGraphics bool
 	Disabled          map[string]bool
 	ForceFallback     map[string]bool
@@ -101,6 +103,8 @@ type fileConfig struct {
 	BusClock          *float64         `json:"bus_clock"`
 	CacheTest         *int             `json:"cache_test"`
 	BenchMode         *string          `json:"bench_mode"`
+	BenchThreads      *int             `json:"bench_threads"`
+	BenchDuration     *int             `json:"bench_duration"`
 	HideEmptyGraphics *bool            `json:"hide_empty_graphics"`
 }
 
@@ -118,6 +122,8 @@ func Default() Config {
 		DefaultTab:        defaultTab,
 		DaemonAutostart:   true,
 		BenchMode:         bench.Fast,
+		BenchThreads:      bench.DefaultThreads(),
+		BenchDuration:     bench.MinimumDurationMinutes,
 		HideEmptyGraphics: true,
 		Selection:         model.Selection{},
 		Disabled:          map[string]bool{},
@@ -250,6 +256,18 @@ func (f *fileConfig) apply(cfg *Config) error {
 			return err
 		}
 		cfg.BenchMode = mode
+	}
+	if f.BenchThreads != nil {
+		cfg.BenchThreads = *f.BenchThreads
+		if cfg.BenchThreads < bench.MinimumThreads || cfg.BenchThreads > bench.DefaultThreads() {
+			cfg.BenchThreads = bench.MinimumThreads
+		}
+	}
+	if f.BenchDuration != nil {
+		cfg.BenchDuration = *f.BenchDuration
+		if cfg.BenchDuration < bench.MinimumDurationMinutes || cfg.BenchDuration > bench.MaximumDurationMinutes {
+			cfg.BenchDuration = bench.MinimumDurationMinutes
+		}
 	}
 	if f.CacheTest != nil {
 		cfg.CacheTest = *f.CacheTest
