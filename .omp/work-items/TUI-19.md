@@ -1,6 +1,6 @@
 # TUI-19: Responsive tab bar
 
-**Section:** TUI replacement · **Milestone:** M2 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M2 · **Status:** done
 **Depends on:** TUI-06, TUI-18 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

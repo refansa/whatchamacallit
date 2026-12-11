@@ -1,11 +1,11 @@
 # TUI-06: Tab bar, separator, and chrome
 
-**Section:** TUI replacement · **Milestone:** M0 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M0 · **Status:** done
 **Depends on:** TUI-04 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is
 
-The three rows around the content: the tab bar, the separator, and the space they occupy. This item reproduces the current bar exactly, including its overflow behavior, so the parity suite has a stable target before the responsive improvement in TUI-19.
+The three rows around the content: the tab bar, the separator, and the space they occupy. This item reproduces the current bar exactly, including its overflow behavior, so the parity suite has a stable target before the responsive improvement in TUI-19. The nine-tab order is fixed for this rewrite; issue #10 is deferred.
 
 ## How to do it
 

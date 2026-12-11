@@ -1,0 +1,16 @@
+  CPU   Caches   Motherboard   Memory
+────────────────────────────────────────
+ └───────────────────────────┘
+
+ ┌ BIOS ────────────────┐
+ │ Brand     BIOS Maker │
+ │ Version   Version A  │
+ │ Date      Date A     │
+ │ ROM Size  Size A     │
+ └──────────────────────┘
+
+ ┌ Chipset ──────────────┐
+ │ Vendor  Chipset Maker │
+ │ Model   Chipset Model │
+ └───────────────────────┘
+ type 0  core 0  stick 0  gpu 0  scroll

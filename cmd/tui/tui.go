@@ -26,12 +26,12 @@ import (
 	"errors"
 	"time"
 
-	"github.com/gdamore/tcell/v2"
+	tea "charm.land/bubbletea/v2"
 	"github.com/refansa/whatchamacallit/cmd/flags"
 	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
-	screentui "github.com/refansa/whatchamacallit/internal/render/tui"
+	tuimodel "github.com/refansa/whatchamacallit/internal/tui"
 	"github.com/refansa/whatchamacallit/internal/version"
 	"github.com/spf13/cobra"
 )
@@ -77,15 +77,26 @@ func run(cmd *cobra.Command, _ []string) error {
 	}
 	selection := flags.ApplySelectionFrom(cmd, data, cfg.Selection)
 
-	screen, err := tcell.NewScreen()
+	ui, err := tuimodel.New(
+		data,
+		collectors,
+		selection,
+		keymapName,
+		time.Duration(cfg.RefreshSeconds)*time.Second,
+	)
 	if err != nil {
 		return err
 	}
-	ui, err := screentui.New(data, screen, collectors, keymapName, time.Duration(cfg.RefreshSeconds)*time.Second)
-	if err != nil {
-		return err
-	}
-	ui.SetSelection(selection)
 	ui.SetTab(cfg.DefaultTab)
-	return ui.Run(cmd.Context())
+	env := config.Environ()
+	ui.SetStyles(tuimodel.DetectStyles(env, tuimodel.DetectDarkBackground(env)))
+
+	program := tea.NewProgram(ui, tea.WithContext(cmd.Context()))
+	_, err = program.Run()
+	if errors.Is(err, tea.ErrProgramKilled) {
+		if contextErr := cmd.Context().Err(); contextErr != nil {
+			return contextErr
+		}
+	}
+	return err
 }

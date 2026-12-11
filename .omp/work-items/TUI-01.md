@@ -1,6 +1,6 @@
 # TUI-01: Add Charm dependencies and capture the parity corpus
 
-**Section:** TUI replacement · **Milestone:** M0 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M0 · **Status:** done
 **Depends on:** - · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is
@@ -23,3 +23,7 @@ The replacement starts with the dependencies and a frozen picture of what the cu
 - The capture test is gone and no generator remains in the tree.
 - `go build ./...` passes with both tcell and the Charm modules present.
 - The binary size change is recorded and explained in the work item note.
+
+## Result
+
+Resolved versions: `charm.land/bubbletea/v2` v2.3.0, `charm.land/lipgloss/v2` v2.1.1, `charm.land/bubbles/v2` v2.2.2, `github.com/charmbracelet/x/ansi` v0.12.0. The module graph grew from 25 to 51 modules. The binary grew from 9,297,485 to 9,324,229 bytes, an increase of 26,744 bytes (0.29 percent).

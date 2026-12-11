@@ -1,6 +1,6 @@
 # TUI-09: Four keymaps as Bubbles bindings
 
-**Section:** TUI replacement · **Milestone:** M1 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M1 · **Status:** done
 **Depends on:** TUI-02 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

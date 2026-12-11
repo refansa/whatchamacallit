@@ -1,0 +1,16 @@
+  CPU   Caches   Motherboard   Memory
+─────┌ Help ──────────────────────┐─────
+ ┌ Sy│ Left / previous tab  h     │─┐
+ │ Op│ Right / next tab     l     │ │
+ │ UE│ Scroll up            k     │ │
+ └───│ Scroll down          j     │─┘
+     │ Scroll to top        Home  │
+ ┌ Op│ Scroll to bottom     End   │
+ │ Na│ Start / stop (Bench) Enter │
+ │ Ke│ Cycle test mode      m     │
+ │ Ho│ Cycle cache test     t     │
+ │ Up│ Toggle help          ?     │
+ └───│ Quit                 q     │
+     └────────────────────────────┘
+ ┌ Memory ──────┐
+ type 0  core 0  stick 0  gpu 0  scroll

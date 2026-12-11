@@ -1,6 +1,6 @@
 # TUI-20: Adaptive theme and NO_COLOR
 
-**Section:** TUI replacement · **Milestone:** M2 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M2 · **Status:** done
 **Depends on:** TUI-04, TUI-14 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

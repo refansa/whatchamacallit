@@ -1,0 +1,16 @@
+  CPU   Caches   Motherboard   Memory
+────────────────────────────────────────
+ ┌ Card 0 ───────────────┐
+ │ Model        Card A   │
+ │ Driver       Driver A │
+ │ Temperature  Temp A   │
+ └───────────────────────┘
+
+
+
+
+
+
+
+
+ type 0  core 0  stick 0  gpu 0  ? help

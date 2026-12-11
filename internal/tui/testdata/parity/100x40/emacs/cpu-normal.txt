@@ -1,0 +1,40 @@
+  CPU   Caches   Motherboard   Memory   System   Graphics   Bench   About   User
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ┌ Processor ───────────┐
+ │ Vendor  GenuineIntel │
+ └──────────────────────┘
+
+ ┌ #0 P-core┐
+ │ Cores  8 │
+ └──────────┘
+
+ ┌ Count ──────┐
+ │ Cores    8  │
+ │ Threads  16 │
+ └─────────────┘
+
+ ┌ Clocks ────────────────┐
+ │ Core Speed  3200 MHz   │
+ │ Bus Speed   100.00 MHz │
+ │ Usage       12.50 %    │
+ └────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ type 0  core 0  stick 0  gpu 0                                                       ? help  q quit

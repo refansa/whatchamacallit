@@ -1,0 +1,40 @@
+  CPU   Caches   Motherboard   Memory   System   Graphics   Bench   About   User
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ┌ Processor ───────────┐
+ │ Vendor  GenuineIntel │
+ └──────────────────────┘
+
+ ┌ #0 P-core┐
+ │ Cores  8 │
+ └──────────┘
+
+ ┌ Count ──────┐
+ │ Cores    8  │
+ │ Threads  16 │
+ └─────────────┘                   ┌ Help ──────────────────────┐
+                                   │ Left / previous tab  h     │
+ ┌ Clocks ────────────────┐        │ Right / next tab     l     │
+ │ Core Speed  3200 MHz   │        │ Scroll up            k     │
+ │ Bus Speed   100.00 MHz │        │ Scroll down          j     │
+ │ Usage       12.50 %    │        │ Scroll to top        Home  │
+ └────────────────────────┘        │ Scroll to bottom     End   │
+                                   │ Start / stop (Bench) Enter │
+                                   │ Cycle test mode      m     │
+                                   │ Cycle cache test     t     │
+                                   │ Toggle help          ?     │
+                                   │ Quit                 q     │
+                                   └────────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+ type 0  core 0  stick 0  gpu 0                                                       ? help  q quit

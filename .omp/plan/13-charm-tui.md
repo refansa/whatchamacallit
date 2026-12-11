@@ -20,6 +20,10 @@ Out of scope:
 - Collector sources, thresholds, and field content.
 - The CPU-X parity work in `09-work-breakdown.md`. `PLT-08` and `PLT-13` stay done as history; this plan consumes their behavior as the baseline.
 
+## Deferred decision
+
+The rewrite keeps the current nine-tab shape, with User as the ninth tab. Issue #10 changes that shape and is deferred until after the TUI cutover; TUI-06 and TUI-14 proceed against the current order.
+
 ## What the current TUI does
 
 | Area | Current behavior |

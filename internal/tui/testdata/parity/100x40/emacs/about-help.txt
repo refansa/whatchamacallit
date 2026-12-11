@@ -1,0 +1,40 @@
+  CPU   Caches   Motherboard   Memory   System   Graphics   Bench   About   User
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ┌ About ─────────────┐
+ │ Version  Version A │
+ │ Author   Author A  │
+ │ Site     Site A    │
+ └────────────────────┘
+
+ ┌ License ───────────────┐
+ │ Copyright  Copyright A │
+ │ License    License A   │
+ │ Warranty   Warranty A  │
+ └────────────────────────┘
+                                  ┌ Help ───────────────────────┐
+                                  │ Left / previous tab  Ctrl-B │
+                                  │ Right / next tab     Ctrl-F │
+                                  │ Scroll up            Ctrl-P │
+                                  │ Scroll down          Ctrl-N │
+                                  │ Scroll to top        Home   │
+                                  │ Scroll to bottom     End    │
+                                  │ Start / stop (Bench) Enter  │
+                                  │ Cycle test mode      m      │
+                                  │ Cycle cache test     t      │
+                                  │ Toggle help          ?      │
+                                  │ Quit                 q      │
+                                  └─────────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+ type 0  core 0  stick 0  gpu 0                                                       ? help  q quit

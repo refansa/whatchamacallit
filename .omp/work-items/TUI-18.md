@@ -1,6 +1,6 @@
 # TUI-18: Cell-width correctness
 
-**Section:** TUI replacement · **Milestone:** M2 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M2 · **Status:** done
 **Depends on:** TUI-05, TUI-06, TUI-07 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

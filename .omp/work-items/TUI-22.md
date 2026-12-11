@@ -1,6 +1,6 @@
 # TUI-22: Window title and focus pause
 
-**Section:** TUI replacement · **Milestone:** M2 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M2 · **Status:** done
 **Depends on:** TUI-13, TUI-14 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is
