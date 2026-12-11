@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ System                      12:34:56 │
+├──────────────────────────────────────┤
+│   Memory  ● System    Graphics       │
+│ ╭──────────────────────────────────╮ │
+│ │ System                           │ │
+│ │   Field           Value          │ │
+│ │ ▸ Operating Syst  linux          │ │
+│ │   UEFI Boot       yes            │ │
+│ │   Name            System Name    │ │
+│ │   Kernel          Kernel A       │ │
+│ │   Hostname        host           │ │
+│ │   Uptime          Uptime A       │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows  enter  ? help  q quit 0/10 │
+╰──────────────────────────────────────╯

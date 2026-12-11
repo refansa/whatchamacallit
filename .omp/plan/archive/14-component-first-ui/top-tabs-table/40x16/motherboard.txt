@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ Motherboard                 12:34:56 │
+├──────────────────────────────────────┤
+│   CPU    Caches  ● Motherboard       │
+│ ╭──────────────────────────────────╮ │
+│ │ Motherboard                      │ │
+│ │   Field           Value          │ │
+│ │ ▸ Manufacturer    Board Maker    │ │
+│ │   Model           Board Model    │ │
+│ │   Revision        Revision A     │ │
+│ │   Brand           BIOS Maker     │ │
+│ │   Version         Version A      │ │
+│ │   Date            Date A         │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows   ? help   q quit       0/9 │
+╰──────────────────────────────────────╯

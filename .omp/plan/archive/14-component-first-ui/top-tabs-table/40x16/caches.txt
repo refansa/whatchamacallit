@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ Caches                      12:34:56 │
+├──────────────────────────────────────┤
+│   CPU  ● Caches    Motherboard       │
+│ ╭──────────────────────────────────╮ │
+│ │ Caches                           │ │
+│ │   Field           Value          │ │
+│ │ ▸ Size            32 KB          │ │
+│ │   Associativity   8-way          │ │
+│ │   Line Size       64 B           │ │
+│ │   Speed           120.00 GB/s    │ │
+│ │   Size            32 KB          │ │
+│ │   Associativity   8-way          │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows   ? help   q quit      0/17 │
+╰──────────────────────────────────────╯

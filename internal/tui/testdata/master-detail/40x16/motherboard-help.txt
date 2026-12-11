@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ Motherboard                 12:34:56 │
+├──────────────────────────────────────┤
+│ ‹   ● Motherboard   Memory   ›       │
+│ ╭──────────────────────────────────╮ │
+│ │ Motherboard                      │ │
+│ ├──────────────────────────────────┤ │
+│ │ Field               Value        │ │
+│ │ ── Motherboard      ────────     │ │
+│ │ Manufacturer        Board M…     │ │
+│ │ Model               Board M…     │ │
+│ │ Revision            Revisio…     │ │
+│ │ ── BIOS             ────────     │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows   Enter detail   b bench    │
+╰──────────────────────────────────────╯

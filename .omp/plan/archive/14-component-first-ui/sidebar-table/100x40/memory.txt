@@ -1,0 +1,40 @@
+╭ whatchamacallit ─────────────────────────────────────────────────────────────────────────────────╮
+│ Memory                                                                                  12:34:56 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ╭───────────────╮ ╭────────────────────────────────────────────────────────────────────────────╮ │
+│ │ Tabs          │ │ Memory                                                                     │ │
+│ ├───────────────┤ ├────────────────────────────────────────────────────────────────────────────┤ │
+│ │   CPU         │ │   Field                      Value                              State      │ │
+│ │   Caches      │ │ ── Stick 0 ─────────────────────────────────────────────────────────────── │ │
+│ │   Motherboard │ │ ▸ Manufacturer               Kingston                           known      │ │
+│ │ ● Memory      │ │   Part Number                KF3200C16D4/8GX                    known      │ │
+│ │   System      │ │   Type                       DDR4                               known      │ │
+│ │   Graphics    │ │   Type Detail                Synchronous                        known      │ │
+│ │   Bench       │ │   Device Locator             DIMM_A1                            known      │ │
+│ │   About       │ │   Bank Locator               BANK 0                             known      │ │
+│ │   User        │ │   Size                       8192 MBytes                        known      │ │
+│ ╰───────────────╯ │   Rank                       Single Rank                        known      │ │
+│                   │   Speed                      3200 MT/s                          known      │ │
+│                   │   Voltage                    1.20 V                             known      │ │
+│                   │ ── Stick 1 ─────────────────────────────────────────────────────────────── │ │
+│                   │   Manufacturer               Kingston                           known      │ │
+│                   │   Part Number                KF3200C16D4/8GX                    known      │ │
+│                   │   Type                       DDR4                               known      │ │
+│                   │   Type Detail                Synchronous                        known      │ │
+│                   │   Device Locator             DIMM_B1                            known      │ │
+│                   │   Bank Locator               BANK 2                             known      │ │
+│                   │   Size                       8192 MBytes                        known      │ │
+│                   │   Rank                       Single Rank                        known      │ │
+│                   │   Speed                      3200 MT/s                          known      │ │
+│                   │   Voltage                    1.20 V                             known      │ │
+│                   │                                                                            │ │
+│                   │                                                                            │ │
+│                   │                                                                            │ │
+│                   │                                                                            │ │
+│                   │                                                                            │ │
+│                   │                                                                            │ │
+│                   │                                                                            │ │
+│                   │                                                                            │ │
+│                   ╰────────────────────────────────────────────────────────────────────────────╯ │
+│ ↑/↓ rows   tab focus   b bench   m mode   t test   ? help   q quit                   scroll 0/20 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

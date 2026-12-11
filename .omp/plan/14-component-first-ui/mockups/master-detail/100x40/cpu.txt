@@ -1,0 +1,40 @@
+╭ whatchamacallit ─────────────────────────────────────────────────────────────────────────────────╮
+│ CPU                                                                                     12:34:56 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ● CPU     Caches     Motherboard     Memory     System     Graphics     Bench     About     User │
+│ ╭────────────────────────────────────────────────────╮ ╭───────────────────────────────────────╮ │
+│ │ CPU                                                │ │ Detail                                │ │
+│ ├────────────────────────────────────────────────────┤ ├───────────────────────────────────────┤ │
+│ │   Field                      Value                 │ │ Field       Vendor                    │ │
+│ │ ── Processor ───────────────────────────────────── │ │ Value       GenuineIntel              │ │
+│ │ ▸ Vendor                     GenuineIntel          │ │ State       known                     │ │
+│ │   Code Name                  Kaby Lake             │ │ Source      CPUID 0x0                 │ │
+│ │   Package                    LGA1151               │ │ Read path   CPUID 0x0                 │ │
+│ │   Specification              Intel(R) Core(TM) i7- │ │ Confidence  high                      │ │
+│ │ ── Identity ────────────────────────────────────── │ │ ───────────────────────────────────── │ │
+│ │   Family                     0x6                   │ │ The vendor string reported by the     │ │
+│ │   Model                      0x8E                  │ │ processor. It names the manufacturer, │ │
+│ │   Stepping                   0xA                   │ │ not the model.                        │ │
+│ │   Ext. Family                0x0                   │ │                                       │ │
+│ │   Ext. Model                 0x8E                  │ │                                       │ │
+│ │ ── Clocks ──────────────────────────────────────── │ │                                       │ │
+│ │   Core Speed                 3200 MHz              │ │                                       │ │
+│ │   Bus Speed                  100.00 MHz            │ │                                       │ │
+│ │   Usage                      12.50 %               │ │                                       │ │
+│ │ ── Cache ───────────────────────────────────────── │ │                                       │ │
+│ │   L1 Data                    4 x 32 KB, 8-way      │ │                                       │ │
+│ │   L1 Inst                    4 x 32 KB, 8-way      │ │                                       │ │
+│ │   L2                         4 x 256 KB, 4-way     │ │                                       │ │
+│ │   L3                         8 MB, 16-way          │ │                                       │ │
+│ │ ── Topology ────────────────────────────────────── │ │                                       │ │
+│ │   Cores                      8                     │ │                                       │ │
+│ │   Threads                    16                    │ │                                       │ │
+│ │   SMT                        yes                   │ │                                       │ │
+│ │ ── Temperature ─────────────────────────────────── │ │                                       │ │
+│ │   Temp.                      79.00 °C              │ │                                       │ │
+│ │   Tjmax                      100.00 °C             │ │                                       │ │
+│ │ ── Features ────────────────────────────────────── │ │                                       │ │
+│ │   Instructions               MMX, SSE(1-4.2), AVX( │ │                                       │ │
+│ ╰────────────────────────────────────────────────────╯ ╰───────────────────────────────────────╯ │
+│ ↑/↓ rows   enter detail   ←/→ tabs   b bench   m mode   t test   ? help   q quit     scroll 0/23 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

@@ -41,6 +41,10 @@ Report files carry more detail than the UI, so they anchor the field lists. The 
 
 [13-charm-tui.md](13-charm-tui.md) replaces the full-screen interface with Bubble Tea, Lip Gloss, and Bubbles. Its items are infrastructure and are excluded from the parity total.
 
+[14-component-first-ui.md](14-component-first-ui.md) records the chosen master-detail layout. Rejected layouts A and B are archived in [archive/14-component-first-ui](archive/14-component-first-ui/README.md).
+
+[15-master-detail-ui.md](15-master-detail-ui.md) replaces the current TUI with layout C, master and detail. Its items cover the table, detail pane, metadata, keymap, cutover, and verification.
+
 ## Scope statement
 
 CPU-X parity is the target. That means the same eight tabs, the same fields, the same three output modes (`--gtk` equivalent, `--ncurses` equivalent, `--dump`), the same CLI surface, daemon-backed privileged reads, and translations. CPU-X supports Linux and FreeBSD. `whatchamacallit` targets Linux and Windows, so this plan maps each Linux source CPU-X uses onto a Windows source with equal or better output, and calls out the ones Windows cannot match without a kernel driver.

@@ -145,7 +145,11 @@ The table is the reference for the file keys. Start with `temperature_unit` and 
 
 ### Accepted tabs
 
-The TUI accepts `CPU`, `Caches`, `Motherboard`, `Memory`, `System`, `Graphics`, `Bench`, `About`, and `User`. An empty string is an error. An unknown or differently cased name is ignored, and the TUI starts on CPU. `Graphics` is hidden when `hide_empty_graphics` is on and no adapter is found. `Bench` starts `Inactive` until you press Enter on its tab.
+The TUI accepts `CPU`, `Caches`, `Motherboard`, `Memory`, `System`, `Graphics`, `Bench`, `About`, and `User`. An empty string is an error. An unknown or differently cased name is ignored, and the TUI starts on CPU. `Graphics` is hidden when `hide_empty_graphics` is on and no adapter is found. `Bench` starts `Inactive` until you press `b` on its tab.
+
+### TUI keys
+
+The TUI uses one keymap. `left` and `right` switch tabs; `up` and `down` move through table rows; `pgup` and `pgdown` page; `home` and `end` jump to the first or last row. `enter` toggles the detail pane on wide terminals and opens or closes the detail overlay on narrow ones. `b` starts or stops the benchmark, `m` cycles its mode, and `t` cycles the cache test. `?` opens help, `esc` closes help or the detail overlay, and `q` or `ctrl+c` quits.
 
 ### Selection fields
 

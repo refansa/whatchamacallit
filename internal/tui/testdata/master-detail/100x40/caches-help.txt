@@ -1,0 +1,40 @@
+╭ whatchamacallit ─────────────────────────────────────────────────────────────────────────────────╮
+│ Caches                                                                                  12:34:56 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CPU   ● Caches   Motherboard   Memory   System   Graphics   Bench   About   User                 │
+│ ╭────────────────────────────────────────────────────╮ ╭───────────────────────────────────────╮ │
+│ │ Caches                                             │ │ Detail                                │ │
+│ ├────────────────────────────────────────────────────┤ ├───────────────────────────────────────┤ │
+│ │ Field                     Value                    │ │ Field       Size                      │ │
+│ │ ── L1 Cache               ────────────────────     │ │ Value       32 KB                     │ │
+│ │ Size                      32 KB                    │ │ State       known                     │ │
+│ │ ── Test                   ────────────────────     │ │ Source      CPUID 0x4                 │ │
+│ │ Selected                  test┌ Help ───────────────────────┐ath   cpuid(0x4)                │ │
+│ │ ── L2                     ────│ Left / previous tab  Left   │ence  high                      │ │
+│ │ Size                      256 │ Right / next tab     Right  │─────────────────────────────── │ │
+│ │                               │ Previous row         Up     │ze value reported by the Caches │ │
+│ │                               │ Next row             Down   │tor.                            │ │
+│ │                               │ Page up              PgUp   │                                │ │
+│ │                               │ Page down            PgDown │                                │ │
+│ │                               │ First row            Home   │                                │ │
+│ │                               │ Last row             End    │                                │ │
+│ │                               │ Toggle detail        Enter  │                                │ │
+│ │                               │ Start / stop bench   b      │                                │ │
+│ │                               │ Cycle bench mode     m      │                                │ │
+│ │                               │ Cycle cache test     t      │                                │ │
+│ │                               │ Toggle help          ?      │                                │ │
+│ │                               │ Close layer          Esc    │                                │ │
+│ │                               │ Quit                 q      │                                │ │
+│ │                               └─────────────────────────────┘                                │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ ╰────────────────────────────────────────────────────╯ ╰───────────────────────────────────────╯ │
+│ ↑/↓ rows   Enter detail   b bench   m mode   t test   ? help   q quit                 scroll 0/6 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

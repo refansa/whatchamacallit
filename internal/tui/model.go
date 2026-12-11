@@ -25,9 +25,6 @@ package tui
 import (
 	"time"
 
-	"charm.land/bubbles/v2/help"
-	"charm.land/bubbles/v2/key"
-	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 	"github.com/refansa/whatchamacallit/internal/model"
 )
@@ -35,10 +32,7 @@ import (
 const (
 	defaultWidth   = 80
 	defaultHeight  = 24
-	footerRows     = 1
-	chromeRows     = chromeHeight + footerRows
 	quitKey        = "q"
-	escapeKey      = "esc"
 	interruptKey   = "ctrl+c"
 	refreshDefault = time.Second
 	benchDefault   = 250 * time.Millisecond
@@ -52,17 +46,22 @@ type Model struct {
 	selection     model.Selection
 	tabs          []model.Tab
 	tabIndex      int
-	viewport      viewport.Model
-	help          help.Model
 	styles        *Styles
-	keys          KeyMap
+	masterKeys    KeyMap
 	showHelp      bool
+	masterTable   *masterTable
+	masterTab     string
+	masterWidth   int
+	masterHeight  int
+	detailVisible bool
+	detailOverlay bool
 	pendingStop   bool
 	request       uint64
 	benchTicking  bool
 	focused       bool
 	refresh       time.Duration
 	benchInterval time.Duration
+	now           func() time.Time
 	width         int
 	height        int
 }
@@ -81,33 +80,27 @@ func newModel(data *model.Data, collectors []model.Collector, selection model.Se
 	m.tabs = model.OrderedTabs(data)
 	m.refresh = refresh
 	m.benchInterval = benchDefault
+	m.now = time.Now
 	m.focused = true
+	m.detailVisible = true
 	m.width = defaultWidth
 	m.height = defaultHeight
-	m.viewport = viewport.New(
-		viewport.WithWidth(defaultWidth),
-		viewport.WithHeight(defaultHeight-chromeRows),
-	)
-	m.viewport.MouseWheelEnabled = true
-	m.help = help.New()
 	m.styles = DefaultStyles()
-	_ = m.setKeymap(defaultKeymap)
-	m.syncViewport()
+	m.masterKeys = *masterKeyMap()
 	return m
 }
 
-func New(data *model.Data, collectors []model.Collector, selection model.Selection, keymapName string, refresh time.Duration) (*Model, error) {
-	mapping, err := resolveKeymap(keymapName)
-	if err != nil {
-		return nil, err
-	}
-	m := newModel(data, collectors, selection, refresh)
-	m.keys = *mapping
-	return m, nil
+func New(data *model.Data, collectors []model.Collector, selection model.Selection, refresh time.Duration) *Model {
+	return newModel(data, collectors, selection, refresh)
 }
 
 func (m *Model) SetTab(name string) {
-	m.setTab(name)
+	for index, tab := range m.tabs {
+		if tab.Name == name {
+			m.setMasterTab(index)
+			return
+		}
+	}
 }
 
 func (m *Model) SetStyles(styles *Styles) {
@@ -121,97 +114,11 @@ func (m *Model) Init() tea.Cmd {
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch typed := msg.(type) {
-	case tea.WindowSizeMsg:
-		m.width = typed.Width
-		m.height = typed.Height
-		m.syncViewport()
-	case tea.KeyPressMsg:
-		if key.Matches(typed, m.keys.Quit) {
-			if runner, ok := m.runningRunner(); ok {
-				cmd := quitWithStopCmd(runner)
-				return m, cmd
-			}
-			return m, tea.Quit
-		}
-		if key.Matches(typed, m.keys.Help) {
-			m.showHelp = !m.showHelp
-			return m, nil
-		}
-		switch {
-		case key.Matches(typed, m.keys.Left):
-			m.moveTab(-1)
-			cmd := m.scheduleBenchTick()
-			return m, cmd
-		case key.Matches(typed, m.keys.Right):
-			m.moveTab(1)
-			cmd := m.scheduleBenchTick()
-			return m, cmd
-		case key.Matches(typed, m.keys.Up):
-			m.viewport.HalfPageUp()
-		case key.Matches(typed, m.keys.Down):
-			m.viewport.HalfPageDown()
-		case key.Matches(typed, m.keys.Top):
-			m.viewport.GotoTop()
-		case key.Matches(typed, m.keys.Bottom):
-			m.viewport.GotoBottom()
-		case key.Matches(typed, m.keys.Toggle):
-			cmd := m.toggleRunner()
-			return m, cmd
-		case key.Matches(typed, m.keys.Mode):
-			m.cycleRunnerMode()
-		case key.Matches(typed, m.keys.Test):
-			cmd := m.cycleTester()
-			return m, cmd
-		}
-	case refreshMsg:
-		if !m.focused {
-			return m, nil
-		}
-		collect := m.collectActive()
-		refresh := m.refreshTick()
-		bench := m.scheduleBenchTick()
-		return m, tea.Batch(collect, refresh, bench)
-	case collectedMsg:
-		m.applyCollected(typed)
-	case benchStoppedMsg:
-		m.pendingStop = false
-		m.benchTicking = false
-		cmd := m.collectActive()
-		return m, cmd
-	case benchTickMsg:
-		cmd := m.handleBenchTick()
-		return m, cmd
-	case tea.BlurMsg:
-		m.focused = false
-	case tea.FocusMsg:
-		m.focused = true
-		collect := m.collectActive()
-		refresh := m.refreshTick()
-		return m, tea.Batch(collect, refresh)
-	case tea.MouseMsg:
-		switch mouse := typed.(type) {
-		case tea.MouseWheelMsg:
-			var cmd tea.Cmd
-			m.viewport, cmd = m.viewport.Update(mouse)
-			return m, cmd
-		case tea.MouseClickMsg:
-			if mouse.Y == tabBarRow {
-				if index := m.tabIndexAt(mouse.X); index >= 0 {
-					m.setTab(m.tabs[index].Name)
-				}
-			}
-		}
-	}
-	return m, nil
+	return m.updateMaster(msg)
 }
 
 func (m *Model) View() tea.View {
-	content := m.viewString()
-	if m.showHelp {
-		content = overlayHelp(content, &m.keys, m.width, m.height, m.styles)
-	}
-	view := tea.NewView(content)
+	view := tea.NewView(m.masterDetailView())
 	view.AltScreen = true
 	view.MouseMode = tea.MouseModeCellMotion
 	view.ReportFocus = true
@@ -219,13 +126,11 @@ func (m *Model) View() tea.View {
 	return view
 }
 
-func (m *Model) setKeymap(name string) error {
-	mapping, err := resolveKeymap(name)
-	if err != nil {
-		return err
+func (m *Model) currentTime() time.Time {
+	if m.now == nil {
+		return time.Now()
 	}
-	m.keys = *mapping
-	return nil
+	return m.now()
 }
 
 func (m *Model) currentTab() model.Tab {

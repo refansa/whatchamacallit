@@ -61,8 +61,7 @@ func cacheModel(t *testing.T, tester model.Collector) *Model {
 	}, model.Selection{}, time.Second)
 	m.width = wideFooter
 	m.height = testHeight
-	m.syncViewport()
-	m.setTab("Caches")
+	m.SetTab("Caches")
 	return m
 }
 
@@ -104,7 +103,7 @@ func TestCacheTestIgnoredOnOtherTabs(t *testing.T) {
 	tester.name = "caches"
 	tester.result = true
 	m := cacheModel(t, tester)
-	m.setTab("CPU")
+	m.SetTab("CPU")
 	_, _ = m.Update(runeKey('t'))
 	if tester.calls != 0 {
 		t.Fatalf("calls = %d", tester.calls)

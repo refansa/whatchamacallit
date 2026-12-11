@@ -85,8 +85,7 @@ func benchModel(t *testing.T, runner model.Collector) *Model {
 	}, model.Selection{}, time.Second)
 	m.width = wideFooter
 	m.height = testHeight
-	m.syncViewport()
-	m.setTab("Bench")
+	m.SetTab("Bench")
 	return m
 }
 
@@ -94,14 +93,14 @@ func TestBenchToggleStartsAndStops(t *testing.T) {
 	runner := &fakeRunner{}
 	runner.name = "bench"
 	m := benchModel(t, runner)
-	_, cmd := m.Update(namedKey(tea.KeyEnter))
+	_, cmd := m.Update(runeKey('b'))
 	if runner.starts != 1 || !runner.Running() {
 		t.Fatalf("start = %d running = %v", runner.starts, runner.Running())
 	}
 	if cmd == nil {
 		t.Fatal("start did not schedule a refresh")
 	}
-	_, cmd = m.Update(namedKey(tea.KeyEnter))
+	_, cmd = m.Update(runeKey('b'))
 	if !m.pendingStop {
 		t.Fatal("stop was not marked pending")
 	}
@@ -135,8 +134,8 @@ func TestBenchToggleIgnoredOnOtherTabs(t *testing.T) {
 	runner := &fakeRunner{}
 	runner.name = "bench"
 	m := benchModel(t, runner)
-	m.setTab("CPU")
-	_, _ = m.Update(namedKey(tea.KeyEnter))
+	m.SetTab("CPU")
+	_, _ = m.Update(runeKey('b'))
 	if runner.starts != 0 {
 		t.Fatalf("starts = %d", runner.starts)
 	}
@@ -148,8 +147,8 @@ func TestBenchStopDoesNotBlockUpdate(t *testing.T) {
 	runner.stopGate = make(chan struct{})
 	runner.stopReady = make(chan struct{})
 	m := benchModel(t, runner)
-	_, _ = m.Update(namedKey(tea.KeyEnter))
-	_, cmd := m.Update(namedKey(tea.KeyEnter))
+	_, _ = m.Update(runeKey('b'))
+	_, cmd := m.Update(runeKey('b'))
 	if cmd == nil {
 		t.Fatal("stop command missing")
 	}
@@ -174,8 +173,8 @@ func TestQuitStopsRunningBench(t *testing.T) {
 	runner := &fakeRunner{}
 	runner.name = "bench"
 	m := benchModel(t, runner)
-	_, _ = m.Update(namedKey(tea.KeyEnter))
-	m.setTab("CPU")
+	_, _ = m.Update(runeKey('b'))
+	m.SetTab("CPU")
 	_, cmd := m.Update(runeKey('q'))
 	if cmd == nil {
 		t.Fatal("quit command missing")
@@ -193,7 +192,7 @@ func TestBenchLiveCadence(t *testing.T) {
 	runner := &fakeRunner{}
 	runner.name = "bench"
 	m := benchModel(t, runner)
-	_, _ = m.Update(namedKey(tea.KeyEnter))
+	_, _ = m.Update(runeKey('b'))
 	if !m.benchTicking {
 		t.Fatal("bench cadence not started")
 	}
@@ -203,14 +202,14 @@ func TestBenchLiveCadence(t *testing.T) {
 	if !m.benchTicking {
 		t.Fatal("bench cadence stopped while active")
 	}
-	m.setTab("CPU")
+	m.SetTab("CPU")
 	if cmd := m.handleBenchTick(); cmd != nil {
 		t.Fatal("bench tick re-armed on another tab")
 	}
 	if m.benchTicking {
 		t.Fatal("bench cadence stayed armed on another tab")
 	}
-	m.setTab("Bench")
+	m.SetTab("Bench")
 	if cmd := m.scheduleBenchTick(); cmd == nil {
 		t.Fatal("bench cadence did not resume")
 	}

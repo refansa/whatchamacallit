@@ -1,0 +1,40 @@
+╭ whatchamacallit ─────────────────────────────────────────────────────────────────────────────────╮
+│ Graphics                                                                                12:34:56 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│   CPU     Caches     Motherboard     Memory     System   ● Graphics     Bench     About     User │
+│ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │
+│ │ Graphics                                                                                     │ │
+│ │   Field                      Value                                State       Source         │ │
+│ │ ── Card 0 ────────────────────────────────────────────────────────────────────────────────── │ │
+│ │ ▸ Vendor                     NVIDIA                               known       PCI            │ │
+│ │   Driver                     nvidia 550.54                        known       driver         │ │
+│ │   UMD Version                550.54                               known       driver         │ │
+│ │   Model                      GeForce RTX 3060                     known       PCI            │ │
+│ │   Compute Unit               28 SM                                known       PCI            │ │
+│ │   Device ID                  0x2504                               known       PCI            │ │
+│ │   VBIOS                      94.06.2F.00.6B                       known       VBIOS          │ │
+│ │   Interface                  PCIe 4.0 x16                         known       PCI            │ │
+│ │   Temperature                52.00 °C                             known       sysfs          │ │
+│ │   Usage                      18.00 %                              known       sysfs          │ │
+│ │   Core Voltage               0.925 V                              known       sysfs          │ │
+│ │   Power Avg                  65.00 W                              known       sysfs          │ │
+│ │   Core Clock                 1807 MHz                             known       sysfs          │ │
+│ │   Memory Clock               7501 MHz                             known       sysfs          │ │
+│ │   Memory                     12 GB                                known       PCI            │ │
+│ │   Resizable BAR              yes                                  known       PCI            │ │
+│ │   OpenGL                     4.6                                  known       driver         │ │
+│ │   Vulkan                     1.3                                  known       driver         │ │
+│ │   OpenCL                     3.0                                  known       driver         │ │
+│ │   Vulkan Ray Tracing         yes                                  known       driver         │ │
+│ │   Bus                        01:00.0                              known       PCI            │ │
+│ │                                                                                              │ │
+│ │                                                                                              │ │
+│ │                                                                                              │ │
+│ │                                                                                              │ │
+│ │                                                                                              │ │
+│ │                                                                                              │ │
+│ │                                                                                              │ │
+│ │                                                                                              │ │
+│ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│ ↑/↓ rows   ←/→ tabs   b bench   m mode   t test   ? help   q quit                    scroll 0/21 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

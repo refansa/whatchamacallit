@@ -53,7 +53,6 @@ func (m *Model) applyCollected(msg collectedMsg) {
 	}
 	m.data = msg.data
 	m.reconcileTabs()
-	m.syncViewport()
 }
 
 func (m *Model) reconcileTabs() {

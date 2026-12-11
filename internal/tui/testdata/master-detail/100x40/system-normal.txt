@@ -1,0 +1,40 @@
+╭ whatchamacallit ─────────────────────────────────────────────────────────────────────────────────╮
+│ System                                                                                  12:34:56 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CPU   Caches   Motherboard   Memory   ● System   Graphics   Bench   About   User                 │
+│ ╭────────────────────────────────────────────────────╮ ╭───────────────────────────────────────╮ │
+│ │ System                                             │ │ Detail                                │ │
+│ ├────────────────────────────────────────────────────┤ ├───────────────────────────────────────┤ │
+│ │ Field                     Value                    │ │ Field       Operating System Platform │ │
+│ │ ── System                 ────────────────────     │ │ Value       linux                     │ │
+│ │ Operating System Platform linux                    │ │ State       known                     │ │
+│ │ UEFI Boot                 yes                      │ │ Source      sysfs                     │ │
+│ │ ── Operating System       ────────────────────     │ │ Read path   /etc/os-release           │ │
+│ │ Name                      System Name              │ │ Confidence  high                      │ │
+│ │ Kernel                    Kernel A                 │ │ ───────────────────────────────────── │ │
+│ │ Hostname                  host                     │ │ The Operating System Platform value   │ │
+│ │ Uptime                    Uptime A                 │ │ reported by the System collector.     │ │
+│ │ ── Memory                 ────────────────────     │ │                                       │ │
+│ │ Used                      Used A                   │ │                                       │ │
+│ │ Free                      Free A                   │ │                                       │ │
+│ │ ── Firmware               ────────────────────     │ │                                       │ │
+│ │ UEFI Boot                 yes                      │ │                                       │ │
+│ │ Secure Boot               no                       │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ ╰────────────────────────────────────────────────────╯ ╰───────────────────────────────────────╯ │
+│ ↑/↓ rows   Enter detail   b bench   m mode   t test   ? help   q quit                scroll 0/14 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

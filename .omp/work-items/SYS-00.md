@@ -9,7 +9,7 @@ The one row of the gap table that needs no work. `os.Hostname` already returns t
 
 ## Dependency
 
-Issue #10 asks for the CLI and tab shape to be re-determined. Whether the User block stays a ninth tab or becomes a frame inside System decides what `system info` prints, so this item and the shape of the tab list are settled together with that issue.
+Issue #10 asks for the CLI and tab shape to be re-determined. Whether the User block stays a ninth tab or becomes a section inside System decides what `system info` prints, so this item and the shape of the tab list are settled together with that issue.
 
 ## How to do it
 
@@ -20,4 +20,4 @@ Issue #10 asks for the CLI and tab shape to be re-determined. Whether the User b
 ## Verification
 
 - `go test ./pkg/sysinfo -run TestHostname` passes and compares against `os.Hostname()`.
-- The value appears in every renderer: the table, the dump, the JSON, and the HTML report.
+- The value appears in every renderer: the CLI table, the dump, the JSON, and the HTML report.

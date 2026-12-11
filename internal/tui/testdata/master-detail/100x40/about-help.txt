@@ -1,0 +1,40 @@
+╭ whatchamacallit ─────────────────────────────────────────────────────────────────────────────────╮
+│ About                                                                                   12:34:56 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ CPU   Caches   Motherboard   Memory   System   Graphics   Bench   ● About   User                 │
+│ ╭────────────────────────────────────────────────────╮ ╭───────────────────────────────────────╮ │
+│ │ About                                              │ │ Detail                                │ │
+│ ├────────────────────────────────────────────────────┤ ├───────────────────────────────────────┤ │
+│ │ Field                     Value                    │ │ Field       Version                   │ │
+│ │ ── About                  ────────────────────     │ │ Value       Version A                 │ │
+│ │ Version                   Version A                │ │ State       known                     │ │
+│ │ Author                    Author A                 │ │ Source      build                     │ │
+│ │ Site                      Site┌ Help ───────────────────────┐ath   version                   │ │
+│ │ ── License                ────│ Left / previous tab  Left   │ence  high                      │ │
+│ │ Copyright                 Copy│ Right / next tab     Right  │─────────────────────────────── │ │
+│ │ License                   Lice│ Previous row         Up     │rsion value reported by the     │ │
+│ │ Warranty                  Warr│ Next row             Down   │collector.                      │ │
+│ │                               │ Page up              PgUp   │                                │ │
+│ │                               │ Page down            PgDown │                                │ │
+│ │                               │ First row            Home   │                                │ │
+│ │                               │ Last row             End    │                                │ │
+│ │                               │ Toggle detail        Enter  │                                │ │
+│ │                               │ Start / stop bench   b      │                                │ │
+│ │                               │ Cycle bench mode     m      │                                │ │
+│ │                               │ Cycle cache test     t      │                                │ │
+│ │                               │ Toggle help          ?      │                                │ │
+│ │                               │ Close layer          Esc    │                                │ │
+│ │                               │ Quit                 q      │                                │ │
+│ │                               └─────────────────────────────┘                                │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ │                                                    │ │                                       │ │
+│ ╰────────────────────────────────────────────────────╯ ╰───────────────────────────────────────╯ │
+│ ↑/↓ rows   Enter detail   b bench   m mode   t test   ? help   q quit                 scroll 0/8 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

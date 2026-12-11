@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ Graphics                    12:34:56 │
+├──────────────────────────────────────┤
+│   System  ● Graphics    Bench        │
+│ ╭──────────────────────────────────╮ │
+│ │ Graphics                         │ │
+│ │   Field           Value          │ │
+│ │ ▸ Vendor          NVIDIA         │ │
+│ │   Driver          nvidia 550.54  │ │
+│ │   UMD Version     550.54         │ │
+│ │   Model           GeForce RTX 30 │ │
+│ │   Compute Unit    28 SM          │ │
+│ │   Device ID       0x2504         │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows   ? help   q quit      0/21 │
+╰──────────────────────────────────────╯
