@@ -1,6 +1,6 @@
 # TUI-16: Remove the tcell implementation and dependency
 
-**Section:** TUI replacement · **Milestone:** M3 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M3 · **Status:** done
 **Depends on:** TUI-14, TUI-15 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

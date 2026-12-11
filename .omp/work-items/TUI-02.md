@@ -1,6 +1,6 @@
 # TUI-02: Model, messages, and program skeleton
 
-**Section:** TUI replacement · **Milestone:** M0 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M0 · **Status:** done
 **Depends on:** TUI-01 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

@@ -1,0 +1,40 @@
+  CPU   Caches   Motherboard   Memory   System   Graphics   Bench   About   User
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ┌ User ──────────────────┐
+ │ Username        user   │
+ │ Display Name    User A │
+ │ User ID (UID)   UID A  │
+ │ Group ID (GID)  GID A  │
+ │ Home Directory  Home A │
+ └────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ type 0  core 0  stick 0  gpu 0                                                       ? help  q quit

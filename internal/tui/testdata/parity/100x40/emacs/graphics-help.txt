@@ -1,0 +1,40 @@
+  CPU   Caches   Motherboard   Memory   System   Graphics   Bench   About   User
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ┌ Card 0 ───────────────┐
+ │ Model        Card A   │
+ │ Driver       Driver A │
+ │ Temperature  Temp A   │
+ └───────────────────────┘
+
+
+
+
+
+
+                                  ┌ Help ───────────────────────┐
+                                  │ Left / previous tab  Ctrl-B │
+                                  │ Right / next tab     Ctrl-F │
+                                  │ Scroll up            Ctrl-P │
+                                  │ Scroll down          Ctrl-N │
+                                  │ Scroll to top        Home   │
+                                  │ Scroll to bottom     End    │
+                                  │ Start / stop (Bench) Enter  │
+                                  │ Cycle test mode      m      │
+                                  │ Cycle cache test     t      │
+                                  │ Toggle help          ?      │
+                                  │ Quit                 q      │
+                                  └─────────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+ type 0  core 0  stick 0  gpu 0                                                       ? help  q quit

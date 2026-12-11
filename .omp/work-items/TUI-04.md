@@ -1,6 +1,6 @@
 # TUI-04: Lip Gloss theme and style set
 
-**Section:** TUI replacement · **Milestone:** M0 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M0 · **Status:** done
 **Depends on:** TUI-02 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

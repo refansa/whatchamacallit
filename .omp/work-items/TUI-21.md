@@ -1,6 +1,6 @@
 # TUI-21: Live Bench cadence
 
-**Section:** TUI replacement · **Milestone:** M2 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M2 · **Status:** done
 **Depends on:** TUI-11, TUI-13 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

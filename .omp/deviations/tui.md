@@ -1,0 +1,97 @@
+# TUI differences
+
+## TUI-01: the dependency anchor is deps.go
+
+**Item**: TUI-01, Charm dependency anchor.
+
+**Asked**: create `internal/tui/doc.go` that imports the program, style, and viewport packages so `go mod tidy` retains them.
+
+**Shipped**: `internal/tui/deps.go` with blank references to `tea.NewProgram`, `lipgloss.NewStyle`, and `viewport.New`.
+
+**Why**: the file has no package documentation to carry, and this repository forbids comments, so a `doc.go` name would describe the wrong thing. The file is a compile-time anchor for the three imports.
+
+**Risk**: none; the package retains the imports and the file is one short declaration.
+
+## TUI-08: the footer is a model method
+
+**Item**: TUI-08, footer.
+
+**Asked**: add `renderFooter(selection, scroll, maximum, helpKey, quitKey, width, styles)`.
+
+**Shipped**: `(*Model).footerString()` reads the selection, viewport metrics, keymap labels, width, and styles directly.
+
+**Why**: the footer needs the viewport offset and maximum plus the resolved key labels. A method keeps those on the model and avoids threading five parameters through every call site.
+
+**Risk**: none for rendering. The output is the same line the item describes.
+
+## TUI-10: the help overlay uses the compositor
+
+**Item**: TUI-10, help panel overlay.
+
+**Asked**: compose the panel over the content with `lipgloss.NewCanvas` and a positioned `Layer`.
+
+**Shipped**: `lipgloss.NewCompositor` with the content layer and the panel layer at the centered position. A direct canvas composition calls `Layer.Draw` with the canvas bounds and ignores the layer's `X` and `Y`, so the panel renders at the origin.
+
+**Why**: `Canvas.Compose` is not a positioning primitive. A scratch run showed a panel with `X(5).Y(2)` rendering at `0,0`; the compositor applies the layer bounds.
+
+**Risk**: none for the current overlay path. A future change that swaps the compositor for direct canvas composition will lose the panel position.
+
+## TUI-13: one tick is scheduled at refresh time
+
+**Item**: TUI-13, refresh loop.
+
+**Asked**: re-arm the ticker after every refresh message and after `collectedMsg` handling.
+
+**Shipped**: the ticker is re-armed when `refreshMsg` starts a collection. `collectedMsg` does not arm another tick because the next one is already pending.
+
+**Why**: arming after `collectedMsg` as well would leave two pending ticks and double the refresh rate. A request generation in `collectedMsg` discards a result overtaken by a newer request.
+
+**Risk**: a collection longer than the refresh interval still overlaps the next tick; the generation check discards the older result, but the collectors can briefly run concurrently.
+
+## TUI-15: the parity corpus is read-only
+
+**Item**: TUI-15, parity suite.
+
+**Asked**: add a golden helper with an update flag and a checked-in PTY checklist.
+
+**Shipped**: `TestParityCorpus` compares the new `View` output to the committed corpus with no update flag. The PTY smoke was executed once without a checked-in script, and the wide-character and ANSI width matrix is deferred to TUI-18.
+
+**Why**: the corpus is the frozen tcell output. An update flag would let a regression rewrite its own expectation. The old implementation is deleted, so a reviewed corpus change is the only way to update it.
+
+**Risk**: a deliberate layout change now needs a manual corpus replacement, and width regressions are covered only by the TUI-18 tests.
+
+## TUI-17: mouse messages are handled in Update
+
+**Item**: TUI-17, mouse support.
+
+**Asked**: use `View.OnMouse` to hit-test the tab bar from the last render.
+
+**Shipped**: mouse messages go through `Update`. `tabIndexAt` rebuilds the same `tabBarLayout` the renderer used and maps `X` to a tab label.
+
+**Why**: the layout already returns hit ranges to the renderer. A second `OnMouse` closure would duplicate that mapping or add a message type.
+
+**Risk**: none for clicks. If a future Bubble Tea release routes mouse events only through `OnMouse`, the handler has to move.
+
+## TUI-19: narrow parity cases compare below the tab bar
+
+**Item**: TUI-19, responsive tab bar.
+
+**Asked**: preserve the 100-column output and change only the widths where the old bar dropped tabs.
+
+**Shipped**: `TestParityCorpus` normalizes line 0 for widths below 100. Dedicated tests cover markers, active visibility, and hit ranges at 10, 20, and 40 columns.
+
+**Why**: the 40x16 corpus freezes the old drop behavior, which this improvement intentionally changes.
+
+**Risk**: narrow tab-bar regressions are covered by the responsive tests, not the corpus.
+
+## TUI-20: background detection reads COLORFGBG
+
+**Item**: TUI-20, adaptive theme and `NO_COLOR`.
+
+**Asked**: call `lipgloss.HasDarkBackground` once at startup and use `LightDark`.
+
+**Shipped**: `DetectDarkBackground` reads `COLORFGBG`, and `DetectStyles` uses `LightDark` for the light palette. The terminal query is not used.
+
+**Why**: calling `HasDarkBackground` before `tea.NewProgram` consumed the pty's `q` in the smoke run and left the process waiting. The environment lookup has no terminal side effects.
+
+**Risk**: terminals without `COLORFGBG` default to dark; the light palette needs the variable.

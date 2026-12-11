@@ -1,6 +1,6 @@
 # TUI-13: Refresh loop and tab reconciliation
 
-**Section:** TUI replacement · **Milestone:** M1 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M1 · **Status:** done
 **Depends on:** TUI-03, TUI-07, TUI-09 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is

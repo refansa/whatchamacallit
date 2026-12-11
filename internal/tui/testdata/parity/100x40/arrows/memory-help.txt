@@ -1,0 +1,40 @@
+  CPU   Caches   Motherboard   Memory   System   Graphics   Bench   About   User
+────────────────────────────────────────────────────────────────────────────────────────────────────
+ ┌ Stick 0 ─────┐
+ │ Size  8 GB   │
+ │ Type  Type A │
+ └──────────────┘
+
+
+
+
+
+
+
+                                   ┌ Help ──────────────────────┐
+                                   │ Left / previous tab  Left  │
+                                   │ Right / next tab     Right │
+                                   │ Scroll up            Up    │
+                                   │ Scroll down          Down  │
+                                   │ Scroll to top        Home  │
+                                   │ Scroll to bottom     End   │
+                                   │ Start / stop (Bench) Enter │
+                                   │ Cycle test mode      m     │
+                                   │ Cycle cache test     t     │
+                                   │ Toggle help          h     │
+                                   │ Quit                 q     │
+                                   └────────────────────────────┘
+
+
+
+
+
+
+
+
+
+
+
+
+
+ type 0  core 0  stick 0  gpu 0                                                       h help  q quit

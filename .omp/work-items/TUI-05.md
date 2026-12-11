@@ -1,6 +1,6 @@
 # TUI-05: Titled frame renderer
 
-**Section:** TUI replacement · **Milestone:** M0 · **Status:** open
+**Section:** TUI replacement · **Milestone:** M0 · **Status:** done
 **Depends on:** TUI-04 · **Index:** [13-charm-tui.md](../plan/13-charm-tui.md)
 
 ## What this is
