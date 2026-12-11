@@ -28,6 +28,7 @@ import (
 	"runtime"
 
 	"github.com/refansa/whatchamacallit/internal/config"
+	"github.com/refansa/whatchamacallit/internal/format"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/gpu"
 	"github.com/refansa/whatchamacallit/pkg/pci"
@@ -39,6 +40,8 @@ type Graphics struct {
 	Read      func() ([]gpu.Adapter, error)
 	Names     func() (*pci.Names, error)
 	APIs      func() gpu.APIs
+	Monitor   func([]gpu.Adapter)
+	Unit      format.TemperatureUnit
 	HideEmpty bool
 }
 
@@ -48,13 +51,17 @@ func NewGraphics() Graphics {
 
 func NewGraphicsWithConfig(cfg *config.Config) Graphics {
 	hideEmpty := true
+	unit := format.Celsius
 	if cfg != nil {
 		hideEmpty = cfg.HideEmptyGraphics
+		unit = cfg.TemperatureUnit
 	}
 	return Graphics{
 		Read:      gpu.Detect,
 		Names:     pci.SystemNames,
 		APIs:      gpu.SystemAPIs,
+		Monitor:   gpu.ReadTelemetry,
+		Unit:      unit,
 		HideEmpty: hideEmpty,
 	}
 }
@@ -69,16 +76,20 @@ func (g Graphics) Fill(ctx context.Context, d *model.Data) error {
 	if err != nil {
 		tab.Hidden = false
 		tab.Frames = []model.Frame{
-			model.CardFrame(0, graphicsLabels(&gpu.Adapter{}, nil, &gpu.APIs{}, err)),
+			model.CardFrame(0, graphicsLabels(&gpu.Adapter{}, nil, &gpu.APIs{}, g.Unit, err)),
 		}
 		return nil
 	}
+	if g.Monitor != nil {
+		g.Monitor(adapters)
+	}
 	names, _ := g.Names()
 	apis := g.APIs()
+	gpu.AttachProbes(adapters, apis.Devices, apis.OpenGLDriver)
 	frames := make([]model.Frame, 0, len(adapters))
 	for index := range adapters {
 		adapter := &adapters[index]
-		frame := model.CardFrame(adapter.Index, graphicsLabels(adapter, names, &apis, nil))
+		frame := model.CardFrame(adapter.Index, graphicsLabels(adapter, names, &apis, g.Unit, nil))
 		if adapter.Primary {
 			frame.Name += primarySuffix
 		}
@@ -92,7 +103,7 @@ func (g Graphics) Fill(ctx context.Context, d *model.Data) error {
 	return nil
 }
 
-func graphicsLabels(adapter *gpu.Adapter, names *pci.Names, apis *gpu.APIs, readErr error) []model.Label {
+func graphicsLabels(adapter *gpu.Adapter, names *pci.Names, apis *gpu.APIs, unit format.TemperatureUnit, readErr error) []model.Label {
 	if readErr != nil {
 		return []model.Label{
 			{
@@ -107,16 +118,24 @@ func graphicsLabels(adapter *gpu.Adapter, names *pci.Names, apis *gpu.APIs, read
 			Value: vendorValue(adapter, names),
 		},
 		{
+			Name:  "Driver",
+			Value: driverValue(adapter),
+		},
+		{
+			Name:  "UMD Version",
+			Value: umdValue(adapter),
+		},
+		{
 			Name:  "Model",
 			Value: modelValue(adapter, names),
 		},
 		{
-			Name:  "Device ID",
-			Value: deviceIDValue(adapter),
+			Name:  "Compute Unit",
+			Value: computeUnitValue(adapter, apis),
 		},
 		{
-			Name:  "Driver",
-			Value: driverValue(adapter),
+			Name:  "Device ID",
+			Value: deviceIDValue(adapter),
 		},
 		{
 			Name:  "VBIOS",
@@ -127,8 +146,36 @@ func graphicsLabels(adapter *gpu.Adapter, names *pci.Names, apis *gpu.APIs, read
 			Value: interfaceValue(adapter.Link),
 		},
 		{
+			Name:  "Temperature",
+			Value: temperatureValue(adapter.Telemetry.Temperature, unit),
+		},
+		{
+			Name:  "Usage",
+			Value: usageValue(adapter.Telemetry.Usage),
+		},
+		{
+			Name:  "Core Voltage",
+			Value: coreVoltageValue(adapter.Telemetry.CoreVoltage),
+		},
+		{
+			Name:  "Power Avg",
+			Value: powerValue(adapter.Telemetry.Power),
+		},
+		{
+			Name:  "Core Clock",
+			Value: clockValue(adapter.Telemetry.CoreClock),
+		},
+		{
+			Name:  "Memory Clock",
+			Value: clockValue(adapter.Telemetry.MemoryClock),
+		},
+		{
 			Name:  "Memory",
 			Value: memoryValue(adapter.VRAM),
+		},
+		{
+			Name:  "Resizable BAR",
+			Value: resizableBarValue(adapter.BAR),
 		},
 		{
 			Name:  "OpenGL",
@@ -200,6 +247,44 @@ func driverValue(adapter *gpu.Adapter) model.Value {
 	return model.Known(adapter.Driver)
 }
 
+func umdValue(adapter *gpu.Adapter) model.Value {
+	if adapter.UMD.Version != "" {
+		value := model.Known(adapter.UMD.Version)
+		value.Detail = umdSourceDetail(adapter.UMD.Source)
+		return value
+	}
+	if runtime.GOOS == "windows" {
+		return model.Unavailable("no driver version in the display class registry")
+	}
+	return model.Unknown("no Vulkan, OpenCL, or OpenGL driver version probe")
+}
+
+func umdSourceDetail(source gpu.VersionSource) string {
+	switch source {
+	case gpu.VersionVulkan:
+		return "Vulkan driver info"
+	case gpu.VersionOpenCL:
+		return "OpenCL driver version"
+	case gpu.VersionOpenGL:
+		return "glxinfo OpenGL version"
+	case gpu.VersionRegistry:
+		return "display class registry DriverVersion"
+	}
+	return ""
+}
+
+func computeUnitValue(adapter *gpu.Adapter, apis *gpu.APIs) model.Value {
+	if adapter.ComputeUnits.Count > 0 && adapter.ComputeUnits.Label != "" {
+		value := model.Known(fmt.Sprintf("%d %s", adapter.ComputeUnits.Count, adapter.ComputeUnits.Label))
+		value.Detail = "OpenCL CL_DEVICE_MAX_COMPUTE_UNITS"
+		return value
+	}
+	if apis.OpenCL == "" {
+		return model.Unknown("OpenCL not available")
+	}
+	return model.Unknown("OpenCL device not matched by PCI bus id")
+}
+
 func interfaceValue(link gpu.Link) model.Value {
 	text, ok := link.Text()
 	if !ok {
@@ -208,12 +293,67 @@ func interfaceValue(link gpu.Link) model.Value {
 	return model.Known(text)
 }
 
+func temperatureValue(sample gpu.Sample, unit format.TemperatureUnit) model.Value {
+	if sample.Known {
+		return model.Known(format.Temperature(sample.Value, unit))
+	}
+	return missingSample("no GPU temperature source")
+}
+
+func usageValue(sample gpu.Sample) model.Value {
+	if sample.Known {
+		return model.Known(format.Percent(sample.Value))
+	}
+	return missingSample("no GPU usage source")
+}
+
+func coreVoltageValue(sample gpu.Sample) model.Value {
+	if sample.Known {
+		return model.Known(format.Voltage(sample.Value))
+	}
+	return missingSample("no GPU voltage source")
+}
+
+func powerValue(sample gpu.Sample) model.Value {
+	if sample.Known {
+		return model.Known(fmt.Sprintf("%.2f W", sample.Value))
+	}
+	return missingSample("no GPU power source")
+}
+
+func clockValue(sample gpu.Sample) model.Value {
+	if sample.Known {
+		return model.Known(format.MHzInt(sample.Value))
+	}
+	return missingSample("no GPU clock source")
+}
+
+func missingSample(detail string) model.Value {
+	if runtime.GOOS == "windows" {
+		return model.Unavailable("no GPU sensor source on this platform")
+	}
+	return model.Unknown(detail)
+}
+
 func memoryValue(memory gpu.Memory) model.Value {
 	text, ok := memory.Text()
 	if !ok {
 		return model.Unknown("no VRAM data")
 	}
 	return model.Known(text)
+}
+
+func resizableBarValue(bar gpu.ResizableBar) model.Value {
+	if runtime.GOOS == "windows" {
+		return model.Unavailable("no D3D12 feature query on this platform")
+	}
+	if !bar.Known {
+		return model.Unknown("no BAR or VRAM data")
+	}
+	if bar.Enabled {
+		return model.Known("Enabled")
+	}
+	return model.Known("Disabled")
 }
 
 func apiValue(version string) model.Value {

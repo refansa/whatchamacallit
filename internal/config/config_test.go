@@ -23,6 +23,7 @@
 package config_test
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -233,5 +234,49 @@ func TestHideEmptyGraphicsFromFile(t *testing.T) {
 	}
 	if !config.Default().HideEmptyGraphics {
 		t.Error("hide_empty_graphics should default to true")
+	}
+}
+
+func TestBenchParametersFromFile(t *testing.T) {
+	path := writeConfig(t, `{
+	"bench_threads": 1,
+	"bench_duration": 1439
+}`)
+	cfg, err := config.LoadFile(path, nil, config.Overrides{})
+	if err != nil {
+		t.Fatalf("LoadFile returned %v", err)
+	}
+	if cfg.BenchThreads != 1 {
+		t.Errorf("bench threads = %d", cfg.BenchThreads)
+	}
+	if cfg.BenchDuration != bench.MaximumDurationMinutes {
+		t.Errorf("bench duration = %d", cfg.BenchDuration)
+	}
+}
+
+func TestBenchParametersOutOfRange(t *testing.T) {
+	path := writeConfig(t, fmt.Sprintf(`{
+	"bench_threads": 0,
+	"bench_duration": %d
+}`, bench.MaximumDurationMinutes+1))
+	cfg, err := config.LoadFile(path, nil, config.Overrides{})
+	if err != nil {
+		t.Fatalf("LoadFile returned %v", err)
+	}
+	if cfg.BenchThreads != bench.MinimumThreads {
+		t.Errorf("bench threads = %d", cfg.BenchThreads)
+	}
+	if cfg.BenchDuration != bench.MinimumDurationMinutes {
+		t.Errorf("bench duration = %d", cfg.BenchDuration)
+	}
+}
+
+func TestBenchParametersDefaults(t *testing.T) {
+	cfg := config.Default()
+	if cfg.BenchThreads != bench.DefaultThreads() {
+		t.Errorf("bench threads = %d", cfg.BenchThreads)
+	}
+	if cfg.BenchDuration != bench.MinimumDurationMinutes {
+		t.Errorf("bench duration = %d", cfg.BenchDuration)
 	}
 }

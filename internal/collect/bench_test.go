@@ -63,7 +63,7 @@ func TestBenchFillsRunningStatus(t *testing.T) {
 	want := map[string]string{
 		"Test":           "Fast",
 		"Threads":        "8",
-		"Duration":       "1 minute",
+		"Duration":       "1 mins",
 		"State":          "Active",
 		"Score":          "1234",
 		"Time Remaining": "30 seconds left",
@@ -116,5 +116,31 @@ func TestNewBenchDefaults(t *testing.T) {
 	status := collector.Controller.Status()
 	if status.Mode != bench.Fast || status.Duration != bench.DefaultDuration || status.Threads < 1 {
 		t.Errorf("status = %+v", status)
+	}
+}
+
+func TestBenchDurationRowInMinutes(t *testing.T) {
+	values := benchLabels(t, bench.Status{
+		State:    bench.Inactive,
+		Mode:     bench.Fast,
+		Threads:  1,
+		Duration: 3 * time.Minute,
+	})
+	if got := values["Duration"].Text; got != "3 mins" {
+		t.Errorf("duration = %q, want %q", got, "3 mins")
+	}
+}
+
+func TestNewBenchHonorsConfiguredParameters(t *testing.T) {
+	cfg := config.Default()
+	cfg.BenchThreads = 1
+	cfg.BenchDuration = 5
+	collector := collect.NewBenchWithConfig(&cfg)
+	params := collector.Controller.Parameters()
+	if params.Threads != 1 {
+		t.Errorf("threads = %d, want 1", params.Threads)
+	}
+	if params.DurationMinutes() != 5 {
+		t.Errorf("duration = %d, want 5", params.DurationMinutes())
 	}
 }

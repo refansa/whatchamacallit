@@ -41,19 +41,23 @@ type AdapterPaths struct {
 }
 
 type Adapter struct {
-	Index      int
-	Name       string
-	Vendor     string
-	VendorID   uint16
-	DeviceID   uint16
-	Driver     string
-	DriverKind Kind
-	VBIOS      string
-	Link       Link
-	VRAM       Memory
-	BusID      string
-	Primary    bool
-	Paths      AdapterPaths
+	Index        int
+	Name         string
+	Vendor       string
+	VendorID     uint16
+	DeviceID     uint16
+	Driver       string
+	DriverKind   Kind
+	VBIOS        string
+	Link         Link
+	VRAM         Memory
+	BusID        string
+	Primary      bool
+	Paths        AdapterPaths
+	UMD          DriverVersion
+	ComputeUnits ComputeUnit
+	Telemetry    Telemetry
+	BAR          ResizableBar
 }
 
 func Detect() ([]Adapter, error) {

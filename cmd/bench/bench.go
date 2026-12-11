@@ -23,8 +23,6 @@
 package bench
 
 import (
-	"runtime"
-
 	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
@@ -49,6 +47,8 @@ var BenchCmd = &cobra.Command{
 
 func init() {
 	BenchCmd.Flags().String("bench-mode", "", "benchmark mode: fast or slow")
+	BenchCmd.Flags().Int("bench-threads", bench.DefaultThreads(), "benchmark worker threads")
+	BenchCmd.Flags().Int("bench-duration", bench.MinimumDurationMinutes, "benchmark duration in minutes")
 }
 
 func resolveMode(cfg *config.Config, cmd *cobra.Command) (bench.Mode, error) {
@@ -62,6 +62,33 @@ func resolveMode(cfg *config.Config, cmd *cobra.Command) (bench.Mode, error) {
 	return bench.ParseMode(value)
 }
 
+func resolveParameters(cfg *config.Config, cmd *cobra.Command) ([]string, error) {
+	var warnings []string
+	if cmd.Flags().Changed("bench-threads") {
+		value, err := cmd.Flags().GetInt("bench-threads")
+		if err != nil {
+			return nil, err
+		}
+		params := bench.DefaultParameters()
+		if err := params.SetThreads(value); err != nil {
+			warnings = append(warnings, err.Error())
+		}
+		cfg.BenchThreads = params.Threads
+	}
+	if cmd.Flags().Changed("bench-duration") {
+		value, err := cmd.Flags().GetInt("bench-duration")
+		if err != nil {
+			return nil, err
+		}
+		params := bench.DefaultParameters()
+		if err := params.SetDuration(value); err != nil {
+			warnings = append(warnings, err.Error())
+		}
+		cfg.BenchDuration = params.DurationMinutes()
+	}
+	return warnings, nil
+}
+
 func run(cmd *cobra.Command, _ []string) error {
 	cfg, err := config.Load(config.Overrides{})
 	if err != nil {
@@ -71,8 +98,16 @@ func run(cmd *cobra.Command, _ []string) error {
 	if err != nil {
 		return err
 	}
-	controller := bench.NewController(mode, runtime.NumCPU(), bench.DefaultDuration)
-	collector := collect.NewBenchWithController(controller)
+	cfg.BenchMode = mode
+	warnings, err := resolveParameters(&cfg, cmd)
+	if err != nil {
+		return err
+	}
+	for _, warning := range warnings {
+		cmd.PrintErrln(warning)
+	}
+	collector := collect.NewBenchWithConfig(&cfg)
+	controller := collector.Controller
 	controller.Start()
 	controller.Wait(cmd.Context())
 

@@ -20,8 +20,6 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//go:build windows
-
 package collect_test
 
 import (
@@ -29,6 +27,7 @@ import (
 	"testing"
 
 	"github.com/refansa/whatchamacallit/internal/model"
+	"github.com/refansa/whatchamacallit/pkg/gpu"
 )
 
 func TestGraphicsDriverUnavailableOnWindows(t *testing.T) {
@@ -41,5 +40,36 @@ func TestGraphicsDriverUnavailableOnWindows(t *testing.T) {
 	value := labelMap(d.Tab("Graphics").Frames[0])["Driver"]
 	if value.State != model.StateUnavailable {
 		t.Errorf("state = %v, want unavailable", value.State)
+	}
+}
+
+func TestGraphicsLiveRowsUnavailableOnWindows(t *testing.T) {
+	collector := graphicsCollector(t, []gpu.Adapter{
+		{
+			Index:    0,
+			VendorID: 0x8086,
+			DeviceID: 0x5917,
+			BusID:    "0000:00:02.0",
+		},
+	}, nil)
+
+	d := &model.Data{}
+	if err := collector.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	values := labelMap(d.Tab("Graphics").Frames[0])
+	for _, name := range []string{
+		"UMD Version",
+		"Temperature",
+		"Usage",
+		"Core Voltage",
+		"Power Avg",
+		"Core Clock",
+		"Memory Clock",
+		"Resizable BAR",
+	} {
+		if values[name].State != model.StateUnavailable {
+			t.Errorf("%s state = %v, want unavailable", name, values[name].State)
+		}
 	}
 }

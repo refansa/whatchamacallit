@@ -83,3 +83,63 @@
 **Why**: the tab list is fixed in `model.tabOrder`, so hiding needed a flag the renderers honor rather than a new collector registry.
 
 **Risk**: a collector that hides its tab while the TUI is pointed at it moves the selection to a different tab on the next refresh.
+
+## GPU-04: UMD version from the display class registry
+
+**Item**: GPU-04, UMD version.
+
+**Asked**: `Win32_VideoController.DriverVersion` on Windows, Vulkan driver info on Linux with a `glxinfo` fallback, attached by PCI bus ID.
+
+**Shipped**: the registry `DriverVersion` value of the display class subkey named by the adapter's `Enum\PCI` instance `Driver` value, on Windows, printed as the four-part version quad the registry stores rather than converted to a vendor marketing number. On Linux the row takes Vulkan `driverInfo`, then the OpenCL `Driver Version` from the same clinfo probe as GPU-05, then the Mesa or NVIDIA token from `glxinfo` only when the machine has a single adapter.
+
+**Why**: no WMI or COM in this tree, following GPU-01, and the class subkey is the display device record WMI reads. The `glxinfo` fallback carries no bus ID, so on a multi-GPU machine it would attach one card's driver to another, which the item forbids.
+
+**Risk**: the registry path is cross-compiled, never run. A reader comparing the row with the vendor support page sees the quad, not the short marketing version. The class-key lookup depends on the instance `Driver` value surviving driver reinstall, so a machine with a stale display class entry reports the old version or nothing.
+
+## GPU-05: compute units through clinfo
+
+**Item**: GPU-05, compute unit count.
+
+**Asked**: `CL_DEVICE_MAX_COMPUTE_UNITS` through the OpenCL loader, matched by PCI bus ID, labelled `CU`, `WGP`, `EU`, or `SM`.
+
+**Shipped**: parsing the `clinfo --raw` child process that GPU-13 already runs, cached once per process. Matching uses `Device PCI bus info (KHR)`, then `Device Topology (AMD)`, then the NVIDIA domain/bus/slot properties. The AMD suffix switches on `Graphics IP MAJOR (AMD)`, which clinfo reports.
+
+**Why**: this tree is cgo-free, so the loader cannot be called directly. A missing AMD graphics IP keeps the default `CU`, which matches the pre-GFX10 branch the reference uses when the query fails. On Windows the PCI instance ID in `pkg/pci` carries no bus location, so only a single-adapter machine is matched.
+
+**Risk**: a machine with the OpenCL runtime but without clinfo reports "OpenCL not available". A two-GPU Windows machine leaves the row empty. A clinfo build that omits the AMD extension reports `CU` for an RDNA card.
+
+## GPU-09: live sensor sources
+
+**Item**: GPU-09, temperature, usage, voltage, and power.
+
+**Asked**: amdgpu hwmon `temp1_input`, `gpu_busy_percent`, `in0_input`, `power1_input` with millidegree, microvolt, microwatt divisors; radeon and nouveau hwmon temperature; nvidia-smi; one cached probe; rows that fail alone.
+
+**Shipped**: amdgpu reads those files, with `power1_average` as the power fallback, and divides `in0_input` by 1000 because it is millivolts. radeon reads hwmon temperature and `/sys/kernel/debug/dri/<n>/radeon_pm_info`; nouveau reads hwmon temperature and `pstate`; nvidia-smi runs once per fill for every NVIDIA adapter and rows match on `pci.bus_id`. Windows reports each row unavailable.
+
+**Why**: the hwmon interface defines `in*_input` as millivolts, so the item's microvolt divisor would report an 840 mV card as 840 V. The debugfs files need root and read as unknown otherwise. Live values must refresh for the TUI's per-tab refresh loop, so the vendor probe re-runs each fill instead of being frozen per process; only the API probe stays process-cached because versions do not change.
+
+**Risk**: radeon and nouveau rows stay empty on an unprivileged run. A slow nvidia-smi is cut off at the two second bound and its rows go unknown for that refresh. A machine without nvidia-smi leaves the NVIDIA live rows empty, and a card with no hwmon directory leaves the hwmon rows empty.
+
+## GPU-10: clocks beyond the item's driver list
+
+**Item**: GPU-10, core and memory clocks.
+
+**Asked**: amdgpu hwmon `freq1_input` and `freq2_input` in Hz, nvidia-smi `clocks.gr` and `clocks.mem`, i915 `gt_cur_freq_mhz`, a zero becomes unknown, and `%.0f MHz` through the shared helper.
+
+**Shipped**: those, plus radeon `sclk`/`mclk` and nouveau `pstate` clocks from the same debugfs files GPU-09 reads. The zero guard applies to both clocks for every driver. `format.MHzInt` is the shared helper and right-aligns to four digits, as the CPU tab does.
+
+**Why**: the per-driver table is shared with GPU-09 and those two drivers expose no hwmon frequency file. The reference reads the same debugfs values for them.
+
+**Risk**: radeon and nouveau clocks need debugfs, so an unprivileged run leaves the rows empty. i915 memory clock is always unavailable because the driver exposes no such file.
+
+## GPU-12: Resizable BAR from the sysfs resource list
+
+**Item**: GPU-12, Resizable BAR.
+
+**Asked**: compare the largest BAR against the VRAM total, enabled when 90 percent of the VRAM is at or below the BAR, and use `D3D12_FEATURE_D3D12_OPTIONS` or the vendor API on Windows.
+
+**Shipped**: parses the largest non-zero region in the device `resource` file and compares `bar*10 >= vram*9` against `Adapter.VRAM.TotalBytes`. Windows reports unavailable.
+
+**Why**: this tree has no COM or D3D12 bindings, following GPU-11. The sysfs resource list is the same data pciutils turns into BAR sizes, and taking the largest region avoids the per-vendor BAR index the reference hard-codes.
+
+**Risk**: the Windows path is cross-compiled, never run. An unreadable `resource` file or an adapter with no VRAM total leaves the row empty rather than reporting a false Disabled.

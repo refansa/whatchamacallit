@@ -24,6 +24,8 @@ package bench
 
 import (
 	"context"
+	"fmt"
+	"runtime"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -31,9 +33,58 @@ import (
 )
 
 const (
-	DefaultDuration = time.Minute
-	pollInterval    = 100 * time.Millisecond
+	DefaultDuration        = time.Minute
+	pollInterval           = 100 * time.Millisecond
+	MinimumThreads         = 1
+	MinimumDurationMinutes = 1
+	minutesPerHour         = 60
+	hoursPerDay            = 24
+	minutesPerDay          = hoursPerDay * minutesPerHour
+	MaximumDurationMinutes = minutesPerDay - 1
 )
+
+type Parameters struct {
+	Threads  int
+	Duration time.Duration
+}
+
+func DefaultParameters() Parameters {
+	return Parameters{
+		Threads:  DefaultThreads(),
+		Duration: DefaultDuration,
+	}
+}
+
+func DefaultThreads() int {
+	return runtime.NumCPU()
+}
+
+func (p *Parameters) SetThreads(threads int) error {
+	limit := DefaultThreads()
+	if threads < MinimumThreads || threads > limit {
+		p.Threads = MinimumThreads
+		return fmt.Errorf("bench threads %d out of range %d..%d, using %d", threads, MinimumThreads, limit, MinimumThreads)
+	}
+	p.Threads = threads
+	return nil
+}
+
+func (p *Parameters) SetDuration(minutes int) error {
+	if minutes < MinimumDurationMinutes || minutes > MaximumDurationMinutes {
+		p.Duration = time.Duration(MinimumDurationMinutes) * time.Minute
+		return fmt.Errorf("bench duration %d minutes out of range %d..%d, using %d", minutes, MinimumDurationMinutes, MaximumDurationMinutes, MinimumDurationMinutes)
+	}
+	p.Duration = time.Duration(minutes) * time.Minute
+	return nil
+}
+
+func (p Parameters) DurationMinutes() int {
+	return int(p.Duration / time.Minute)
+}
+
+func DurationMinutesText(duration time.Duration) string {
+	return fmt.Sprintf("%d mins", int(duration/time.Minute))
+}
 
 type State int
 
@@ -96,8 +147,7 @@ func plural(value int, unit string) string {
 
 type Controller struct {
 	mode      atomic.Int32
-	threads   int
-	duration  time.Duration
+	params    Parameters
 	score     atomic.Uint64
 	active    atomic.Bool
 	stop      atomic.Bool
@@ -106,18 +156,28 @@ type Controller struct {
 }
 
 func NewController(mode Mode, threads int, duration time.Duration) *Controller {
-	if threads < minimumThreads {
-		threads = minimumThreads
+	return NewControllerWithParameters(mode, Parameters{
+		Threads:  threads,
+		Duration: duration,
+	})
+}
+
+func NewControllerWithParameters(mode Mode, params Parameters) *Controller {
+	if params.Threads < MinimumThreads || params.Threads > DefaultThreads() {
+		params.Threads = MinimumThreads
 	}
-	if duration <= 0 {
-		duration = DefaultDuration
+	if params.Duration <= 0 {
+		params.Duration = DefaultDuration
 	}
 	controller := &Controller{
-		threads:  threads,
-		duration: duration,
+		params: params,
 	}
 	controller.mode.Store(int32(mode))
 	return controller
+}
+
+func (c *Controller) Parameters() Parameters {
+	return c.params
 }
 
 func (c *Controller) Mode() Mode {
@@ -143,14 +203,14 @@ func (c *Controller) Start() bool {
 	c.score.Store(0)
 	c.stop.Store(false)
 	c.startedAt.Store(time.Now().UnixNano())
-	deadline := time.Now().Add(c.duration)
+	deadline := time.Now().Add(c.params.Duration)
 	c.group.Add(1)
 	go func() {
 		defer c.group.Done()
 		defer c.active.Store(false)
 		Run(Config{
 			Mode:     Mode(c.mode.Load()),
-			Threads:  c.threads,
+			Threads:  c.params.Threads,
 			Progress: &c.score,
 			Stop: func() bool {
 				return c.stop.Load() || time.Now().After(deadline)
@@ -182,9 +242,9 @@ func (c *Controller) Status() Status {
 	status := Status{
 		State:     Inactive,
 		Mode:      Mode(c.mode.Load()),
-		Threads:   c.threads,
-		Duration:  c.duration,
-		Remaining: c.duration,
+		Threads:   c.params.Threads,
+		Duration:  c.params.Duration,
+		Remaining: c.params.Duration,
 		Score:     c.score.Load(),
 	}
 	if c.active.Load() {
@@ -198,10 +258,10 @@ func (c *Controller) Status() Status {
 	if elapsed < 0 {
 		elapsed = 0
 	}
-	if elapsed > c.duration {
-		elapsed = c.duration
+	if elapsed > c.params.Duration {
+		elapsed = c.params.Duration
 	}
 	status.Elapsed = elapsed
-	status.Remaining = c.duration - elapsed
+	status.Remaining = c.params.Duration - elapsed
 	return status
 }

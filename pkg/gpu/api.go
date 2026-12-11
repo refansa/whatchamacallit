@@ -44,6 +44,8 @@ const (
 	probeArgBrief        = "-B"
 	probeArgRaw          = "--raw"
 	glVersionPrefix      = "OpenGL version string:"
+	glDriverMesa         = "Mesa "
+	glDriverNVIDIA       = "NVIDIA "
 	vulkanInstancePrefix = "Vulkan Instance Version:"
 	vulkanAPIPrefix      = "apiVersion ="
 	openCLMarker         = "OpenCL "
@@ -51,10 +53,12 @@ const (
 )
 
 type APIs struct {
-	OpenGL     string
-	Vulkan     string
-	OpenCL     string
-	RayTracing bool
+	OpenGL       string
+	Vulkan       string
+	OpenCL       string
+	OpenGLDriver string
+	RayTracing   bool
+	Devices      []Device
 }
 
 type Prober struct {
@@ -86,10 +90,12 @@ func (p Prober) Probe(parent context.Context) APIs {
 	vulkaninfo := p.query(parent, probeToolVulkan)
 	clinfo := p.query(parent, probeToolOpenCL, probeArgRaw)
 	return APIs{
-		OpenGL:     parseOpenGLVersion(glxinfo),
-		Vulkan:     parseVulkanVersion(vulkaninfo),
-		OpenCL:     parseOpenCLVersion(clinfo),
-		RayTracing: strings.Contains(string(vulkaninfo), rayTracingExtension),
+		OpenGL:       parseOpenGLVersion(glxinfo),
+		Vulkan:       parseVulkanVersion(vulkaninfo),
+		OpenCL:       parseOpenCLVersion(clinfo),
+		OpenGLDriver: parseOpenGLDriver(glxinfo),
+		RayTracing:   strings.Contains(string(vulkaninfo), rayTracingExtension),
+		Devices:      mergeDevices(parseVulkanDevices(vulkaninfo), parseOpenCLDevices(clinfo)),
 	}
 }
 
@@ -122,6 +128,32 @@ func parseOpenGLVersion(output []byte) string {
 			return ""
 		}
 		return fields[0]
+	}
+	return ""
+}
+
+func parseOpenGLDriver(output []byte) string {
+	for _, line := range strings.Split(string(output), "\n") {
+		trimmed := strings.TrimSpace(line)
+		if !strings.HasPrefix(trimmed, glVersionPrefix) {
+			continue
+		}
+		rest := strings.TrimPrefix(trimmed, glVersionPrefix)
+		for _, marker := range []string{
+			glDriverMesa,
+			glDriverNVIDIA,
+		} {
+			index := strings.Index(rest, marker)
+			if index < 0 {
+				continue
+			}
+			fields := strings.Fields(rest[index+len(marker):])
+			if len(fields) == 0 {
+				return ""
+			}
+			return fields[0]
+		}
+		return ""
 	}
 	return ""
 }

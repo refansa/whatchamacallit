@@ -35,3 +35,39 @@
 **Why**: a snapshot that blocked for a minute would be unusable, and a benchmark result is not a property of the machine at capture time.
 
 **Risk**: a dump alone can never carry a score; a reader must run the command or use the TUI.
+
+## BEN-03: the stop predicate stayed
+
+**Item**: BEN-03, duration parameter.
+
+**Asked**: step 4 lets the existing `Stop func() bool` predicate stay, but asks for a note explaining why it is sufficient at the bounded durations. Steps 2 and 3 describe a ticker and a closed channel instead.
+
+**Shipped**: the predicate stays. It is evaluated before every candidate, and its deadline is computed once at `Start` from the wall clock, so a delayed goroutine wake-up cannot extend the run. Overshoot is bounded by the cost of one candidate: at the maximum duration the fast loop reaches roughly tens of thousands of trial divisions per candidate and the slow loop roughly tens of millions, both well under a second on hardware that can finish the run at all. The default mode is fast.
+
+**Why**: replacing the predicate with a ticker and a closed channel would not shorten a worker stuck inside `primeSlow`, because the inner loop does not observe the signal. Moving the check into the inner loops would touch the hot path for no gain at the durations the command exposes.
+
+**Risk**: a pathological machine whose single trial division at the maximum duration takes over a second will overshoot by that much. A seconds-scale duration is unaffected.
+
+## BEN-03: the duration row uses `%d mins`
+
+**Item**: BEN-03, duration formatting.
+
+**Asked**: format `%u mins`.
+
+**Shipped**: `fmt.Sprintf("%d mins", ...)`. Go's `fmt` has no `%u` verb; `%d` on a non-negative integer prints the same digits.
+
+**Why**: a `%u` verb would print `%!u(int=...)`.
+
+**Risk**: none; the rendered text is identical.
+
+## BEN-02 and BEN-03: config-file resets are silent
+
+**Item**: BEN-02, threads parameter, and BEN-03, duration parameter.
+
+**Asked**: reset an out-of-range value to one and record the reason in the log rather than failing the command.
+
+**Shipped**: an out-of-range `--bench-threads` or `--bench-duration` flag prints its reset reason to stderr. An out-of-range `bench_threads` or `bench_duration` file value is normalized in `internal/config` without a message, the same way `cache_test` is handled.
+
+**Why**: the loader returns only a `Config`, and the TUI call site has no writer for load warnings. Passing a warning list through `Config` for two keys would spread the change beyond the item.
+
+**Risk**: a hand-edited file with an out-of-range bench value silently runs at one instead of the written number. The file-fields table states the reset.

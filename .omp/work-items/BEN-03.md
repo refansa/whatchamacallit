@@ -1,6 +1,6 @@
 # BEN-03: Duration parameter
 
-**Section:** Bench tab · **Milestone:** M8 · **Status:** open
+**Section:** Bench tab · **Milestone:** M8 · **Status:** done
 **Depends on:** BEN-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is

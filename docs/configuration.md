@@ -2,7 +2,7 @@
 
 You don’t need this file to run whatchamacallit. The tool ships with defaults for a typical machine, and it works without any configuration. This page is for the times when those defaults are wrong for your hardware or your habits. Maybe you want a different temperature unit or a tab the TUI opens on. Maybe the firmware reports the bus clock badly, or a data source misbehaves. The file is optional; the environment variables cover one-off changes.
 
-A shared startup check reads the file for every command to decide `daemon_autostart`. A malformed file is ignored for that check, so `system info` still runs. The `cpu`, `caches`, `memory`, `motherboard`, `report`, and `tui` commands use the file for their own settings. The rest of this page covers the file path, the keys, the environment variables, and which source wins. Two helper-related variables, `WHA_HELPER_SOCKET` and `PKEXEC_UID`, are covered under [Environment variables](#environment-variables).
+A shared startup check reads the file for every command to decide `daemon_autostart`. A malformed file is ignored for that check, so `system info` still runs. The `cpu`, `caches`, `memory`, `motherboard`, `graphics`, `bench`, `report`, and `tui` commands use the file for their own settings. The rest of this page covers the file path, the keys, the environment variables, and which source wins. Two helper-related variables, `WHA_HELPER_SOCKET` and `PKEXEC_UID`, are covered under [Environment variables](#environment-variables).
 
 On this page:
 - [Create the configuration file](#create-the-configuration-file)
@@ -98,7 +98,7 @@ Save the file as UTF-8 without a byte-order mark, or plain ASCII. Windows PowerS
 
 The tool reads the file once when a command starts. Restart it after you edit.
 
-Here is every key the loader accepts, at its default. The inert keys are marked in [Not yet active](#not-yet-active):
+Here is every key the loader accepts, at its default:
 
 ```json
 {
@@ -113,9 +113,16 @@ Here is every key the loader accepts, at its default. The inert keys are marked 
   },
   "cpuid_decimal": false,
   "daemon_autostart": true,
-  "bus_clock": 0
+  "bus_clock": 0,
+  "cache_test": 0,
+  "bench_mode": "fast",
+  "bench_threads": 1,
+  "bench_duration": 1,
+  "hide_empty_graphics": true
 }
 ```
+
+`bench_threads` defaults to the logical CPU count; the sample shows one worker.
 
 ## File fields
 
@@ -131,10 +138,14 @@ The table is the reference for the file keys. Start with `temperature_unit` and 
 | `daemon_autostart` | boolean | `true` | Starts the privileged helper at launch for every command on Linux, through a pkexec prompt, when it is not already running. Set `false` to leave the helper to an external start |
 | `bus_clock` | number | `0` | Overrides the reported bus clock in MHz; must be 0 or greater. `0` disables the override. See [Bus clock sources](#bus-clock-sources) |
 | `cache_test` | integer | `0` | Cache bandwidth test index for the Caches tab; 0 to 29; an out-of-range value resets to 0 |
+| `bench_mode` | string | `"fast"` | Benchmark mode for the `bench` command and the TUI Bench tab; accepts `fast` or `slow`. The TUI cycles it with `m` |
+| `bench_threads` | integer | logical CPU count | Worker threads for the prime benchmark; 1 through the logical CPU count; an out-of-range value resets to 1. Overridden by `--bench-threads` |
+| `bench_duration` | integer | `1` | Benchmark duration in minutes; 1 through 1439; an out-of-range value resets to 1. Overridden by `--bench-duration` |
+| `hide_empty_graphics` | boolean | `true` | Hides the Graphics tab when no display adapter is found; set `false` to keep an empty tab visible |
 
 ### Accepted tabs
 
-The TUI accepts `CPU`, `Caches`, `Motherboard`, `Memory`, `System`, `Graphics`, `Bench`, `About`, and `User`. An empty string is an error. An unknown or differently cased name is ignored, and the TUI starts on CPU. `Graphics` and `Bench` are placeholders for now; they open empty.
+The TUI accepts `CPU`, `Caches`, `Motherboard`, `Memory`, `System`, `Graphics`, `Bench`, `About`, and `User`. An empty string is an error. An unknown or differently cased name is ignored, and the TUI starts on CPU. `Graphics` is hidden when `hide_empty_graphics` is on and no adapter is found. `Bench` starts `Inactive` until you press Enter on its tab.
 
 ### Selection fields
 
@@ -147,9 +158,9 @@ The `selection` object is a filter, not a starting index. When you pick stick 1,
 | `selection.type` | `0` | CPU type frame; 0 is the first type |
 | `selection.core` | `0` | CPU core for the temperature and clock readings |
 | `selection.stick` | `0` | Memory stick frame |
-| `selection.gpu` | `0` | Graphics card frame; no frames are collected yet |
+| `selection.gpu` | `0` | Graphics card frame; 0 is the first card |
 
-An out-of-range `type`, `stick`, or `gpu` resets to 0. Only a flag you changed prints a warning. `core` isn’t checked. A value past the last core leaves the per-core readings blank, so keep it within the core count. The file rejects negative values; flags don’t. All four flags are global; every subcommand accepts them. `report` and `tui` use the whole selection. `cpu` uses `--core`. A changed `--type`, `--stick`, or `--gpu` can print a range warning.
+An out-of-range `type`, `stick`, or `gpu` resets to 0. Only a flag you changed prints a warning. `core` isn’t checked. A value past the last core leaves the per-core readings blank, so keep it within the core count. The file rejects negative values; flags don’t. All four flags are global; every subcommand accepts them. `report`, `tui`, `memory`, and `graphics` use the whole selection. `cpu` uses `--core`. A changed `--type`, `--stick`, or `--gpu` can print a range warning.
 
 ## Environment variables
 
@@ -161,7 +172,7 @@ Environment variables are for one-off changes. They override the file for the co
 | `WHA_REFRESH` | integer | TUI refresh interval in seconds; minimum 1 |
 | `WHA_TEMP_UNIT` | string | One of `celsius`, `fahrenheit`, `kelvin`, and `rankine`, case-insensitively |
 | `WHA_DISABLE` | comma list | Skips or disables the listed subsystems; see [Disabled subsystems](#disabled-subsystems) |
-| `WHA_FORCE_FALLBACK` | comma list | No effect yet; see [Not yet active](#not-yet-active) |
+| `WHA_FORCE_FALLBACK` | comma list | `volt` forces the hwmon voltage source; `temp`, `freq`, and `mult` are parsed but inert. See [Not yet active](#not-yet-active) |
 
 `WHA_BCLK=100.0 whatchamacallit cpu` applies to that one command. To keep a value for the rest of the shell session, use `export WHA_BCLK=100.0`; `unset WHA_BCLK` removes it. In PowerShell, `$env:WHA_BCLK = "100.0"` lasts until you close the window; `Remove-Item Env:WHA_BCLK` removes it.
 
@@ -178,8 +189,8 @@ The accepted names are `dmi`, `hwmon`, `msr`, `pci`, and `smbus`; the list grows
 | `dmi` | See the list below |
 | `hwmon` | CPU temperature becomes unavailable |
 | `msr` | Linux only: Bus Speed skips the MSR estimate. That read needs `wha-helper` |
-| `pci` | No effect yet; see [Not yet active](#not-yet-active) |
-| `smbus` | No effect yet; see [Not yet active](#not-yet-active) |
+| `pci` | Motherboard chipset rows become unavailable; graphics keeps its own adapter enumeration |
+| `smbus` | Accepted; no effect yet |
 
 When you disable `dmi`:
 - Motherboard and BIOS fields become unavailable.
@@ -188,7 +199,7 @@ When you disable `dmi`:
 - CPU Package uses the socket table instead of SMBIOS.
 - Bus Speed skips SMBIOS and falls through to the MSR estimate on Linux.
 
-On Linux, three names do something: `dmi`, `hwmon`, and `msr`. On Windows, only `dmi` and `hwmon` matter.
+On Linux, four names do something: `dmi`, `hwmon`, `msr`, and `pci`. On Windows, `dmi`, `hwmon`, and `pci` matter.
 
 ## Bus clock sources
 
@@ -208,13 +219,13 @@ When a setting appears in more than one place, the strongest source wins. The so
 | Refresh interval | `refresh_seconds` | `WHA_REFRESH` | `--refresh` (TUI only) |
 | Temperature unit | `temperature_unit` | `WHA_TEMP_UNIT` | No flag |
 | Starting tab (TUI only) | `default_tab` | No environment variable | No flag |
-| Selection | `selection` (`type`, `core`, `stick`, `gpu`) | No environment variable | `--type`, `--core`, `--stick`, `--gpu` (global; `report` and `tui` use all, `cpu` uses `--core`) |
+| Selection | `selection` (`type`, `core`, `stick`, `gpu`) | No environment variable | `--type`, `--core`, `--stick`, `--gpu` (global; `report`, `tui`, `memory`, and `graphics` use all, `cpu` uses `--core`) |
 | CPUID display | `cpuid_decimal` | No environment variable | No flag |
 | Bus clock | `bus_clock` | `WHA_BCLK` | No flag |
 
 For each setting, a flag overrides the environment, and the environment overrides the file. `No file key` and `No flag` mean that source can’t set the setting.
 
-Two settings have only an environment source. `WHA_DISABLE` selects the disabled subsystems; `WHA_FORCE_FALLBACK` is parsed but inert. Neither has a file key or flag.
+Two settings have only an environment source. `WHA_DISABLE` selects the disabled subsystems. `WHA_FORCE_FALLBACK` forces the hwmon voltage source for `volt` and is inert for the other names. Neither has a file key or flag.
 
 ## Configuration examples
 
@@ -326,17 +337,15 @@ If the tool stops, the message tells you whether the file or an environment vari
 | Environment | Invalid `WHA_BCLK`, `WHA_REFRESH`, `WHA_DISABLE`, or `WHA_FORCE_FALLBACK` | Stops; the message names the variable |
 | Environment | Invalid `WHA_TEMP_UNIT` | Stops; the message names only the unknown unit |
 
-An invalid value is `refresh_seconds` below 1, a negative `bus_clock` or selection index, or an empty `default_tab`. An unknown temperature unit, subsystem, or fallback name is also an error. The `cpu`, `memory`, `motherboard`, `report`, and `tui` commands load the file. `caches` and `system info` don’t, so they ignore the settings and any file error.
+An invalid value is `refresh_seconds` below 1, a negative `bus_clock` or selection index, or an empty `default_tab`. An unknown temperature unit, subsystem, or fallback name is also an error. The `cpu`, `caches`, `memory`, `motherboard`, `graphics`, `bench`, `report`, and `tui` commands load the file. `system info` doesn’t, so it ignores the settings and any file error.
 
 A malformed file doesn’t fall back to defaults, so a typo stays visible.
 
 ## Not yet active
 
-Some switches are accepted before the feature lands. They do nothing today, so don’t rely on them. The list shrinks as the features land.
+Some values of these switches are accepted before the feature lands. They do nothing today, so don’t rely on them for those values. The list shrinks as the features land.
 
 | Setting | Inert values |
 | --- | --- |
-| `selection.gpu`, `--gpu` | Parsed; no graphics card frames are collected, so it selects nothing |
 | `WHA_FORCE_FALLBACK` | `temp`, `freq`, and `mult` are parsed; no change; `volt` selects the hwmon voltage source |
-| `WHA_DISABLE` | `pci` and `smbus` are accepted; no effect |
-| `Graphics`, `Bench` tabs | Ordered placeholders; open empty until their collectors land |
+| `WHA_DISABLE` | `smbus` is accepted; no effect |

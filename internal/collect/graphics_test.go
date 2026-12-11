@@ -54,6 +54,7 @@ func graphicsCollector(t *testing.T, adapters []gpu.Adapter, readErr error) coll
 	collector.Names = func() (*pci.Names, error) {
 		return names, nil
 	}
+	collector.Monitor = func([]gpu.Adapter) {}
 	collector.APIs = func() gpu.APIs {
 		return gpu.APIs{
 			OpenGL:     "4.6",
@@ -89,6 +90,36 @@ func graphicsAdapters() []gpu.Adapter {
 				DRM:    "/sys/class/drm/card0",
 				Device: "/sys/class/drm/card0/device",
 			},
+			UMD: gpu.DriverVersion{
+				Version: "24.0.0",
+				Source:  gpu.VersionOpenGL,
+			},
+			ComputeUnits: gpu.ComputeUnit{
+				Count: 24,
+				Label: "EU",
+			},
+			Telemetry: gpu.Telemetry{
+				Temperature: gpu.Sample{
+					Value: 42,
+					Known: true,
+				},
+				Usage: gpu.Sample{
+					Value: 12.5,
+					Known: true,
+				},
+				CoreVoltage: gpu.Sample{
+					Value: 0.84,
+					Known: true,
+				},
+				Power: gpu.Sample{
+					Value: 12.5,
+					Known: true,
+				},
+				CoreClock: gpu.Sample{
+					Value: 300,
+					Known: true,
+				},
+			},
 		},
 		{
 			Index:      1,
@@ -112,6 +143,42 @@ func graphicsAdapters() []gpu.Adapter {
 			Paths: gpu.AdapterPaths{
 				DRM:    "/sys/class/drm/card1",
 				Device: "/sys/class/drm/card1/device",
+			},
+			UMD: gpu.DriverVersion{
+				Version: "550.54.14",
+				Source:  gpu.VersionVulkan,
+			},
+			ComputeUnits: gpu.ComputeUnit{
+				Count: 46,
+				Label: "SM",
+			},
+			Telemetry: gpu.Telemetry{
+				Temperature: gpu.Sample{
+					Value: 54,
+					Known: true,
+				},
+				Usage: gpu.Sample{
+					Value: 23,
+					Known: true,
+				},
+				Power: gpu.Sample{
+					Value: 35.42,
+					Known: true,
+				},
+				CoreClock: gpu.Sample{
+					Value: 1920,
+					Known: true,
+				},
+				MemoryClock: gpu.Sample{
+					Value: 7000,
+					Known: true,
+				},
+			},
+			BAR: gpu.ResizableBar{
+				BarBytes:  8 * 1024 * 1024 * 1024,
+				VRAMBytes: 8 * 1024 * 1024 * 1024,
+				Enabled:   true,
+				Known:     true,
 			},
 		},
 	}
@@ -167,6 +234,36 @@ func TestGraphicsFillsOneFramePerAdapter(t *testing.T) {
 	if first["Memory"].Text != "??? / 8192 MiB" {
 		t.Errorf("memory = %q", first["Memory"].Text)
 	}
+	if first["UMD Version"].Text != "24.0.0" {
+		t.Errorf("umd = %q", first["UMD Version"].Text)
+	}
+	if first["UMD Version"].Detail != "glxinfo OpenGL version" {
+		t.Errorf("umd detail = %q", first["UMD Version"].Detail)
+	}
+	if first["Compute Unit"].Text != "24 EU" {
+		t.Errorf("compute unit = %q", first["Compute Unit"].Text)
+	}
+	if first["Temperature"].Text != "42.00°C" {
+		t.Errorf("temperature = %q", first["Temperature"].Text)
+	}
+	if first["Usage"].Text != " 12.50 %" {
+		t.Errorf("usage = %q", first["Usage"].Text)
+	}
+	if first["Core Voltage"].Text != "0.840 V" {
+		t.Errorf("voltage = %q", first["Core Voltage"].Text)
+	}
+	if first["Power Avg"].Text != "12.50 W" {
+		t.Errorf("power = %q", first["Power Avg"].Text)
+	}
+	if first["Core Clock"].Text != " 300 MHz" {
+		t.Errorf("core clock = %q", first["Core Clock"].Text)
+	}
+	if first["Memory Clock"].State != model.StateUnknown {
+		t.Errorf("memory clock state = %v", first["Memory Clock"].State)
+	}
+	if first["Resizable BAR"].State != model.StateUnknown {
+		t.Errorf("bar state = %v", first["Resizable BAR"].State)
+	}
 	second := labelMap(frames[1])
 	if second["Model"].Text != "GA104 [GeForce RTX 3070]" {
 		t.Errorf("model = %q", second["Model"].Text)
@@ -179,6 +276,135 @@ func TestGraphicsFillsOneFramePerAdapter(t *testing.T) {
 	}
 	if second["Bus"].Text != "0000:01:00.0" {
 		t.Errorf("bus = %q", second["Bus"].Text)
+	}
+	if second["UMD Version"].Text != "550.54.14" || second["UMD Version"].Detail != "Vulkan driver info" {
+		t.Errorf("umd = %q/%q", second["UMD Version"].Text, second["UMD Version"].Detail)
+	}
+	if second["Compute Unit"].Text != "46 SM" {
+		t.Errorf("compute unit = %q", second["Compute Unit"].Text)
+	}
+	if second["Temperature"].Text != "54.00°C" {
+		t.Errorf("temperature = %q", second["Temperature"].Text)
+	}
+	if second["Usage"].Text != " 23.00 %" {
+		t.Errorf("usage = %q", second["Usage"].Text)
+	}
+	if second["Power Avg"].Text != "35.42 W" {
+		t.Errorf("power = %q", second["Power Avg"].Text)
+	}
+	if second["Core Clock"].Text != "1920 MHz" || second["Memory Clock"].Text != "7000 MHz" {
+		t.Errorf("clocks = %q/%q", second["Core Clock"].Text, second["Memory Clock"].Text)
+	}
+	if second["Resizable BAR"].Text != "Enabled" {
+		t.Errorf("bar = %q", second["Resizable BAR"].Text)
+	}
+}
+
+func TestGraphicsLabelOrder(t *testing.T) {
+	collector := graphicsCollector(t, graphicsAdapters(), nil)
+	d := &model.Data{}
+	if err := collector.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	names := make([]string, 0)
+	for _, label := range d.Tab("Graphics").Frames[0].Labels {
+		names = append(names, label.Name)
+	}
+	expected := []string{
+		"Vendor",
+		"Driver",
+		"UMD Version",
+		"Model",
+		"Compute Unit",
+		"Device ID",
+		"VBIOS",
+		"Interface",
+		"Temperature",
+		"Usage",
+		"Core Voltage",
+		"Power Avg",
+		"Core Clock",
+		"Memory Clock",
+		"Memory",
+		"Resizable BAR",
+		"OpenGL",
+		"Vulkan",
+		"OpenCL",
+		"Vulkan Ray Tracing",
+		"Bus",
+	}
+	if len(names) != len(expected) {
+		t.Fatalf("label count = %d, want %d", len(names), len(expected))
+	}
+	for index := range expected {
+		if names[index] != expected[index] {
+			t.Errorf("label %d = %q, want %q", index, names[index], expected[index])
+		}
+	}
+}
+
+func TestGraphicsResizableBarDisabled(t *testing.T) {
+	adapters := []gpu.Adapter{
+		{
+			Index:    0,
+			VendorID: 0x10de,
+			DeviceID: 0x2484,
+			BusID:    "0000:01:00.0",
+			VRAM: gpu.Memory{
+				TotalBytes: 8 * 1024 * 1024 * 1024,
+			},
+			BAR: gpu.ResizableBar{
+				BarBytes:  256 * 1024 * 1024,
+				VRAMBytes: 8 * 1024 * 1024 * 1024,
+				Enabled:   false,
+				Known:     true,
+			},
+		},
+	}
+	collector := graphicsCollector(t, adapters, nil)
+	d := &model.Data{}
+	if err := collector.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value := labelMap(d.Tab("Graphics").Frames[0])["Resizable BAR"]
+	if value.Text != "Disabled" {
+		t.Errorf("bar = %q", value.Text)
+	}
+}
+
+func TestGraphicsComputeUnitFallbacks(t *testing.T) {
+	adapter := gpu.Adapter{
+		Index:    0,
+		VendorID: 0x8086,
+		DeviceID: 0x5917,
+		BusID:    "0000:00:02.0",
+	}
+	collector := graphicsCollector(t, []gpu.Adapter{
+		adapter,
+	}, nil)
+	collector.APIs = func() gpu.APIs {
+		return gpu.APIs{}
+	}
+	d := &model.Data{}
+	if err := collector.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value := labelMap(d.Tab("Graphics").Frames[0])["Compute Unit"]
+	if value.State != model.StateUnknown || value.Detail != "OpenCL not available" {
+		t.Errorf("value = %+v", value)
+	}
+	collector.APIs = func() gpu.APIs {
+		return gpu.APIs{
+			OpenCL: "3.0",
+		}
+	}
+	d = &model.Data{}
+	if err := collector.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value = labelMap(d.Tab("Graphics").Frames[0])["Compute Unit"]
+	if value.State != model.StateUnknown || value.Detail != "OpenCL device not matched by PCI bus id" {
+		t.Errorf("value = %+v", value)
 	}
 }
 
@@ -292,6 +518,7 @@ func TestGraphicsKeepsTheTabWhenHidingIsOff(t *testing.T) {
 	collector.Names = func() (*pci.Names, error) {
 		return nil, pci.ErrNamesUnavailable
 	}
+	collector.Monitor = func([]gpu.Adapter) {}
 	collector.APIs = func() gpu.APIs {
 		return gpu.APIs{}
 	}

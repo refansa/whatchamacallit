@@ -32,7 +32,6 @@ import (
 const (
 	firstCandidate = 2
 	progressBatch  = 4096
-	minimumThreads = 1
 )
 
 type Mode int
@@ -83,8 +82,8 @@ func Run(cfg Config) uint64 {
 		progress = &atomic.Uint64{}
 	}
 	threads := cfg.Threads
-	if threads < minimumThreads {
-		threads = minimumThreads
+	if threads < MinimumThreads {
+		threads = MinimumThreads
 	}
 	var next atomic.Uint64
 	next.Store(firstCandidate - 1)

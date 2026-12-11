@@ -80,9 +80,7 @@ func detectDRM(root string) ([]Adapter, error) {
 			BusID:   busAddress(device),
 			Primary: card == primary,
 			Paths: AdapterPaths{
-				DRM:    dir,
-				Device: device,
-				Hwmon:  firstHwmon(device),
+				DRM: dir,
 			},
 		}
 		sysfsEnrich(&adapter, device)
