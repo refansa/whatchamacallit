@@ -26,21 +26,30 @@ import (
 	"strconv"
 	"strings"
 
+	"charm.land/bubbles/v2/table"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 )
 
 type Styles struct {
-	TabBar      lipgloss.Style
-	ActiveTab   lipgloss.Style
-	Separator   lipgloss.Style
-	FrameBorder lipgloss.Style
-	FrameTitle  lipgloss.Style
-	Label       lipgloss.Style
-	Value       lipgloss.Style
-	Footer      lipgloss.Style
-	HelpBorder  lipgloss.Style
-	HelpText    lipgloss.Style
+	TabBar        lipgloss.Style
+	ActiveTab     lipgloss.Style
+	Separator     lipgloss.Style
+	FrameBorder   lipgloss.Style
+	FrameTitle    lipgloss.Style
+	Label         lipgloss.Style
+	Value         lipgloss.Style
+	Footer        lipgloss.Style
+	Header        lipgloss.Style
+	TableHeader   lipgloss.Style
+	TableCell     lipgloss.Style
+	TableSelected lipgloss.Style
+	DetailBorder  lipgloss.Style
+	DetailTitle   lipgloss.Style
+	DetailLabel   lipgloss.Style
+	DetailValue   lipgloss.Style
+	HelpBorder    lipgloss.Style
+	HelpText      lipgloss.Style
 }
 
 const (
@@ -92,6 +101,14 @@ func DefaultStyles() *Styles {
 	styles.Label = lipgloss.NewStyle()
 	styles.Value = lipgloss.NewStyle()
 	styles.Footer = lipgloss.NewStyle().Faint(true)
+	styles.Header = lipgloss.NewStyle().Bold(true)
+	styles.TableHeader = lipgloss.NewStyle().Bold(true)
+	styles.TableCell = lipgloss.NewStyle()
+	styles.TableSelected = lipgloss.NewStyle().Reverse(true)
+	styles.DetailBorder = lipgloss.NewStyle()
+	styles.DetailTitle = lipgloss.NewStyle().Bold(true)
+	styles.DetailLabel = lipgloss.NewStyle().Faint(true)
+	styles.DetailValue = lipgloss.NewStyle()
 	styles.HelpBorder = lipgloss.NewStyle()
 	styles.HelpText = lipgloss.NewStyle()
 	return &styles
@@ -106,4 +123,26 @@ func truncate(text string, width int) string {
 		return ""
 	}
 	return ansi.Truncate(text, width, "")
+}
+
+func masterTableStyles(styles *Styles) *table.Styles {
+	value := table.Styles{
+		Header:   styles.TableHeader,
+		Cell:     styles.TableCell,
+		Selected: styles.TableSelected,
+	}
+	return &value
+}
+
+const screenMargin = 1
+
+func padRight(text string, width int) string {
+	if padding := width - styleWidth(text); padding > 0 {
+		return text + spaces(padding)
+	}
+	return text
+}
+
+func spaces(count int) string {
+	return strings.Repeat(" ", max(count, 0))
 }

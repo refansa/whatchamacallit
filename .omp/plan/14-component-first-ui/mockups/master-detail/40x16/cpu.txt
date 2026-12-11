@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ CPU                         12:34:56 │
+├──────────────────────────────────────┤
+│ ● CPU    Caches    Motherboard       │
+│ ╭──────────────────────────────────╮ │
+│ │ CPU                              │ │
+│ │   Field           Value          │ │
+│ │ ▸ Vendor          GenuineIntel   │ │
+│ │   Code Name       Kaby Lake      │ │
+│ │   Package         LGA1151        │ │
+│ │   Specification   Intel(R) Core( │ │
+│ │   Family          0x6            │ │
+│ │   Model           0x8E           │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows  enter  ? help  q quit 0/23 │
+╰──────────────────────────────────────╯

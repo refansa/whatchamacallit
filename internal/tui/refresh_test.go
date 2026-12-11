@@ -37,7 +37,6 @@ func refreshModel(t *testing.T, collectors []model.Collector) *Model {
 	m := newModel(data, collectors, model.Selection{}, time.Second)
 	m.width = wideFooter
 	m.height = testHeight
-	m.syncViewport()
 	return m
 }
 
@@ -53,7 +52,7 @@ func TestRefreshOnlyRunsActiveTab(t *testing.T) {
 		cpu,
 		system,
 	})
-	m.setTab("CPU")
+	m.SetTab("CPU")
 	cmd := m.collectActive()
 	if cmd == nil {
 		t.Fatal("no command for the active tab")
@@ -81,9 +80,9 @@ func TestStaleCollectedDiscarded(t *testing.T) {
 	m := refreshModel(t, []model.Collector{
 		cpu,
 	})
-	m.setTab("CPU")
+	m.SetTab("CPU")
 	message := m.collectActive()()
-	m.setTab("Memory")
+	m.SetTab("Memory")
 	_, _ = m.Update(message)
 	value, _ := labelValue(m.data.Tab("CPU").Frame("Processor"), "Vendor")
 	if value != "A" {
@@ -100,7 +99,7 @@ func TestCollectedRecomputesTabs(t *testing.T) {
 	m := refreshModel(t, []model.Collector{
 		cpu,
 	})
-	m.setTab("CPU")
+	m.SetTab("CPU")
 	message := m.collectActive()()
 	_, _ = m.Update(message)
 	found := false
@@ -137,7 +136,7 @@ func TestRefreshScheduling(t *testing.T) {
 
 func TestNewerRequestDiscardsOlder(t *testing.T) {
 	m := refreshModel(t, nil)
-	m.setTab("CPU")
+	m.SetTab("CPU")
 	older := &model.Data{}
 	older.Tab("CPU").Frame("Processor").Set("Vendor", model.Known("old"))
 	m.request = 1

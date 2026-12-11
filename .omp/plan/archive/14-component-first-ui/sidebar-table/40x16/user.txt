@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ User                        12:34:56 │
+├──────────────────────────────────────┤
+│   Bench    About  ● User             │
+│ ╭──────────────────────────────────╮ │
+│ │ User                             │ │
+│ │   Field           Value          │ │
+│ │ ▸ Username        user           │ │
+│ │   Display Name    User A         │ │
+│ │   User ID (UID)   UID A          │ │
+│ │   Group ID (GID)  GID A          │ │
+│ │   Home Directory  Home A         │ │
+│ │                                  │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows   ? help   q quit       0/5 │
+╰──────────────────────────────────────╯

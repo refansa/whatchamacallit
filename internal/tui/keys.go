@@ -23,137 +23,103 @@
 package tui
 
 import (
-	"errors"
-
 	"charm.land/bubbles/v2/key"
 )
 
-const (
-	defaultKeymap = "arrows"
-	keymapArrows  = "arrows"
-	keymapEmacs   = "emacs"
-	keymapInvert  = "inverted-t"
-	keymapVim     = "vim"
-)
-
-var (
-	ErrKeymap = errors.New("unknown keymap")
-	keymaps   = map[string]*KeyMap{
-		keymapArrows: newKeyMap(
-			"left",
-			"right",
-			"up",
-			"down",
-			"h",
-		),
-		keymapEmacs: newKeyMap(
-			"ctrl+b",
-			"ctrl+f",
-			"ctrl+p",
-			"ctrl+n",
-			"?",
-		),
-		keymapInvert: newKeyMap(
-			"j",
-			"l",
-			"i",
-			"k",
-			"?",
-		),
-		keymapVim: newKeyMap(
-			"h",
-			"l",
-			"k",
-			"j",
-			"?",
-		),
-	}
-	keyLabels = map[string]string{
-		"left":   "Left",
-		"right":  "Right",
-		"up":     "Up",
-		"down":   "Down",
-		"home":   "Home",
-		"end":    "End",
-		"enter":  "Enter",
-		"esc":    "Esc",
-		"ctrl+b": "Ctrl-B",
-		"ctrl+f": "Ctrl-F",
-		"ctrl+p": "Ctrl-P",
-		"ctrl+n": "Ctrl-N",
-		"ctrl+c": "Ctrl-C",
-	}
-)
-
-type KeyMap struct {
-	Left   key.Binding
-	Right  key.Binding
-	Up     key.Binding
-	Down   key.Binding
-	Top    key.Binding
-	Bottom key.Binding
-	Help   key.Binding
-	Quit   key.Binding
-	Toggle key.Binding
-	Mode   key.Binding
-	Test   key.Binding
+var keyLabels = map[string]string{
+	"left":   "Left",
+	"right":  "Right",
+	"up":     "Up",
+	"down":   "Down",
+	"home":   "Home",
+	"end":    "End",
+	"pgup":   "PgUp",
+	"pgdown": "PgDown",
+	"enter":  "Enter",
+	"esc":    "Esc",
 }
 
-func newKeyMap(left, right, up, down, help string) *KeyMap {
-	mapping := KeyMap{}
+type KeyMap struct {
+	Left     key.Binding
+	Right    key.Binding
+	Up       key.Binding
+	Down     key.Binding
+	PageUp   key.Binding
+	PageDown key.Binding
+	Top      key.Binding
+	Bottom   key.Binding
+	Help     key.Binding
+	Quit     key.Binding
+	Close    key.Binding
+	Detail   key.Binding
+	Bench    key.Binding
+	Mode     key.Binding
+	Test     key.Binding
+}
+
+func masterKeyMap() *KeyMap {
+	mapping := &KeyMap{}
 	mapping.Left = key.NewBinding(
-		key.WithKeys(left),
-		key.WithHelp(keyLabel(left), "previous tab"),
+		key.WithKeys("left"),
+		key.WithHelp("Left", "previous tab"),
 	)
 	mapping.Right = key.NewBinding(
-		key.WithKeys(right),
-		key.WithHelp(keyLabel(right), "next tab"),
+		key.WithKeys("right"),
+		key.WithHelp("Right", "next tab"),
 	)
 	mapping.Up = key.NewBinding(
-		key.WithKeys(up),
-		key.WithHelp(keyLabel(up), "scroll up"),
+		key.WithKeys("up"),
+		key.WithHelp("Up", "previous row"),
 	)
 	mapping.Down = key.NewBinding(
-		key.WithKeys(down),
-		key.WithHelp(keyLabel(down), "scroll down"),
+		key.WithKeys("down"),
+		key.WithHelp("Down", "next row"),
+	)
+	mapping.PageUp = key.NewBinding(
+		key.WithKeys("pgup"),
+		key.WithHelp("PgUp", "page up"),
+	)
+	mapping.PageDown = key.NewBinding(
+		key.WithKeys("pgdown"),
+		key.WithHelp("PgDown", "page down"),
 	)
 	mapping.Top = key.NewBinding(
 		key.WithKeys("home"),
-		key.WithHelp(keyLabel("home"), "scroll to top"),
+		key.WithHelp("Home", "first row"),
 	)
 	mapping.Bottom = key.NewBinding(
 		key.WithKeys("end"),
-		key.WithHelp(keyLabel("end"), "scroll to bottom"),
+		key.WithHelp("End", "last row"),
 	)
-	mapping.Help = key.NewBinding(
-		key.WithKeys(help),
-		key.WithHelp(keyLabel(help), "toggle help"),
-	)
-	mapping.Quit = key.NewBinding(
-		key.WithKeys(quitKey, escapeKey, interruptKey),
-		key.WithHelp(quitKey, "quit"),
-	)
-	mapping.Toggle = key.NewBinding(
+	mapping.Detail = key.NewBinding(
 		key.WithKeys("enter"),
-		key.WithHelp(keyLabel("enter"), "start / stop (Bench)"),
+		key.WithHelp("Enter", "toggle detail"),
+	)
+	mapping.Bench = key.NewBinding(
+		key.WithKeys("b"),
+		key.WithHelp("b", "start / stop bench"),
 	)
 	mapping.Mode = key.NewBinding(
 		key.WithKeys("m"),
-		key.WithHelp("m", "cycle test mode"),
+		key.WithHelp("m", "cycle bench mode"),
 	)
 	mapping.Test = key.NewBinding(
 		key.WithKeys("t"),
 		key.WithHelp("t", "cycle cache test"),
 	)
-	return &mapping
-}
-
-func resolveKeymap(name string) (*KeyMap, error) {
-	mapping, ok := keymaps[name]
-	if !ok {
-		return nil, ErrKeymap
-	}
-	return mapping, nil
+	mapping.Help = key.NewBinding(
+		key.WithKeys("?"),
+		key.WithHelp("?", "toggle help"),
+	)
+	mapping.Close = key.NewBinding(
+		key.WithKeys("esc"),
+		key.WithHelp("Esc", "close"),
+	)
+	mapping.Quit = key.NewBinding(
+		key.WithKeys(quitKey, interruptKey),
+		key.WithHelp(quitKey, "quit"),
+	)
+	return mapping
 }
 
 func bindingLabel(binding key.Binding) string {

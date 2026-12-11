@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ Memory                      12:34:56 │
+├──────────────────────────────────────┤
+│   Motherboard  ● Memory    System    │
+│ ╭──────────────────────────────────╮ │
+│ │ Memory                           │ │
+│ │   Field           Value          │ │
+│ │ ▸ Manufacturer    Kingston       │ │
+│ │   Part Number     KF3200C16D4/8G │ │
+│ │   Type            DDR4           │ │
+│ │   Type Detail     Synchronous    │ │
+│ │   Device Locator  DIMM_A1        │ │
+│ │   Bank Locator    BANK 0         │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows  enter  ? help  q quit 0/20 │
+╰──────────────────────────────────────╯

@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ Bench                       12:34:56 │
+├──────────────────────────────────────┤
+│ ● Bench    About    User             │
+│ ╭──────────────────────────────────╮ │
+│ │ Bench                            │ │
+│ │   Field           Value          │ │
+│ │ ▸ Test            Fast           │ │
+│ │   Threads         8              │ │
+│ │   Duration        1 min          │ │
+│ │   State           Inactive       │ │
+│ │   Score           Score A        │ │
+│ │   Time Remaining  Remaining A    │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows  enter  ? help  q quit  0/6 │
+╰──────────────────────────────────────╯

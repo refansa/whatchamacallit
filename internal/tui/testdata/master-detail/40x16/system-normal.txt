@@ -1,0 +1,16 @@
+╭ whatchamacallit ─────────────────────╮
+│ System                      12:34:56 │
+├──────────────────────────────────────┤
+│ ‹   Memory   ● System   Graphics   › │
+│ ╭──────────────────────────────────╮ │
+│ │ System                           │ │
+│ ├──────────────────────────────────┤ │
+│ │ Field               Value        │ │
+│ │ ── System           ────────     │ │
+│ │ Operating System Pl…linux        │ │
+│ │ UEFI Boot           yes          │ │
+│ │ ── Operating System ────────     │ │
+│ │ Name                System …     │ │
+│ ╰──────────────────────────────────╯ │
+│ ↑/↓ rows   Enter detail   b bench    │
+╰──────────────────────────────────────╯

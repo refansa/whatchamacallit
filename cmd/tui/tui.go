@@ -39,10 +39,7 @@ import (
 var shortMessage = "Interactive text interface"
 var longMessage = `Browse the collected data in a full screen text interface.`
 
-var (
-	keymapName     string
-	refreshSeconds int
-)
+var refreshSeconds int
 
 var TuiCmd = &cobra.Command{
 	Use:     "tui",
@@ -53,7 +50,6 @@ var TuiCmd = &cobra.Command{
 }
 
 func init() {
-	TuiCmd.Flags().StringVar(&keymapName, "keymap", "arrows", "keymap: arrows, emacs, inverted-t, or vim")
 	TuiCmd.Flags().IntVar(&refreshSeconds, "refresh", 1, "refresh interval in seconds")
 }
 
@@ -77,16 +73,12 @@ func run(cmd *cobra.Command, _ []string) error {
 	}
 	selection := flags.ApplySelectionFrom(cmd, data, cfg.Selection)
 
-	ui, err := tuimodel.New(
+	ui := tuimodel.New(
 		data,
 		collectors,
 		selection,
-		keymapName,
 		time.Duration(cfg.RefreshSeconds)*time.Second,
 	)
-	if err != nil {
-		return err
-	}
 	ui.SetTab(cfg.DefaultTab)
 	env := config.Environ()
 	ui.SetStyles(tuimodel.DetectStyles(env, tuimodel.DetectDarkBackground(env)))

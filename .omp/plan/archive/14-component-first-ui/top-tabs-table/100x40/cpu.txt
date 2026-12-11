@@ -1,0 +1,40 @@
+╭ whatchamacallit ─────────────────────────────────────────────────────────────────────────────────╮
+│ CPU                                                                                     12:34:56 │
+├──────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ● CPU     Caches     Motherboard     Memory     System     Graphics     Bench     About     User │
+│ ╭──────────────────────────────────────────────────────────────────────────────────────────────╮ │
+│ │ CPU                                                                                          │ │
+│ │   Field                      Value                                State       Source         │ │
+│ │ ── Processor ─────────────────────────────────────────────────────────────────────────────── │ │
+│ │ ▸ Vendor                     GenuineIntel                         known       CPUID 0x0      │ │
+│ │   Code Name                  Kaby Lake                            known       CPUID 0x1      │ │
+│ │   Package                    LGA1151                              known       DMI            │ │
+│ │   Specification              Intel(R) Core(TM) i7-8550U CPU       known       CPUID ext      │ │
+│ │ ── Identity ──────────────────────────────────────────────────────────────────────────────── │ │
+│ │   Family                     0x6                                  known       CPUID 0x1      │ │
+│ │   Model                      0x8E                                 known       CPUID 0x1      │ │
+│ │   Stepping                   0xA                                  known       CPUID 0x1      │ │
+│ │   Ext. Family                0x0                                  known       CPUID 0x1      │ │
+│ │   Ext. Model                 0x8E                                 known       CPUID 0x1      │ │
+│ │ ── Clocks ────────────────────────────────────────────────────────────────────────────────── │ │
+│ │   Core Speed                 3200 MHz                             known       MSR            │ │
+│ │   Bus Speed                  100.00 MHz                           known       MSR            │ │
+│ │   Usage                      12.50 %                              known       proc           │ │
+│ │ ── Cache ─────────────────────────────────────────────────────────────────────────────────── │ │
+│ │   L1 Data                    4 x 32 KB, 8-way                     known       CPUID 0x4      │ │
+│ │   L1 Inst                    4 x 32 KB, 8-way                     known       CPUID 0x4      │ │
+│ │   L2                         4 x 256 KB, 4-way                    known       CPUID 0x4      │ │
+│ │   L3                         8 MB, 16-way                         known       CPUID 0x4      │ │
+│ │ ── Topology ──────────────────────────────────────────────────────────────────────────────── │ │
+│ │   Cores                      8                                    known       sysfs          │ │
+│ │   Threads                    16                                   known       sysfs          │ │
+│ │   SMT                        yes                                  known       CPUID 0x1      │ │
+│ │ ── Temperature ───────────────────────────────────────────────────────────────────────────── │ │
+│ │   Temp.                      79.00 °C                             known       hwmon          │ │
+│ │   Tjmax                      100.00 °C                            known       MSR            │ │
+│ │ ── Features ──────────────────────────────────────────────────────────────────────────────── │ │
+│ │   Instructions               MMX, SSE(1-4.2), AVX(1, 2)           known       CPUID          │ │
+│ │   Socket                     LGA1151                              known       DMI            │ │
+│ ╰──────────────────────────────────────────────────────────────────────────────────────────────╯ │
+│ ↑/↓ rows   ←/→ tabs   b bench   m mode   t test   ? help   q quit                    scroll 0/23 │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

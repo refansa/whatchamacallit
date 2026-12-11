@@ -23,8 +23,6 @@
 package tui
 
 import (
-	"unicode/utf8"
-
 	tea "charm.land/bubbletea/v2"
 )
 
@@ -43,29 +41,4 @@ func runeKey(value rune) tea.KeyPressMsg {
 			Code: value,
 		},
 	)
-}
-
-func ctrlKey(value rune) tea.KeyPressMsg {
-	return tea.KeyPressMsg(
-		tea.Key{
-			Code: value,
-			Mod:  tea.ModCtrl,
-		},
-	)
-}
-
-func messageForBinding(raw string) tea.KeyPressMsg {
-	switch raw {
-	case "right":
-		return namedKey(tea.KeyRight)
-	case "left":
-		return namedKey(tea.KeyLeft)
-	case "ctrl+f":
-		return ctrlKey('f')
-	case "ctrl+b":
-		return ctrlKey('b')
-	default:
-		value, _ := utf8.DecodeRuneInString(raw)
-		return runeKey(value)
-	}
 }
