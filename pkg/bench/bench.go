@@ -25,6 +25,7 @@ package bench
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"runtime"
 	"strconv"
 	"sync"
@@ -33,6 +34,7 @@ import (
 )
 
 const (
+	benchSource            = "pkg/bench"
 	DefaultDuration        = time.Minute
 	pollInterval           = 100 * time.Millisecond
 	MinimumThreads         = 1
@@ -146,13 +148,14 @@ func plural(value int, unit string) string {
 }
 
 type Controller struct {
-	mode      atomic.Int32
-	params    Parameters
-	score     atomic.Uint64
-	active    atomic.Bool
-	stop      atomic.Bool
-	startedAt atomic.Int64
-	group     sync.WaitGroup
+	mode             atomic.Int32
+	params           Parameters
+	score            atomic.Uint64
+	active           atomic.Bool
+	stop             atomic.Bool
+	startedAt        atomic.Int64
+	affinityReported atomic.Bool
+	group            sync.WaitGroup
 }
 
 func NewController(mode Mode, threads int, duration time.Duration) *Controller {
@@ -214,6 +217,11 @@ func (c *Controller) Start() bool {
 			Progress: &c.score,
 			Stop: func() bool {
 				return c.stop.Load() || time.Now().After(deadline)
+			},
+			AffinityError: func(worker int, err error) {
+				if c.affinityReported.CompareAndSwap(false, true) {
+					slog.Default().Warn("worker affinity unavailable, running unpinned", "source", benchSource, "worker", worker, "err", err)
+				}
 			},
 		})
 	}()

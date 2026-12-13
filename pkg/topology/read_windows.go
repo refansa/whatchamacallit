@@ -63,7 +63,7 @@ func logicalProcessorInformation(relationship uint32) ([]byte, error) {
 		0,
 		uintptr(unsafe.Pointer(&length)),
 	)
-	if callErr != nil && callErr != syscall.Errno(errorInsufficientBuffer) {
+	if callErr != nil && !errors.Is(callErr, syscall.Errno(errorInsufficientBuffer)) {
 		return nil, callErr
 	}
 	if length == 0 {

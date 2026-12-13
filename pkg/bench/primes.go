@@ -24,6 +24,7 @@ package bench
 
 import (
 	"errors"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -68,12 +69,15 @@ func ParseMode(text string) (Mode, error) {
 	}
 }
 
+var pin = pinWorker
+
 type Config struct {
-	Mode     Mode
-	Threads  int
-	Limit    uint64
-	Stop     func() bool
-	Progress *atomic.Uint64
+	Mode          Mode
+	Threads       int
+	Limit         uint64
+	Stop          func() bool
+	Progress      *atomic.Uint64
+	AffinityError func(worker int, err error)
 }
 
 func Run(cfg Config) uint64 {
@@ -88,18 +92,23 @@ func Run(cfg Config) uint64 {
 	var next atomic.Uint64
 	next.Store(firstCandidate - 1)
 	var group sync.WaitGroup
-	for worker := 0; worker < threads; worker++ {
+	for worker := range threads {
 		group.Add(1)
-		go func() {
+		go func(index int) {
 			defer group.Done()
-			runWorker(cfg, &next, progress)
-		}()
+			runWorker(cfg, index, &next, progress)
+		}(worker)
 	}
 	group.Wait()
 	return progress.Load()
 }
 
-func runWorker(cfg Config, next *atomic.Uint64, progress *atomic.Uint64) {
+func runWorker(cfg Config, worker int, next *atomic.Uint64, progress *atomic.Uint64) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	if err := pin(worker); err != nil && cfg.AffinityError != nil {
+		cfg.AffinityError(worker, err)
+	}
 	local := uint64(0)
 	tested := 0
 	for cfg.Stop == nil || !cfg.Stop() {

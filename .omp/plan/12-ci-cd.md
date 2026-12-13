@@ -184,8 +184,9 @@ After the first green run on `dev`, require `linux`, `windows`, and `cross` on t
 | CI-03 | Cross-build job | CI-01 | three-entry matrix green |
 | CI-04 | Tag-driven release workflow | CI-01, CI-02, CI-03 | draft release with three archives and checksums |
 | CI-05 | Manual WMI workflow and required-check docs | CI-02 | manual run on a zone host; docs and branch protection |
+| CI-06 | Parity gate job | CI-01, PLT-12 | job fails on a stubbed collector; passes on a full host |
 
-The graph is acyclic: CI-01 feeds CI-02 and CI-03, all three feed CI-04, and CI-02 feeds CI-05.
+The graph is acyclic: CI-01 feeds CI-02 and CI-03, all three feed CI-04, and CI-02 feeds CI-05. CI-06 reads the expected-known table and the fixtures that PLT-12 builds, so the harness lands before the job has anything to check.
 
 ## Out of scope
 

@@ -1,0 +1,13 @@
+CPU|Processor|Vendor|always
+CPU|Processor|Family|always
+CPU|Processor|Model|always
+CPU|Processor|Stepping|always
+CPU|Processor|Code Name|hardware
+CPU|Processor|Package|hardware
+CPU|Processor|Technology|hardware
+System|Operating System|Name|always
+System|Operating System|Kernel|always
+System|Operating System|Hostname|always
+System|Operating System|Uptime|always
+About|About|Version|always
+About|About|Site|always

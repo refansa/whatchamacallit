@@ -31,6 +31,14 @@ var codenames = []CodenameEntry{
 	{
 		Vendor:     VendorIntel,
 		Family:     0x6,
+		Model:      0x3e,
+		Pattern:    "",
+		Name:       "Ivy Bridge-EP/EX",
+		Technology: "22 nm",
+	},
+	{
+		Vendor:     VendorIntel,
+		Family:     0x6,
 		Model:      0x7d,
 		Pattern:    "i7-10",
 		Name:       "Core i7 (Ice Lake-U)",

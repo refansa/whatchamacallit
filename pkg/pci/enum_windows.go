@@ -27,15 +27,27 @@ package pci
 // Reference documentation:
 // https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry
 // https://learn.microsoft.com/en-us/windows-hardware/drivers/install/device-identification-strings
+// https://learn.microsoft.com/en-us/windows/win32/api/setupapi/nf-setupapi-setupdigetclassdevsw
 
 import (
+	"fmt"
+	"strconv"
+	"strings"
+
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
 const (
-	enumPCIRoot    = `SYSTEM\CurrentControlSet\Enum\PCI`
-	hardwareIDName = "HardwareID"
-	compatIDName   = "CompatibleIDs"
+	enumPCIRoot             = `SYSTEM\CurrentControlSet\Enum\PCI`
+	hardwareIDName          = "HardwareID"
+	compatIDName            = "CompatibleIDs"
+	locationInformationName = "LocationInformation"
+	friendlyNameValue       = "FriendlyName"
+	deviceDescValue         = "DeviceDesc"
+	locationFormat          = "PCI bus %d, device %d, function %d"
+	pciDomain               = 0
+	pciEnumerator           = "PCI"
 )
 
 func Read() ([]Device, error) {
@@ -43,25 +55,51 @@ func Read() ([]Device, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer root.Close()
+	defer func() { _ = root.Close() }()
 
 	vendors, err := root.ReadSubKeyNames(-1)
 	if err != nil {
 		return nil, err
 	}
+	present := presentInstances()
 	devices := make([]Device, 0, len(vendors))
 	for _, vendor := range vendors {
-		devices = append(devices, readVendor(root, vendor)...)
+		devices = append(devices, readVendor(root, vendor, present)...)
 	}
 	return devices, nil
 }
 
-func readVendor(root registry.Key, vendor string) []Device {
+func presentInstances() map[string]struct{} {
+	set, err := windows.SetupDiGetClassDevsEx(nil, pciEnumerator, 0, windows.DIGCF_PRESENT|windows.DIGCF_ALLCLASSES, 0, "")
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = windows.SetupDiDestroyDeviceInfoList(set) }()
+
+	present := make(map[string]struct{})
+	for index := 0; ; index++ {
+		info, err := windows.SetupDiEnumDeviceInfo(set, index)
+		if err != nil {
+			break
+		}
+		id, err := windows.SetupDiGetDeviceInstanceId(set, info)
+		if err != nil {
+			continue
+		}
+		present[strings.ToUpper(id)] = struct{}{}
+	}
+	if len(present) == 0 {
+		return nil
+	}
+	return present
+}
+
+func readVendor(root registry.Key, vendor string, present map[string]struct{}) []Device {
 	key, err := registry.OpenKey(root, vendor, registry.ENUMERATE_SUB_KEYS|registry.QUERY_VALUE)
 	if err != nil {
 		return nil
 	}
-	defer key.Close()
+	defer func() { _ = key.Close() }()
 
 	instances, err := key.ReadSubKeyNames(-1)
 	if err != nil {
@@ -69,6 +107,12 @@ func readVendor(root registry.Key, vendor string) []Device {
 	}
 	devices := make([]Device, 0, len(instances))
 	for _, instance := range instances {
+		if present != nil {
+			full := pciEnumerator + `\` + vendor + `\` + instance
+			if _, ok := present[strings.ToUpper(full)]; !ok {
+				continue
+			}
+		}
 		if device, ok := readInstance(key, instance); ok {
 			devices = append(devices, device)
 		}
@@ -81,7 +125,7 @@ func readInstance(parent registry.Key, instance string) (Device, bool) {
 	if err != nil {
 		return Device{}, false
 	}
-	defer key.Close()
+	defer func() { _ = key.Close() }()
 
 	hardware, _, err := key.GetStringsValue(hardwareIDName)
 	if err != nil {
@@ -92,10 +136,55 @@ func readInstance(parent registry.Key, instance string) (Device, bool) {
 		return Device{}, false
 	}
 	compatible, _, _ := key.GetStringsValue(compatIDName)
+	location, _, _ := key.GetStringValue(locationInformationName)
+	busAddress, _ := parseLocation(location)
 	return Device{
-		Address:  instance,
-		VendorID: vendorID,
-		DeviceID: deviceID,
-		Class:    classCode(compatible),
+		Address:    instance,
+		BusAddress: busAddress,
+		Name:       deviceName(key),
+		VendorID:   vendorID,
+		DeviceID:   deviceID,
+		Class:      classCode(compatible),
 	}, true
+}
+
+func deviceName(key registry.Key) string {
+	if name, _, err := key.GetStringValue(friendlyNameValue); err == nil && name != "" {
+		return name
+	}
+	description, _, err := key.GetStringValue(deviceDescValue)
+	if err != nil {
+		return ""
+	}
+	if strings.HasPrefix(description, "@") {
+		if index := strings.LastIndex(description, ";"); index >= 0 {
+			return strings.TrimSpace(description[index+1:])
+		}
+	}
+	return strings.TrimSpace(description)
+}
+
+func parseLocation(text string) (string, bool) {
+	if open := strings.LastIndex(text, "("); open >= 0 {
+		if close := strings.LastIndex(text, ")"); close > open {
+			fields := strings.Split(text[open+1:close], ",")
+			if len(fields) == 3 {
+				bus, busErr := strconv.Atoi(strings.TrimSpace(fields[0]))
+				device, deviceErr := strconv.Atoi(strings.TrimSpace(fields[1]))
+				function, functionErr := strconv.Atoi(strings.TrimSpace(fields[2]))
+				if busErr == nil && deviceErr == nil && functionErr == nil {
+					return formatLocation(bus, device, function), true
+				}
+			}
+		}
+	}
+	var bus, device, function int
+	if _, err := fmt.Sscanf(text, locationFormat, &bus, &device, &function); err != nil {
+		return "", false
+	}
+	return formatLocation(bus, device, function), true
+}
+
+func formatLocation(bus, device, function int) string {
+	return fmt.Sprintf("%04x:%02x:%02x.%x", pciDomain, bus, device, function)
 }

@@ -101,6 +101,37 @@ func TestMemoryBuildsOccupiedFrames(t *testing.T) {
 	}
 }
 
+func TestMemoryFallsBackWhenTableFails(t *testing.T) {
+	c := collect.NewMemory()
+	c.Table = func() (*dmi.Table, error) {
+		return nil, errors.New("bad table")
+	}
+	c.Fallback = func() ([]dmi.MemoryDevice, bool) {
+		return []dmi.MemoryDevice{
+			{
+				Locator:         "DIMM 0",
+				Manufacturer:    "WMI Vendor",
+				SizeMB:          16384,
+				SizeKnown:       true,
+				ConfiguredSpeed: 3200,
+				MaximumSpeed:    3200,
+			},
+		}, true
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	frames := d.Tab("Memory").Frames
+	if len(frames) != 1 {
+		t.Fatalf("frames = %d, want 1", len(frames))
+	}
+	if frames[0].Labels[0].Value.Text != "WMI Vendor" {
+		t.Errorf("manufacturer = %q", frames[0].Labels[0].Value.Text)
+	}
+}
+
 func TestMemorySkipsEmptyStrings(t *testing.T) {
 	const memoryDeviceType = 17
 	table := memoryTable(t, "memory.bin")
@@ -175,10 +206,22 @@ func TestMemoryOtherErrorsAbort(t *testing.T) {
 	c.Table = func() (*dmi.Table, error) {
 		return nil, errors.New("corrupt table")
 	}
+	c.Fallback = func() ([]dmi.MemoryDevice, bool) {
+		return nil, false
+	}
 
 	d := &model.Data{}
 	if err := c.Fill(context.Background(), d); err == nil {
 		t.Fatal("expected an error")
+	}
+	frames := d.Tab("Memory").Frames
+	if len(frames) != 1 {
+		t.Fatalf("frames = %d, want 1", len(frames))
+	}
+	for _, label := range frames[0].Labels {
+		if label.Value.State != model.StateUnavailable {
+			t.Errorf("%s state = %v", label.Name, label.Value.State)
+		}
 	}
 }
 

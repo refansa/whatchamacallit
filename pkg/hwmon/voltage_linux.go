@@ -24,6 +24,10 @@
 
 package hwmon
 
+import "errors"
+
+var errNoVoltageSensor = errors.New("no voltage sensor")
+
 func Voltage() (float64, error) {
 	devices, err := Discover(defaultRoot)
 	if err != nil {

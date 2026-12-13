@@ -75,7 +75,7 @@ func ValueText(v model.Value) string {
 	case model.StateUnavailable:
 		return "—"
 	case model.StateUnknown:
-		return ""
+		return "?"
 	default:
 		if v.Kind == model.KindFlag {
 			if v.FlagOn() {
@@ -90,13 +90,17 @@ func ValueText(v model.Value) string {
 func SelectedFrame(frame model.Frame, selection model.Selection) bool {
 	switch frame.Kind {
 	case model.KindCPUType:
-		return frame.Index == selection.Type
+		return selectsFrame(selection.Type, frame.Index)
 	case model.KindCore:
-		return frame.Index == selection.Core
+		return selectsFrame(selection.Core, frame.Index)
 	case model.KindDIMM:
-		return frame.Index == selection.Stick
+		return selectsFrame(selection.Stick, frame.Index)
 	case model.KindCard:
-		return frame.Index == selection.GPU
+		return selectsFrame(selection.GPU, frame.Index)
 	}
 	return true
+}
+
+func selectsFrame(choice, index int) bool {
+	return choice == model.AllFrames || choice == index
 }

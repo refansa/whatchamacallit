@@ -161,7 +161,7 @@ func (t *Table) valueWidth(v model.Value) int {
 	case model.StateUnavailable:
 		return 1
 	case model.StateUnknown:
-		return 0
+		return 1
 	default:
 		if v.Kind == model.KindFlag {
 			return textWidth(v.Text)
@@ -196,7 +196,7 @@ func (t *Table) formatValue(v model.Value) string {
 	case model.StateUnavailable:
 		return "—"
 	case model.StateUnknown:
-		return ""
+		return "?"
 	default:
 		if v.Kind == model.KindFlag {
 			return t.formatFlag(v.FlagOn())

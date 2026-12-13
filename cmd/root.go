@@ -23,7 +23,12 @@
 package cmd
 
 import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
 	"os"
+	"time"
 
 	"github.com/refansa/whatchamacallit/cmd/bench"
 	"github.com/refansa/whatchamacallit/cmd/caches"
@@ -35,9 +40,26 @@ import (
 	"github.com/refansa/whatchamacallit/cmd/report"
 	"github.com/refansa/whatchamacallit/cmd/system"
 	"github.com/refansa/whatchamacallit/cmd/tui"
+	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/config"
-	"github.com/refansa/whatchamacallit/internal/version"
+	"github.com/refansa/whatchamacallit/internal/diagnostics"
+	"github.com/refansa/whatchamacallit/internal/logging"
+	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/spf13/cobra"
+)
+
+const (
+	issueTimestampLayout = "20060102-150405"
+	fileMode             = 0o644
+	issueSource          = "cmd"
+)
+
+var (
+	verbose     bool
+	debugLog    bool
+	logFile     string
+	showVersion bool
+	issueMode   bool
 )
 
 var shortMessage = "The stupid system monitoring tool."
@@ -48,17 +70,91 @@ var rootCmd = &cobra.Command{
 	Use:               "whatchamacallit",
 	Short:             shortMessage,
 	Long:              longMessage,
-	Version:           version.Version(),
-	PersistentPreRunE: startHelper,
+	PersistentPreRunE: prepare,
+	RunE:              runRoot,
 }
 
-func startHelper(cmd *cobra.Command, _ []string) error {
+func prepare(cmd *cobra.Command, _ []string) error {
+	configureLogging()
 	cfg, err := config.Load(config.Overrides{})
 	if err != nil {
 		cfg = config.Default()
 	}
 	helper.Ensure(cmd, &cfg)
 	return nil
+}
+
+func configureLogging() {
+	level := slog.LevelWarn
+	switch {
+	case debugLog:
+		level = logging.LevelVerbose
+	case verbose:
+		level = slog.LevelDebug
+	}
+	if logFile == "" {
+		slog.SetDefault(logging.New(level, os.Stderr, nil))
+		return
+	}
+	file, err := os.OpenFile(logFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, fileMode)
+	if err != nil {
+		logger := logging.New(level, os.Stderr, nil)
+		logger.Error("open log file", "source", issueSource, "err", err)
+		slog.SetDefault(logger)
+		return
+	}
+	slog.SetDefault(logging.New(level, file, os.Stderr))
+}
+
+func runRoot(cmd *cobra.Command, _ []string) error {
+	if showVersion {
+		cmd.Print(diagnostics.Banner())
+		return nil
+	}
+	if issueMode {
+		return writeIssue(cmd)
+	}
+	return cmd.Help()
+}
+
+func writeIssue(cmd *cobra.Command) error {
+	cfg, err := config.Load(config.Overrides{})
+	if err != nil {
+		return err
+	}
+	data := collectData(cmd.Context(), &cfg)
+	path := issuePath()
+	if err := os.WriteFile(path, []byte(diagnostics.Document(&cfg, data)), fileMode); err != nil {
+		return err
+	}
+	cmd.Println(path)
+	return nil
+}
+
+func issuePath() string {
+	base := "whatchamacallit-issue-" + time.Now().Format(issueTimestampLayout)
+	path := base + ".txt"
+	for suffix := 1; ; suffix++ {
+		if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+			return path
+		}
+		path = fmt.Sprintf("%s-%d.txt", base, suffix)
+	}
+}
+
+func collectData(ctx context.Context, cfg *config.Config) *model.Data {
+	data := &model.Data{}
+	data.Selection = cfg.Selection
+	collectors := collect.All(cfg)
+	for _, collector := range collectors {
+		if cpu, ok := collector.(*collect.CPU); ok {
+			cpu.Warmup = true
+		}
+	}
+	for _, err := range collect.RunAndWait(ctx, data, collectors) {
+		slog.Default().Error(err.Error(), "source", issueSource)
+	}
+	return data
 }
 
 func Execute() {
@@ -78,8 +174,13 @@ func init() {
 	rootCmd.AddCommand(memory.MemoryCmd)
 	rootCmd.AddCommand(graphics.GraphicsCmd)
 	rootCmd.AddCommand(bench.BenchCmd)
-	rootCmd.PersistentFlags().Int("type", 0, "select the CPU type index")
-	rootCmd.PersistentFlags().Int("core", 0, "select the CPU core index for per-core readings")
-	rootCmd.PersistentFlags().Int("stick", 0, "select the memory stick index")
-	rootCmd.PersistentFlags().Int("gpu", 0, "select the graphic card index")
+	rootCmd.PersistentFlags().BoolVar(&verbose, "verbose", false, "lower the log level to debug")
+	rootCmd.PersistentFlags().BoolVar(&debugLog, "debug", false, "lower the log level to verbose")
+	rootCmd.PersistentFlags().StringVar(&logFile, "log-file", "", "append log lines to this file, stderr keeps warnings")
+	rootCmd.Flags().BoolVar(&showVersion, "version", false, "print the version banner and dependency probes")
+	rootCmd.Flags().BoolVar(&issueMode, "issue", false, "write a diagnostics file and print its path")
+	rootCmd.PersistentFlags().Int("type", model.AllFrames, "select the CPU type index, -1 shows every type")
+	rootCmd.PersistentFlags().Int("core", model.AllFrames, "select the CPU core index for per-core readings, -1 shows every core")
+	rootCmd.PersistentFlags().Int("stick", model.AllFrames, "select the memory stick index, -1 shows every stick")
+	rootCmd.PersistentFlags().Int("gpu", model.AllFrames, "select the graphic card index, -1 shows every card")
 }

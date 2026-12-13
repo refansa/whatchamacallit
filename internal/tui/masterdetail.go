@@ -216,11 +216,16 @@ func renderMasterDetailPanel(table *masterTable, m *Model, width, height int) []
 		masterDetailLine("Field", reference.Label, contentWidth),
 		masterDetailLine("Value", render.ValueText(value), contentWidth),
 		masterDetailLine("State", value.State.String(), contentWidth),
+	}
+	if value.Detail != "" {
+		lines = append(lines, masterDetailLine("Detail", value.Detail, contentWidth))
+	}
+	lines = append(lines,
 		masterDetailLine("Source", metadata.Source, contentWidth),
 		masterDetailLine("Read path", metadata.ReadPath, contentWidth),
 		masterDetailLine("Confidence", masterDetailConfidence, contentWidth),
 		strings.Repeat("─", contentWidth),
-	}
+	)
 	lines = append(lines, wrapMasterText(metadata.Description, contentWidth)...)
 	return renderMasterPanel(
 		"Detail",

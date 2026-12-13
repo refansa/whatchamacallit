@@ -125,9 +125,14 @@ func Default() Config {
 		BenchThreads:      bench.DefaultThreads(),
 		BenchDuration:     bench.MinimumDurationMinutes,
 		HideEmptyGraphics: true,
-		Selection:         model.Selection{},
-		Disabled:          map[string]bool{},
-		ForceFallback:     map[string]bool{},
+		Selection: model.Selection{
+			Type:  model.AllFrames,
+			Core:  model.AllFrames,
+			Stick: model.AllFrames,
+			GPU:   model.AllFrames,
+		},
+		Disabled:      map[string]bool{},
+		ForceFallback: map[string]bool{},
 	}
 }
 
@@ -309,8 +314,8 @@ func (s selectionConfig) apply(selection *model.Selection) error {
 		if item.value == nil {
 			continue
 		}
-		if *item.value < minimumSelection {
-			return fmt.Errorf("%s must not be negative", item.name)
+		if *item.value < model.AllFrames {
+			return fmt.Errorf("%s must not be less than %d", item.name, model.AllFrames)
 		}
 		*item.target = *item.value
 	}

@@ -24,16 +24,13 @@ package html_test
 
 import (
 	"bytes"
-	"flag"
-	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/internal/render/html"
+	"github.com/refansa/whatchamacallit/internal/testutil"
 )
-
-var updateGolden = flag.Bool("update", false, "rewrite golden files")
 
 func fixture() *model.Data {
 	data := &model.Data{}
@@ -58,23 +55,7 @@ func TestGolden(t *testing.T) {
 	}
 
 	path := filepath.Join("testdata", "golden", "report.html")
-	if *updateGolden {
-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, buf.Bytes(), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatalf("read golden: %v", err)
-	}
-	if !bytes.Equal(buf.Bytes(), want) {
-		t.Errorf("golden changed:\n--- got ---\n%s", buf.String())
-	}
+	testutil.AssertGolden(t, buf.Bytes(), path)
 }
 
 func TestSelectionHidesFrames(t *testing.T) {

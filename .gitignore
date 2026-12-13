@@ -11,3 +11,6 @@ bin/
 
 # IDE artifacts.
 .vscode/
+
+# Maintainer personal note.
+USER_NOTES.md

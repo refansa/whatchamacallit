@@ -44,6 +44,7 @@ type Structure struct {
 	Handle    uint16
 	formatted []byte
 	Strings   []string
+	offset    int
 }
 
 func (s Structure) String(index byte) string {
@@ -77,22 +78,35 @@ func parseStructures(data []byte) ([]Structure, error) {
 		}
 		structureType := data[offset]
 		length := int(data[offset+1])
-		if length < structureHeaderLength {
-			return nil, errors.New("invalid structure length")
-		}
-		if offset+length > len(data) {
-			return nil, errors.New("truncated structure")
+		if length < structureHeaderLength || offset+length > len(data) {
+			repaired, next, ok := repairStructure(data, structures, offset)
+			if !ok {
+				if length < structureHeaderLength {
+					return nil, errors.New("invalid structure length")
+				}
+				return nil, errors.New("truncated structure")
+			}
+			structures = repaired
+			offset = next
+			continue
 		}
 		handle := binary.LittleEndian.Uint16(data[offset+2 : offset+4])
 		strings, next, err := parseStrings(data, offset+length)
 		if err != nil {
-			return nil, err
+			repaired, nextOffset, ok := repairStructure(data, structures, offset)
+			if !ok {
+				return nil, err
+			}
+			structures = repaired
+			offset = nextOffset
+			continue
 		}
 		structures = append(structures, Structure{
 			Type:      structureType,
 			Handle:    handle,
 			formatted: data[offset : offset+length],
 			Strings:   strings,
+			offset:    offset,
 		})
 		offset = next
 		if structureType == structureTypeEnd {
@@ -100,6 +114,54 @@ func parseStructures(data []byte) ([]Structure, error) {
 		}
 	}
 	return structures, nil
+}
+
+func repairStructure(data []byte, structures []Structure, failedOffset int) ([]Structure, int, bool) {
+	if len(structures) == 0 {
+		return structures, failedOffset, false
+	}
+	previous := structures[len(structures)-1]
+	if len(previous.Strings) != 0 {
+		return structures, failedOffset, false
+	}
+	start := previous.offset + len(previous.formatted)
+	for end := start - 1; end >= previous.offset+structureHeaderLength; end-- {
+		if end >= len(data) {
+			continue
+		}
+		strings, next, err := parseStrings(data, end)
+		if err != nil {
+			continue
+		}
+		if !validStructureAt(data, next, previous.Handle) {
+			continue
+		}
+		structures[len(structures)-1] = Structure{
+			Type:      previous.Type,
+			Handle:    previous.Handle,
+			formatted: data[previous.offset:end],
+			Strings:   strings,
+			offset:    previous.offset,
+		}
+		return structures, next, true
+	}
+	return structures, failedOffset, false
+}
+
+func validStructureAt(data []byte, offset int, previousHandle uint16) bool {
+	if offset < 0 || len(data)-offset < structureHeaderLength {
+		return false
+	}
+	length := int(data[offset+1])
+	if length < structureHeaderLength || offset+length > len(data) {
+		return false
+	}
+	handle := binary.LittleEndian.Uint16(data[offset+2 : offset+4])
+	if handle <= previousHandle {
+		return false
+	}
+	_, _, err := parseStrings(data, offset+length)
+	return err == nil
 }
 
 func parseStrings(data []byte, offset int) ([]string, int, error) {
@@ -238,7 +300,7 @@ type MemoryDevice struct {
 }
 
 func (d *MemoryDevice) Occupied() bool {
-	return d.RawSize != 0
+	return d.RawSize != 0 || d.SizeKnown
 }
 
 func (t *Table) MemoryDevices() []MemoryDevice {

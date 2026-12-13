@@ -94,9 +94,10 @@ func parseSysfsDevice(address, vendor, device, class string) (Device, error) {
 		return Device{}, err
 	}
 	return Device{
-		Address:  address,
-		VendorID: vendorID,
-		DeviceID: deviceID,
-		Class:    classCode,
+		Address:    address,
+		BusAddress: address,
+		VendorID:   vendorID,
+		DeviceID:   deviceID,
+		Class:      classCode,
 	}, nil
 }

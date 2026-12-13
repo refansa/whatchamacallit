@@ -23,9 +23,44 @@
 package bench
 
 import (
+	"errors"
+	"sync"
 	"sync/atomic"
 	"testing"
 )
+
+var errTestAffinity = errors.New("test affinity failure")
+
+func TestRunReportsAffinityErrors(t *testing.T) {
+	original := pin
+	pin = func(int) error {
+		return errTestAffinity
+	}
+	defer func() {
+		pin = original
+	}()
+	var mutex sync.Mutex
+	reported := 0
+	cfg := Config{
+		Mode:    Fast,
+		Threads: 4,
+		Limit:   1000,
+		AffinityError: func(worker int, err error) {
+			if !errors.Is(err, errTestAffinity) {
+				t.Errorf("worker %d error = %v", worker, err)
+			}
+			mutex.Lock()
+			reported++
+			mutex.Unlock()
+		},
+	}
+	if count := Run(cfg); count == 0 {
+		t.Log("empty run")
+	}
+	if reported != cfg.Threads {
+		t.Fatalf("reported = %d, want %d", reported, cfg.Threads)
+	}
+}
 
 func TestRunFastModeIsDeterministic(t *testing.T) {
 	cfg := Config{

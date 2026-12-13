@@ -35,3 +35,27 @@
 **Why**: the item named the command as the owner of the goroutine and no item asked the TUI to measure.
 
 **Risk**: none; the collector now starts one background measurement per process, keeps the result, and both the command and the TUI read it.
+
+## CAC-03: non-Linux cache timing reads the wall clock
+
+**Item**: CAC-03, cache speed measurement.
+
+**Asked**: measure cache throughput and report a speed whose three runs agree within the stability tolerance.
+
+**Shipped**: `pkg/cache/affinity_other.go:33` returns `time.Duration(time.Now().UnixNano())` as the clock. Linux uses `CLOCK_THREAD_CPUTIME_ID`.
+
+**Why**: the first Windows run measured the wall clock, whose 15.6 ms granularity is coarser than a short random-chase run. Three consecutive runs of `TestMeasureShortWorkingSet` reported `0.000000`, `TestMeasureDirection` reported L1 `0.000000` against L3 69 to 241 MB/s, and `TestMeasureStability` varied by more than 30 percent. `throughput` returns 0 when elapsed is zero.
+
+**Risk**: the Caches tab can display 0.0 MB/s on Windows. A monotonic base such as `time.Since` or QPC fixes it without touching the Linux clock.
+
+## CAC-03: Windows measures QueryPerformanceCounter
+
+**Item**: CAC-03, cache speed measurement, and WIN-03.
+
+**Asked**: use a monotonic base such as `time.Since` for the non-Linux clock.
+
+**Shipped**: `pkg/cache/affinity_windows.go` calls `QueryPerformanceCounter` and converts ticks with `QueryPerformanceFrequency`; `pkg/cache/affinity_other.go` keeps the monotonic `time.Since` base for other non-Linux systems, and Linux keeps `CLOCK_THREAD_CPUTIME_ID`.
+
+**Why**: on this Windows host `time.Now` advances in roughly 50 µs steps, so an 8 KB random run measured zero and three consecutive `TestMeasureShortWorkingSet` runs reported 0.000000. QPC has a 10 MHz frequency on the same host and measured the run in microseconds.
+
+**Risk**: QPC measures wall time since boot, so preemption counts toward elapsed where Linux counts thread CPU time. A loaded Windows machine reports lower speeds than an idle one, and the direction test still catches a benchmark that measures the wrong level.

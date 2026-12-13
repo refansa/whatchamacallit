@@ -45,7 +45,7 @@ func readRegistryDWORD(keyPath, valueName string) (uint32, error) {
 	if err != nil {
 		return 0, err
 	}
-	defer syscall.RegCloseKey(hKey)
+	defer func() { _ = syscall.RegCloseKey(hKey) }()
 
 	name, err := syscall.UTF16PtrFromString(valueName)
 	if err != nil {

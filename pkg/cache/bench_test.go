@@ -66,6 +66,19 @@ func TestMeasureShortSlice(t *testing.T) {
 	if len(speeds) != len(levels) {
 		t.Fatalf("speeds = %d, want %d", len(speeds), len(levels))
 	}
+	if speeds[0] <= 0 {
+		t.Fatalf("speed = %v, want a positive measurement", speeds[0])
+	}
+}
+
+func TestCPUTimeAdvances(t *testing.T) {
+	start := cpuTime()
+	deadline := start + time.Millisecond
+	for cpuTime() < deadline {
+	}
+	if elapsed := cpuTime() - start; elapsed < time.Millisecond {
+		t.Fatalf("cpuTime advanced %s over a 1 ms busy loop", elapsed)
+	}
 }
 
 func TestMeasureInvalidTest(t *testing.T) {

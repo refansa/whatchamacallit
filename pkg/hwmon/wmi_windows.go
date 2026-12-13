@@ -31,10 +31,12 @@ package hwmon
 // https://learn.microsoft.com/en-us/windows/win32/wmisdk/swbemservices-execquery
 // https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-classes
 // https://learn.microsoft.com/en-us/windows/win32/wmisdk/querying-wmi
+// https://learn.microsoft.com/en-us/windows/win32/wmisdk/wmi-error-constants
 // https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-coinitializeex
 
 import (
 	"errors"
+	"fmt"
 	"runtime"
 
 	"github.com/go-ole/go-ole"
@@ -50,6 +52,8 @@ const (
 	thermalZoneBatch    = 1
 	maxThermalZoneValue = 1<<32 - 1
 	comSFalse           = 0x00000001
+	wbemNotSupported    = 0x8004100C
+	wbemInvalidClass    = 0x80041010
 )
 
 var (
@@ -70,13 +74,13 @@ func thermalZones() ([]thermalZone, error) {
 	defer runtime.UnlockOSThread()
 
 	if err := ole.CoInitializeEx(0, ole.COINIT_MULTITHREADED); err != nil && !isSFalse(err) {
-		return nil, err
+		return nil, fmt.Errorf("hwmon: initialize: %w", err)
 	}
 	defer ole.CoUninitialize()
 
 	unknown, err := oleutil.CreateObject(wmiLocatorProgID)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("hwmon: locator: %w", err)
 	}
 	if unknown == nil {
 		return nil, errWMILocator
@@ -85,13 +89,13 @@ func thermalZones() ([]thermalZone, error) {
 
 	locator, err := unknown.QueryInterface(ole.IID_IDispatch)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("hwmon: dispatch: %w", err)
 	}
 	defer locator.Release()
 
 	serviceRaw, err := oleutil.CallMethod(locator, "ConnectServer", nil, wmiNamespace)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("hwmon: connect: %w", err)
 	}
 	defer clearVariant(serviceRaw)
 	service := serviceRaw.ToIDispatch()
@@ -102,7 +106,10 @@ func thermalZones() ([]thermalZone, error) {
 
 	resultRaw, err := oleutil.CallMethod(service, "ExecQuery", thermalZoneQuery)
 	if err != nil {
-		return nil, err
+		if isMissingThermalClass(err) {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("hwmon: query: %w", err)
 	}
 	defer clearVariant(resultRaw)
 	result := resultRaw.ToIDispatch()
@@ -113,7 +120,7 @@ func thermalZones() ([]thermalZone, error) {
 
 	enumProperty, err := result.GetProperty(wmiEnumProperty)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("hwmon: enumerator: %w", err)
 	}
 	defer clearVariant(enumProperty)
 	enumUnknown := enumProperty.ToIUnknown()
@@ -122,7 +129,7 @@ func thermalZones() ([]thermalZone, error) {
 	}
 	enum, err := enumUnknown.IEnumVARIANT(ole.IID_IEnumVariant)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("hwmon: enum: %w", err)
 	}
 	if enum == nil {
 		return nil, errWMINoEnumerator
@@ -133,7 +140,10 @@ func thermalZones() ([]thermalZone, error) {
 	for {
 		itemRaw, length, err := enum.Next(thermalZoneBatch)
 		if err != nil {
-			return nil, err
+			if isSFalse(err) || isMissingThermalClass(err) {
+				break
+			}
+			return nil, fmt.Errorf("hwmon: next: %w", err)
 		}
 		if length == 0 {
 			break
@@ -202,6 +212,15 @@ func variantUint32(value *ole.VARIANT) (uint32, error) {
 	default:
 		return 0, errTemperatureType
 	}
+}
+
+func isMissingThermalClass(err error) bool {
+	var oleErr *ole.OleError
+	if errors.As(err, &oleErr) {
+		code := oleErr.Code()
+		return code == wbemNotSupported || code == wbemInvalidClass
+	}
+	return false
 }
 
 func isSFalse(err error) bool {

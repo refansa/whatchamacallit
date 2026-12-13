@@ -29,6 +29,7 @@ package collect
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"strconv"
 	"sync"
 	"time"
@@ -48,7 +49,10 @@ const (
 	bytesPerMegabyte     = 1024
 )
 
-const defaultMeasureInterval = 2 * time.Second
+const (
+	defaultMeasureInterval = 2 * time.Second
+	cachesSource           = "internal/collect/caches"
+)
 
 var errNoBenchmark = errors.New("no benchmark configured")
 
@@ -228,6 +232,11 @@ func (c Caches) startMeasurement(levels []cache.Level) {
 			err = errNoBenchmark
 		} else {
 			speeds, err = c.Bench(levels, test)
+		}
+		if err != nil {
+			slog.Default().Error("measurement failed", "source", cachesSource, "err", err)
+		} else {
+			slog.Default().Debug("measured levels", "source", cachesSource, "levels", len(speeds))
 		}
 		state.mu.Lock()
 		state.running = false

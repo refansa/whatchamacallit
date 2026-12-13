@@ -39,12 +39,14 @@ import (
 )
 
 type Memory struct {
-	Table func() (*dmi.Table, error)
+	Table    func() (*dmi.Table, error)
+	Fallback func() ([]dmi.MemoryDevice, bool)
 }
 
 func NewMemory() Memory {
 	return Memory{
-		Table: dmi.Read,
+		Table:    dmi.Read,
+		Fallback: dmi.FallbackMemory,
 	}
 }
 
@@ -52,6 +54,9 @@ func NewMemoryWithConfig(cfg *config.Config) Memory {
 	c := NewMemory()
 	if cfg.DisabledSubsystem("dmi") {
 		c.Table = disabledDMI
+		c.Fallback = func() ([]dmi.MemoryDevice, bool) {
+			return nil, false
+		}
 	}
 	return c
 }
@@ -66,15 +71,37 @@ func (c Memory) Fill(ctx context.Context, d *model.Data) error {
 		fillUnavailableMemory(d, err)
 		return nil
 	}
-	if err != nil {
-		return err
+	if err == nil {
+		devices := table.MemoryDevices()
+		if len(devices) == 0 {
+			devices = c.fallbackDevices()
+		}
+		return fillMemoryDevices(d, devices)
 	}
+	if devices := c.fallbackDevices(); devices != nil {
+		return fillMemoryDevices(d, devices)
+	}
+	fillUnavailableMemory(d, err)
+	return err
+}
 
+func (c Memory) fallbackDevices() []dmi.MemoryDevice {
+	if c.Fallback == nil {
+		return nil
+	}
+	devices, ok := c.Fallback()
+	if !ok {
+		return nil
+	}
+	return devices
+}
+
+func fillMemoryDevices(d *model.Data, devices []dmi.MemoryDevice) error {
 	tab := d.Tab("Memory")
 	frames := make([]model.Frame, 0, 2)
 	index := 0
 	unknownSlots := make([]string, 0, 2)
-	for _, device := range table.MemoryDevices() {
+	for _, device := range devices {
 		if !device.Occupied() {
 			continue
 		}

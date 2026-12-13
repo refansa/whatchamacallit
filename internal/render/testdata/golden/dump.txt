@@ -17,7 +17,7 @@
 
 	***** System *****
 Operating System Platform: linux
-Machine Hostname: 
+Machine Hostname: ?
        UEFI Boot: yes
      Secure Boot: no
 HVCI (Windows Only): —

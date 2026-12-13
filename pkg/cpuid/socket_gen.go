@@ -793,4 +793,10 @@ var socketRows = []SocketEntry{
 		Model:    "",
 		Socket:   "BGA 1356",
 	},
+	{
+		Vendor:   VendorIntel,
+		Codename: "Ivy Bridge-EP/EX",
+		Model:    "",
+		Socket:   "LGA 2011",
+	},
 }

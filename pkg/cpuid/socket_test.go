@@ -54,6 +54,14 @@ func TestSocketFor(t *testing.T) {
 			true,
 		},
 		{
+			"codename only Ivy Bridge",
+			cpuid.VendorIntel,
+			"Ivy Bridge-EP/EX",
+			"",
+			"LGA 2011",
+			true,
+		},
+		{
 			"codename and model",
 			cpuid.VendorIntel,
 			"Core i7 (Kaby Lake-R)",

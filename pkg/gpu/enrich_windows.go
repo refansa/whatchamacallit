@@ -64,7 +64,7 @@ func windowsDriverVersion(adapter *Adapter) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	defer deviceKey.Close()
+	defer func() { _ = deviceKey.Close() }()
 	driver, _, err := deviceKey.GetStringValue(driverValueName)
 	if err != nil || driver == "" {
 		return "", false
@@ -73,7 +73,7 @@ func windowsDriverVersion(adapter *Adapter) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	defer classKey.Close()
+	defer func() { _ = classKey.Close() }()
 	version, _, err := classKey.GetStringValue(driverVersionName)
 	if err != nil || version == "" {
 		return "", false
@@ -93,7 +93,7 @@ func windowsInstancePath(adapter *Adapter) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	defer root.Close()
+	defer func() { _ = root.Close() }()
 	vendors, err := root.ReadSubKeyNames(-1)
 	if err != nil {
 		return "", false
@@ -108,7 +108,7 @@ func windowsInstancePath(adapter *Adapter) (string, bool) {
 			continue
 		}
 		instances, err := key.ReadSubKeyNames(-1)
-		key.Close()
+		_ = key.Close()
 		if err != nil {
 			continue
 		}

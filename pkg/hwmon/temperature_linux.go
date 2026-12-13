@@ -24,6 +24,10 @@
 
 package hwmon
 
+import "errors"
+
+var errNoTemperatureSensor = errors.New("no temperature sensor")
+
 func Temperature(core int) (float64, error) {
 	devices, err := Discover(defaultRoot)
 	if err != nil {

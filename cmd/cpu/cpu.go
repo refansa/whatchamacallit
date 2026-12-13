@@ -50,8 +50,10 @@ func run(cmd *cobra.Command, _ []string) error {
 	}
 	data := &model.Data{}
 	data.Selection = flags.SelectionFromBase(cmd, cfg.Selection)
+	cpu := collect.NewCPUWithConfig(&cfg)
+	cpu.Warmup = true
 	for _, err := range model.Run(cmd.Context(), data, []model.Collector{
-		collect.NewCPUWithConfig(&cfg),
+		cpu,
 	}) {
 		cmd.PrintErrln(err)
 	}

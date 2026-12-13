@@ -129,6 +129,38 @@ func TestMasterTableSelectedFrame(t *testing.T) {
 	}
 }
 
+func TestMasterTableShowsEveryFrameWhenAllSelected(t *testing.T) {
+	data := &model.Data{}
+	first := model.DIMMFrame(0, nil)
+	first.Set("Size", model.Known("8 GB"))
+	second := model.DIMMFrame(1, nil)
+	second.Set("Size", model.Known("16 GB"))
+	data.Tab("Memory").Frames = append(
+		data.Tab("Memory").Frames,
+		first,
+		second,
+	)
+	selection := model.Selection{
+		Stick: model.AllFrames,
+	}
+	master := newMasterTable(
+		*data.Tab("Memory"),
+		selection,
+		52,
+		10,
+		masterTableTestStyles(),
+	)
+	sections := map[string]bool{}
+	for _, reference := range master.refs {
+		if reference != nil {
+			sections[reference.Section] = true
+		}
+	}
+	if !sections["Stick 0"] || !sections["Stick 1"] {
+		t.Fatalf("sections = %v", sections)
+	}
+}
+
 func TestMasterTableNarrowWidth(t *testing.T) {
 	master := newMasterTable(
 		*tableData().Tab("CPU"),

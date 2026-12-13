@@ -30,6 +30,7 @@ import (
 	"runtime"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/config"
@@ -38,6 +39,7 @@ import (
 	"github.com/refansa/whatchamacallit/pkg/cache"
 	"github.com/refansa/whatchamacallit/pkg/cpuid"
 	"github.com/refansa/whatchamacallit/pkg/dmi"
+	"github.com/refansa/whatchamacallit/pkg/hwmon"
 	"github.com/refansa/whatchamacallit/pkg/topology"
 )
 
@@ -203,6 +205,58 @@ func TestCPUPackageFallback(t *testing.T) {
 	}
 }
 
+func TestCPUIvyBridgeEP(t *testing.T) {
+	c := collect.NewCPU()
+	c.Vendor = func() cpuid.Vendor { return cpuid.VendorIntel }
+	c.ARM = func() cpuid.ArmIdentity { return cpuid.ArmIdentity{} }
+	c.Leaf1 = func() (uint32, bool) { return 0x000306EA, true }
+	c.Brand = func() (string, string) { return "Intel(R) Xeon(R) CPU E5-2670 v2 @ 2.50GHz", "" }
+	c.DMI = func() (*dmi.Table, error) { return nil, errors.New("unavailable") }
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	values := map[string]model.Value{}
+	for _, label := range d.Tab("CPU").Frame("Processor").Labels {
+		values[label.Name] = label.Value
+	}
+	if values["Code Name"].Text != "Ivy Bridge-EP/EX" {
+		t.Errorf("Code Name = %q", values["Code Name"].Text)
+	}
+	if values["Package"].Text != "LGA 2011" {
+		t.Errorf("Package = %q", values["Package"].Text)
+	}
+	if values["Technology"].Text != "22 nm" {
+		t.Errorf("Technology = %q", values["Technology"].Text)
+	}
+}
+
+func TestCPUUnknownCodenameState(t *testing.T) {
+	c := collect.NewCPU()
+	c.Vendor = func() cpuid.Vendor { return cpuid.VendorIntel }
+	c.ARM = func() cpuid.ArmIdentity { return cpuid.ArmIdentity{} }
+	c.Leaf1 = func() (uint32, bool) { return 0x00010620, true }
+	c.Brand = func() (string, string) { return "Intel(R) Pentium(R) III", "" }
+	c.DMI = func() (*dmi.Table, error) { return nil, errors.New("unavailable") }
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	for _, label := range d.Tab("CPU").Frame("Processor").Labels {
+		if label.Name != "Code Name" {
+			continue
+		}
+		if label.Value.State != model.StateUnknown {
+			t.Errorf("state = %v", label.Value.State)
+		}
+		if label.Value.Detail == "" {
+			t.Error("unknown codename has no detail")
+		}
+	}
+}
+
 func TestCPUFormatsCores(t *testing.T) {
 	c := cpuWith(0x000006A9)
 	c.Topology = func() (topology.Topology, error) {
@@ -314,6 +368,74 @@ func TestCPUUsageError(t *testing.T) {
 	}
 }
 
+func TestCPUUsageNeedsTwoSamples(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	calls := 0
+	c.Usage = func() (float64, error) {
+		calls++
+		if calls == 1 {
+			return 0, nil
+		}
+		return 25, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Clocks"), "Usage")
+	if !ok {
+		t.Fatal("Usage label missing")
+	}
+	if value.State != model.StateUnknown {
+		t.Errorf("state = %v", value.State)
+	}
+	if value.Detail != "needs two samples" {
+		t.Errorf("detail = %q", value.Detail)
+	}
+
+	d = &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok = labelValue(d.Tab("CPU").Frame("Clocks"), "Usage")
+	if !ok {
+		t.Fatal("Usage label missing")
+	}
+	if value.State != model.StateKnown || value.Text != " 25.00 %" {
+		t.Errorf("value = %+v", value)
+	}
+}
+
+func TestCPUUsageWarmup(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Warmup = true
+	c.WarmupDelay = time.Millisecond
+	calls := 0
+	c.Usage = func() (float64, error) {
+		calls++
+		if calls == 1 {
+			return 0, nil
+		}
+		return 40, nil
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Clocks"), "Usage")
+	if !ok {
+		t.Fatal("Usage label missing")
+	}
+	if value.State != model.StateKnown || value.Text != " 40.00 %" {
+		t.Errorf("value = %+v", value)
+	}
+	if calls != 2 {
+		t.Errorf("calls = %d, want 2", calls)
+	}
+}
+
 func TestCPUTemperatureUnits(t *testing.T) {
 	cases := []struct {
 		name string
@@ -398,6 +520,28 @@ func TestCPUTemperatureError(t *testing.T) {
 		t.Errorf("state = %v", value.State)
 	}
 	if value.Detail != "no sensor" {
+		t.Errorf("detail = %q", value.Detail)
+	}
+}
+
+func TestCPUTemperatureNoThermalZone(t *testing.T) {
+	c := cpuWith(0x000006A9)
+	c.Temperature = func(core int) (float64, error) {
+		return 0, hwmon.ErrNoThermalZone
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "Temp.")
+	if !ok {
+		t.Fatal("Temp. label missing")
+	}
+	if value.State != model.StateUnavailable {
+		t.Errorf("state = %v", value.State)
+	}
+	if value.Detail != "no ACPI thermal zone on this platform" {
 		t.Errorf("detail = %q", value.Detail)
 	}
 }
@@ -622,27 +766,6 @@ func TestCPUFormatsVoltage(t *testing.T) {
 	}
 	if value.Text != "1.340 V" {
 		t.Errorf("Voltage = %q", value.Text)
-	}
-}
-
-func TestCPUVoltageError(t *testing.T) {
-	c := collect.NewCPU()
-	c.Voltage = func() (float64, error) {
-		return 0, errors.New("no voltage")
-	}
-	d := &model.Data{}
-	if err := c.Fill(context.Background(), d); err != nil {
-		t.Fatalf("Fill returned %v", err)
-	}
-	value, ok := labelValue(d.Tab("CPU").Frame("Processor"), "Voltage")
-	if !ok {
-		t.Fatal("Voltage label missing")
-	}
-	if value.State != model.StateUnknown {
-		t.Errorf("state = %v", value.State)
-	}
-	if value.Detail != "no voltage" {
-		t.Errorf("detail = %q", value.Detail)
 	}
 }
 

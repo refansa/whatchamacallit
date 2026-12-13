@@ -210,6 +210,11 @@ func vendorValue(adapter *gpu.Adapter, names *pci.Names) model.Value {
 		value.Detail = detail
 		return value
 	}
+	if adapter.Vendor != "" {
+		value := model.Known(adapter.Vendor)
+		value.Detail = detail
+		return value
+	}
 	value := model.Known(fmt.Sprintf("0x%04X", adapter.VendorID))
 	value.Detail = detail
 	return value
@@ -222,6 +227,11 @@ func modelValue(adapter *gpu.Adapter, names *pci.Names) model.Value {
 	detail := gpu.DeviceIDText(adapter.VendorID, adapter.DeviceID)
 	if name, ok := names.Device(adapter.VendorID, adapter.DeviceID); ok {
 		value := model.Known(name)
+		value.Detail = detail
+		return value
+	}
+	if adapter.Name != "" {
+		value := model.Known(adapter.Name)
 		value.Detail = detail
 		return value
 	}
@@ -378,7 +388,7 @@ func rayTracingValue(apis *gpu.APIs) model.Value {
 
 func busValue(adapter *gpu.Adapter) model.Value {
 	if adapter.BusID == "" {
-		return model.Unknown("no PCI address")
+		return model.Unknown("no PCI location")
 	}
 	return model.Known(adapter.BusID)
 }

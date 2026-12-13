@@ -36,7 +36,7 @@ func fallbackVendorIdentifier() string {
 	if err != nil {
 		return ""
 	}
-	defer key.Close()
+	defer func() { _ = key.Close() }()
 	value, _, err := key.GetStringValue("VendorIdentifier")
 	if err != nil {
 		return ""

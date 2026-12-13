@@ -23,6 +23,8 @@
 package collect
 
 import (
+	"context"
+
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 )
@@ -39,4 +41,18 @@ func All(cfg *config.Config) []model.Collector {
 		NewCachesWithConfig(cfg),
 		NewBenchWithConfig(cfg),
 	}
+}
+
+func RunAndWait(ctx context.Context, data *model.Data, collectors []model.Collector) []error {
+	errs := model.Run(ctx, data, collectors)
+	waiting := make([]model.Collector, 0, len(collectors))
+	for _, collector := range collectors {
+		waiter, ok := collector.(model.Waiting)
+		if !ok {
+			continue
+		}
+		waiter.Wait()
+		waiting = append(waiting, collector)
+	}
+	return append(errs, model.Run(ctx, data, waiting)...)
 }

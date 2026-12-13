@@ -23,7 +23,6 @@
 package report
 
 import (
-	"context"
 	"errors"
 	"os"
 
@@ -75,7 +74,13 @@ func run(cmd *cobra.Command, _ []string) error {
 	}
 	data := &model.Data{}
 	data.Selection = flags.SelectionFromBase(cmd, cfg.Selection)
-	for _, err := range runAndWait(cmd.Context(), data, collect.All(&cfg)) {
+	collectors := collect.All(&cfg)
+	for _, collector := range collectors {
+		if cpu, ok := collector.(*collect.CPU); ok {
+			cpu.Warmup = true
+		}
+	}
+	for _, err := range collect.RunAndWait(cmd.Context(), data, collectors) {
 		cmd.PrintErrln(err)
 	}
 	selection := flags.ApplySelectionFrom(cmd, data, cfg.Selection)
@@ -92,20 +97,6 @@ func run(cmd *cobra.Command, _ []string) error {
 	tree.Selection = selection
 	tree.Fprint(cmd.OutOrStdout())
 	return nil
-}
-
-func runAndWait(ctx context.Context, data *model.Data, collectors []model.Collector) []error {
-	errs := model.Run(ctx, data, collectors)
-	waited := make([]model.Collector, 0, len(collectors))
-	for _, collector := range collectors {
-		waiter, ok := collector.(model.Waiting)
-		if !ok {
-			continue
-		}
-		waiter.Wait()
-		waited = append(waited, collector)
-	}
-	return append(errs, model.Run(ctx, data, waited)...)
 }
 
 func writeHTML(path string, data *model.Data, selection model.Selection) error {

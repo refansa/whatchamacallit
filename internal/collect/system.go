@@ -24,7 +24,6 @@ package collect
 
 import (
 	"context"
-	"os"
 
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/sysinfo"
@@ -45,7 +44,7 @@ func NewSystem() System {
 	return System{
 		OSName:     sysinfo.GetOSName,
 		Kernel:     sysinfo.GetKernel,
-		Hostname:   os.Hostname,
+		Hostname:   sysinfo.Hostname,
 		Uptime:     sysinfo.GetUptime,
 		Memory:     sysinfo.GetMemory,
 		UEFIBoot:   sysinfo.IsUEFIBoot,

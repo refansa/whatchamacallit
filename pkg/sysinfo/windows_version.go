@@ -48,6 +48,6 @@ func versionInformation() osVersionInfoExW {
 	info := osVersionInfoExW{
 		osVersionInfoSize: uint32(unsafe.Sizeof(osVersionInfoExW{})),
 	}
-	proc.Call(uintptr(unsafe.Pointer(&info)))
+	_, _, _ = proc.Call(uintptr(unsafe.Pointer(&info)))
 	return info
 }

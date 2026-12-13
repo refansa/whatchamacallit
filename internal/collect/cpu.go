@@ -28,10 +28,12 @@ package collect
 
 import (
 	"context"
+	"errors"
 	"math"
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/format"
@@ -51,12 +53,13 @@ import (
 // https://github.com/anrieff/libcpuid/blob/master/libcpuid/rdmsr.c
 
 const (
-	voltageCPU  = 0
-	voltageMSR  = 0xC0010000
-	cpuVidShift = 32
-	cpuVidMask  = 0x3F
-	cpuVidBase  = 1.55
-	cpuVidStep  = 0.0125
+	voltageCPU       = 0
+	voltageMSR       = 0xC0010000
+	cpuVidShift      = 32
+	cpuVidMask       = 0x3F
+	cpuVidBase       = 1.55
+	cpuVidStep       = 0.0125
+	usageWarmupDelay = 100 * time.Millisecond
 )
 
 type CPU struct {
@@ -76,6 +79,9 @@ type CPU struct {
 	MinMax       func(core int) (float64, float64, error)
 	Unit         format.TemperatureUnit
 	Decimal      bool
+	Warmup       bool
+	WarmupDelay  time.Duration
+	usageReady   bool
 }
 
 func NewCPU() *CPU {
@@ -138,6 +144,8 @@ func (c *CPU) Fill(ctx context.Context, d *model.Data) error {
 	}
 
 	leaf1, ok := c.Leaf1()
+	var codename cpuid.CodenameEntry
+	var codenameFound bool
 	if !ok {
 		for _, name := range x86IdentityLabels {
 			frame.Set(name, model.Unknown("CPUID unavailable"))
@@ -149,10 +157,10 @@ func (c *CPU) Fill(ctx context.Context, d *model.Data) error {
 		displayModel := cpuid.DisplayModel(baseModel, cpuid.ExtendedModel(leaf1))
 		detail := detailFor(leaf1)
 		brand, raw := c.Brand()
-		codename, codenameFound := cpuid.LookupCodename(c.Vendor(), displayFamily, displayModel, brand)
-		frame.Set("Code Name", codenameValue(codename, codenameFound))
-		frame.Set("Package", c.packageValue(codename, codenameFound, brand))
-		frame.Set("Technology", technologyValue(codename, codenameFound))
+		codename, codenameFound = cpuid.LookupCodename(c.Vendor(), displayFamily, displayModel, brand)
+		frame.Set("Code Name", codenameValue(&codename, codenameFound))
+		frame.Set("Package", c.packageValue(&codename, codenameFound, brand))
+		frame.Set("Technology", technologyValue(&codename, codenameFound))
 		if brand == "" {
 			frame.Set("Specification", model.Unknown("no brand string"))
 		} else {
@@ -245,23 +253,43 @@ func selectedType(topo *topology.Topology, index int) (topology.CoreType, bool) 
 }
 
 func (c *CPU) selectedCore(d *model.Data) int {
+	core := d.Selection.Core
+	if core == model.AllFrames {
+		core = 0
+	}
 	topo, err := c.Topology()
 	if err != nil {
-		return d.Selection.Core
+		return core
 	}
 	selected, ok := selectedType(&topo, d.Selection.Type)
 	if !ok {
-		return d.Selection.Core
+		return core
 	}
-	return selected.FirstCPU + d.Selection.Core
+	return selected.FirstCPU + core
 }
 
 func (c *CPU) fillUsage(d *model.Data) {
 	frame := d.Tab("CPU").Frame("Clocks")
+	if c.Warmup && !c.usageReady {
+		_, _ = c.Usage()
+		delay := c.WarmupDelay
+		if delay <= 0 {
+			delay = usageWarmupDelay
+		}
+		time.Sleep(delay)
+		c.usageReady = true
+	}
 	value, err := c.Usage()
 	if err != nil {
 		frame.Set("Usage", model.Unknown(err.Error()))
 		return
+	}
+	if !c.usageReady {
+		c.usageReady = true
+		if value == 0 {
+			frame.Set("Usage", model.Unknown("needs two samples"))
+			return
+		}
 	}
 	frame.Set("Usage", model.Known(format.Percent(value)))
 }
@@ -270,6 +298,10 @@ func (c *CPU) fillTemperature(d *model.Data) {
 	frame := d.Tab("CPU").Frame("Processor")
 	value, err := c.Temperature(c.selectedCore(d))
 	if err != nil {
+		if errors.Is(err, hwmon.ErrNoThermalZone) {
+			frame.Set("Temp.", model.Unavailable("no ACPI thermal zone on this platform"))
+			return
+		}
 		frame.Set("Temp.", failed(err))
 		return
 	}
@@ -407,7 +439,7 @@ var x86IdentityLabels = []string{
 	"Stepping",
 }
 
-func (c *CPU) packageValue(codename cpuid.CodenameEntry, codenameFound bool, brand string) model.Value {
+func (c *CPU) packageValue(codename *cpuid.CodenameEntry, codenameFound bool, brand string) model.Value {
 	if table, err := c.DMI(); err == nil {
 		if processor, ok := table.Processor(); ok && usableSocket(processor.Socket) {
 			return model.Known(processor.Socket)
@@ -418,7 +450,7 @@ func (c *CPU) packageValue(codename cpuid.CodenameEntry, codenameFound bool, bra
 			return model.Known(socket)
 		}
 	}
-	return model.Known("")
+	return model.Unknown("no socket data for this CPU")
 }
 
 func usableSocket(socket string) bool {
@@ -437,16 +469,16 @@ func usableSocket(socket string) bool {
 	return true
 }
 
-func codenameValue(codename cpuid.CodenameEntry, found bool) model.Value {
+func codenameValue(codename *cpuid.CodenameEntry, found bool) model.Value {
 	if !found {
-		return model.Known("unknown")
+		return model.Unknown("no codename entry for this CPU")
 	}
 	return model.Known(codename.Name)
 }
 
-func technologyValue(codename cpuid.CodenameEntry, found bool) model.Value {
+func technologyValue(codename *cpuid.CodenameEntry, found bool) model.Value {
 	if !found {
-		return model.Known("")
+		return model.Unknown("no technology for this CPU")
 	}
 	return model.Known(codename.Technology)
 }

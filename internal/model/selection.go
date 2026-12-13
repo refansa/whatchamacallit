@@ -24,6 +24,8 @@ package model
 
 import "fmt"
 
+const AllFrames = -1
+
 type Selection struct {
 	Type  int
 	Core  int
@@ -41,6 +43,9 @@ func ClampSelection(d *Data, s Selection) (Selection, []string) {
 }
 
 func clampSelection(warnings []string, d *Data, kind FrameKind, index int, flag, noun, scope string) (int, []string) {
+	if index == AllFrames {
+		return index, warnings
+	}
 	present, maximum := frameIndices(d, kind)
 	if kind == KindCore && len(present) == 0 {
 		return index, warnings
@@ -50,7 +55,7 @@ func clampSelection(warnings []string, d *Data, kind FrameKind, index int, flag,
 	}
 	message := fmt.Sprintf("--%s: Selected %s (%d) is not a valid number (%d is the maximum %s)",
 		flag, noun, index, maximum, scope)
-	return 0, append(warnings, message)
+	return AllFrames, append(warnings, message)
 }
 
 func frameIndices(d *Data, kind FrameKind) (map[int]bool, int) {

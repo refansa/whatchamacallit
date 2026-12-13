@@ -233,6 +233,4 @@ func kelvinTenthsToCelsius(value uint32) float64 {
 	return float64(value)/kelvinTenthsScale - celsiusKelvinOffset
 }
 
-var errNoTemperatureSensor = errors.New("no temperature sensor")
-
-var errNoVoltageSensor = errors.New("no voltage sensor")
+var ErrNoThermalZone = errors.New("no ACPI thermal zone")

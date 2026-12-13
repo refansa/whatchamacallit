@@ -383,3 +383,28 @@ func readBarSize(device string) (uint64, bool) {
 func parseResourceValue(text string) (uint64, error) {
 	return strconv.ParseUint(strings.TrimPrefix(text, hexPrefix), hexBase, fileBits)
 }
+
+func (m Monitorer) query(parent context.Context, name string, args ...string) []byte {
+	timeout := m.Timeout
+	if timeout <= 0 {
+		timeout = probeTimeout
+	}
+	ctx, cancel := context.WithTimeout(parent, timeout)
+	defer cancel()
+	run := m.Run
+	if run == nil {
+		run = runProbe
+	}
+	output, err := run(ctx, name, args...)
+	if err != nil {
+		return nil
+	}
+	return output
+}
+
+func (m Monitorer) debugRoot() string {
+	if m.DebugRoot == "" {
+		return debugDRIRoot
+	}
+	return m.DebugRoot
+}

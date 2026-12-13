@@ -74,8 +74,11 @@ func displayAdapters(devices []pci.Device) []Adapter {
 		if device.Class != pci.DisplayControllerClass {
 			continue
 		}
+		vendor, _ := pci.VendorName(device.VendorID)
 		adapters = append(adapters, Adapter{
-			BusID:    device.Address,
+			Name:     device.Name,
+			Vendor:   vendor,
+			BusID:    device.BusAddress,
 			VendorID: device.VendorID,
 			DeviceID: device.DeviceID,
 			Paths: AdapterPaths{

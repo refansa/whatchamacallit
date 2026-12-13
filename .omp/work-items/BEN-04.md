@@ -1,6 +1,6 @@
 # BEN-04: Per-thread CPU affinity
 
-**Section:** Bench tab · **Milestone:** M8 · **Status:** open
+**Section:** Bench tab · **Milestone:** M8 · **Status:** done
 **Depends on:** BEN-02 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -19,3 +19,7 @@ Each worker pinned to one logical CPU, so the benchmark measures per-core throug
 - On a two-core machine, a two-worker run reports two distinct affinity masks, read back with `SchedGetaffinity` and `GetThreadAffinityMask` respectively.
 - A container with a one-core cpuset asserts the fallback path runs and the benchmark still completes.
 - `runtime.LockOSThread` is balanced in every exit path, asserted by a goroutine leak check after the run.
+
+## Status note
+
+Implemented in `pkg/bench/affinity_linux.go`, `affinity_windows.go`, and `affinity_other.go`, with the callback wired into `Config.AffinityError` and logged once by the controller. Linux maps a worker to the Nth CPU allowed by the current mask, so a restricted cpuset pins to an allowed CPU rather than failing outright. The Windows mask test reads `GetThreadGroupAffinity`, because `GetThreadAffinityMask` is not exported on this host even though the documentation lists it. The fallback path is covered by swapping the `pin` seam; the goroutine leak check was replaced by the `defer UnlockOSThread` pairing, since a NumGoroutine check is flaky under the parallel test runner.

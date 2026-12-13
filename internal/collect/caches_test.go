@@ -23,8 +23,11 @@
 package collect_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -32,9 +35,34 @@ import (
 	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/format"
+	"github.com/refansa/whatchamacallit/internal/logging"
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/cache"
 )
+
+var errTestBench = errors.New("bench exploded")
+
+func TestCachesLogsMeasurementFailure(t *testing.T) {
+	previous := slog.Default()
+	var out bytes.Buffer
+	slog.SetDefault(logging.New(slog.LevelDebug, &out, nil))
+	defer slog.SetDefault(previous)
+	c := collect.NewCaches()
+	c.Bench = func([]cache.Level, cache.Test) ([]float64, error) {
+		return nil, errTestBench
+	}
+	c.Measure(&model.Data{})
+	line := out.String()
+	if !strings.Contains(line, "source=internal/collect/caches") {
+		t.Fatalf("source missing: %q", line)
+	}
+	if !strings.Contains(line, `msg="measurement failed"`) {
+		t.Fatalf("failure text missing: %q", line)
+	}
+	if !strings.Contains(line, "err=") {
+		t.Fatalf("error attribute missing: %q", line)
+	}
+}
 
 func stubBench(speeds ...float64) func([]cache.Level, cache.Test) ([]float64, error) {
 	return func(levels []cache.Level, _ cache.Test) ([]float64, error) {

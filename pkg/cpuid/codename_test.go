@@ -80,6 +80,16 @@ func TestCodename(t *testing.T) {
 			true,
 		},
 		{
+			"Intel Ivy Bridge-EP",
+			cpuid.VendorIntel,
+			0x6,
+			0x3E,
+			"Intel(R) Xeon(R) CPU E5-2670 v2 @ 2.50GHz",
+			"Ivy Bridge-EP/EX",
+			"22 nm",
+			true,
+		},
+		{
 			"absent",
 			cpuid.VendorIntel,
 			0x6,

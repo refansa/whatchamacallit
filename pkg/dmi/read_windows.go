@@ -70,11 +70,3 @@ func Read() (*Table, error) {
 	table.Version = fmt.Sprintf("%d.%d", buffer[1], buffer[2])
 	return table, nil
 }
-
-func FallbackBoard() (Board, bool) {
-	return Board{}, false
-}
-
-func FallbackBIOS() (BIOS, bool) {
-	return BIOS{}, false
-}

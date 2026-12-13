@@ -1,6 +1,6 @@
 # ABT-03: Version banner with dependency list
 
-**Section:** About tab · **Milestone:** M9 · **Status:** open
+**Section:** About tab · **Milestone:** M9 · **Status:** done
 **Depends on:** PLT-10, ABT-01 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -19,3 +19,7 @@
 - A run on a machine with every dependency present lists each as found.
 - A run in a bare container lists each as absent, exits 0, and prints nothing to stderr.
 - The output order is identical across two runs on the same machine.
+
+## Status note
+
+`--version` prints the program version, the Go runtime, the OS and architecture, then one line per optional source in a fixed order. The same block heads the issue file. The privileged helper is reported by path presence, and `privhelper-dmi` reports availability of the DMI verb from the protocol version rather than a live handshake. Probe details are recorded in `internal/diagnostics`.

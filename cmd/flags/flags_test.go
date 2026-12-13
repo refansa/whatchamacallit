@@ -68,10 +68,10 @@ func parsedCommand(t *testing.T, args ...string) (*cobra.Command, *bytes.Buffer)
 	}
 	errOut := &bytes.Buffer{}
 	cmd.SetErr(errOut)
-	cmd.Flags().Int("type", 0, "")
-	cmd.Flags().Int("core", 0, "")
-	cmd.Flags().Int("stick", 0, "")
-	cmd.Flags().Int("gpu", 0, "")
+	cmd.Flags().Int("type", model.AllFrames, "")
+	cmd.Flags().Int("core", model.AllFrames, "")
+	cmd.Flags().Int("stick", model.AllFrames, "")
+	cmd.Flags().Int("gpu", model.AllFrames, "")
 	cmd.SetArgs(args)
 	if err := cmd.Execute(); err != nil {
 		t.Fatal(err)
@@ -83,7 +83,7 @@ func TestSelectionFlags(t *testing.T) {
 	cmd, errOut := parsedCommand(t, "--type", "1", "--stick", "99", "--gpu", "1")
 	selection := ApplySelection(cmd, selectionFixture())
 
-	if selection.Type != 1 || selection.Stick != 0 || selection.GPU != 1 {
+	if selection.Type != 1 || selection.Stick != model.AllFrames || selection.GPU != 1 {
 		t.Fatalf("selection = %+v", selection)
 	}
 	diagnostics := errOut.String()
@@ -106,8 +106,8 @@ func TestSelectionFlagsStaySilentWhenUnset(t *testing.T) {
 func TestSelectionFlagsWarnWithoutFrames(t *testing.T) {
 	cmd, errOut := parsedCommand(t, "--gpu", "1")
 	selection := ApplySelection(cmd, &model.Data{})
-	if selection.GPU != 0 {
-		t.Fatalf("gpu = %d, want 0", selection.GPU)
+	if selection.GPU != model.AllFrames {
+		t.Fatalf("gpu = %d, want %d", selection.GPU, model.AllFrames)
 	}
 	if !strings.Contains(errOut.String(), "--gpu") {
 		t.Fatalf("diagnostics = %q", errOut.String())

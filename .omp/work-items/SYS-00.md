@@ -1,6 +1,6 @@
 # SYS-00: Hostname (already shipped)
 
-**Section:** System tab · **Milestone:** none · **Status:** open
+**Section:** System tab · **Milestone:** none · **Status:** done
 **Depends on:** none · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -21,3 +21,9 @@ Issue #10 asks for the CLI and tab shape to be re-determined. Whether the User b
 
 - `go test ./pkg/sysinfo -run TestHostname` passes and compares against `os.Hostname()`.
 - The value appears in every renderer: the CLI table, the dump, the JSON, and the HTML report.
+
+## Implementation notes
+
+`pkg/sysinfo.Hostname` wraps `os.Hostname`, and the System collector defaults to it, so the read lives where the item says it does. `TestHostname` compares against `os.Hostname` for the running machine, and `TestHostnameReachesEveryRenderer` fills the System tab with a stubbed hostname and asserts the value survives the tree, the table, the JSON, and the HTML.
+
+The issue report already replaces the hostname with `sensitive data`, and that stays with PLT-10.

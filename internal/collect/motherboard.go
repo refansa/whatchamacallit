@@ -103,26 +103,30 @@ func (c Motherboard) Fill(ctx context.Context, d *model.Data) error {
 			bios = value
 		}
 	}
-	if fallback, ok := c.FallbackBoard(); ok {
-		if board.Manufacturer == "" {
-			board.Manufacturer = fallback.Manufacturer
-		}
-		if board.Model == "" {
-			board.Model = fallback.Model
-		}
-		if board.Revision == "" {
-			board.Revision = fallback.Revision
+	if board.Manufacturer == "" || board.Model == "" || board.Revision == "" {
+		if fallback, ok := c.FallbackBoard(); ok {
+			if board.Manufacturer == "" {
+				board.Manufacturer = fallback.Manufacturer
+			}
+			if board.Model == "" {
+				board.Model = fallback.Model
+			}
+			if board.Revision == "" {
+				board.Revision = fallback.Revision
+			}
 		}
 	}
-	if fallback, ok := c.FallbackBIOS(); ok {
-		if bios.Vendor == "" {
-			bios.Vendor = fallback.Vendor
-		}
-		if bios.Version == "" {
-			bios.Version = fallback.Version
-		}
-		if bios.Date == "" {
-			bios.Date = fallback.Date
+	if bios.Vendor == "" || bios.Version == "" || bios.Date == "" {
+		if fallback, ok := c.FallbackBIOS(); ok {
+			if bios.Vendor == "" {
+				bios.Vendor = fallback.Vendor
+			}
+			if bios.Version == "" {
+				bios.Version = fallback.Version
+			}
+			if bios.Date == "" {
+				bios.Date = fallback.Date
+			}
 		}
 	}
 
@@ -206,10 +210,14 @@ func chipsetValues(device pci.Device, names *pci.Names) (model.Value, model.Valu
 	vendor := model.Known(raw)
 	if name, ok := names.Vendor(device.VendorID); ok {
 		vendor = model.Known(name)
+	} else if name, ok := pci.VendorName(device.VendorID); ok {
+		vendor = model.Known(name)
 	}
 	chipset := model.Known(raw)
 	if name, ok := names.Device(device.VendorID, device.DeviceID); ok {
 		chipset = model.Known(name)
+	} else if device.Name != "" {
+		chipset = model.Known(device.Name)
 	}
 	return vendor, chipset
 }

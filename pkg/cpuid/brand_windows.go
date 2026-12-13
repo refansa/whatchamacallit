@@ -34,7 +34,7 @@ func brandFromOS() string {
 	if err != nil {
 		return ""
 	}
-	defer key.Close()
+	defer func() { _ = key.Close() }()
 	value, _, err := key.GetStringValue("ProcessorNameString")
 	if err != nil {
 		return ""

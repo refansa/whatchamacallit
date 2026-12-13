@@ -30,7 +30,7 @@ func Temperature(core int) (float64, error) {
 		return 0, err
 	}
 	if len(zones) == 0 {
-		return 0, errNoTemperatureSensor
+		return 0, ErrNoThermalZone
 	}
 	return kelvinTenthsToCelsius(zones[0].CurrentTemperature), nil
 }

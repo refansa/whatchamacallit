@@ -159,8 +159,8 @@ func TestTableRendersFailureStatesDistinctly(t *testing.T) {
 	if rows["Known"] != "v" {
 		t.Errorf("Known = %q, want %q", rows["Known"], "v")
 	}
-	if rows["Unknown"] != "" {
-		t.Errorf("Unknown = %q, want empty", rows["Unknown"])
+	if rows["Unknown"] != "?" {
+		t.Errorf("Unknown = %q, want a question mark", rows["Unknown"])
 	}
 	if rows["Unavailable"] != "—" {
 		t.Errorf("Unavailable = %q, want a dash", rows["Unavailable"])
@@ -442,6 +442,22 @@ func TestTable_Fprint_BoxWidthWithMixedValues(t *testing.T) {
 		if got := utf8.RuneCountInString(line); got != width {
 			t.Errorf("line %d width = %d, want %d: %q", i, got, width, line)
 		}
+	}
+}
+
+func TestSelectedFrameAll(t *testing.T) {
+	frame := model.DIMMFrame(3, nil)
+	all := model.Selection{
+		Stick: model.AllFrames,
+	}
+	if !render.SelectedFrame(frame, all) {
+		t.Fatal("all selection filtered a stick")
+	}
+	first := model.Selection{
+		Stick: 0,
+	}
+	if render.SelectedFrame(frame, first) {
+		t.Fatal("index selection kept another stick")
 	}
 }
 

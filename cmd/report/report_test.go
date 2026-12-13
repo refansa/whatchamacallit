@@ -26,6 +26,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/refansa/whatchamacallit/internal/collect"
 	"github.com/refansa/whatchamacallit/internal/model"
 )
 
@@ -56,7 +57,7 @@ func (w *waitCollector) Wait() {
 func TestRunAndWaitRefillsWaitingCollectors(t *testing.T) {
 	collector := &waitCollector{}
 	data := &model.Data{}
-	errs := runAndWait(context.Background(), data, []model.Collector{
+	errs := collect.RunAndWait(context.Background(), data, []model.Collector{
 		collector,
 	})
 	if len(errs) != 0 {

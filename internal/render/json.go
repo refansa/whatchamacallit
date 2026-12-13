@@ -51,9 +51,10 @@ type jsonFrame struct {
 }
 
 type jsonLabel struct {
-	Label string `json:"label"`
-	Value string `json:"value"`
-	State string `json:"state"`
+	Label  string `json:"label"`
+	Value  string `json:"value"`
+	State  string `json:"state"`
+	Detail string `json:"detail,omitempty"`
 }
 
 func (j *JSON) Fprint(w io.Writer) error {
@@ -74,9 +75,10 @@ func (j *JSON) mirror() []jsonTab {
 			labels := make([]jsonLabel, 0, len(frame.Labels))
 			for _, label := range frame.Labels {
 				labels = append(labels, jsonLabel{
-					Label: label.Name,
-					Value: label.Value.Text,
-					State: label.Value.State.String(),
+					Label:  label.Name,
+					Value:  label.Value.Text,
+					State:  label.Value.State.String(),
+					Detail: label.Value.Detail,
 				})
 			}
 			frames = append(frames, jsonFrame{

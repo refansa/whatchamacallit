@@ -59,6 +59,7 @@ func LookupCodename(vendor Vendor, family, model uint32, brand string) (Codename
 		if entry.Pattern == "" {
 			if !found {
 				best = entry
+				found = true
 			}
 			continue
 		}

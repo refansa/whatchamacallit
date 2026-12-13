@@ -1,7 +1,11 @@
 # PLT-11: Message catalogs
 
-**Section:** Platform foundations · **Milestone:** M9 · **Status:** open
+**Section:** Platform foundations · **Milestone:** M9 · **Status:** rejected
 **Depends on:** PLT-08 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
+
+## Rejection
+
+Declined by the maintainer on 2026-12-12. Do not implement this item, and do not schedule it again. A translation layer was built and reverted in full: the catalog package, the `locale` config key, and the renderer and TUI plumbing are gone.
 
 ## What this is
 

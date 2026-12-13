@@ -1,6 +1,6 @@
 # PLT-10: Levelled logging and issue diagnostics
 
-**Section:** Platform foundations · **Milestone:** M9 · **Status:** open
+**Section:** Platform foundations · **Milestone:** M9 · **Status:** done
 **Depends on:** PLT-02 · **Index:** [09-work-breakdown.md](../plan/09-work-breakdown.md)
 
 ## What this is
@@ -22,3 +22,7 @@ Once 120 fields can fail independently, silence becomes the bug. This item adds 
 - A collector forced to fail appears in the log with the right `source` value and the failure text: assert on the formatted line, not only the file length.
 - Issue mode on a clean machine writes one file, exits 0, and the file contains every tab heading and the string `state=unavailable` for fields Windows cannot fill.
 - Running issue mode twice produces two distinct files and never overwrites an earlier capture.
+
+## Status note
+
+Implemented as `internal/logx`, `internal/diagnostics`, and the `--verbose`, `--debug`, `--log-file`, and `--issue` flags on the root command. The logger is process-global (`logx.Default`) rather than passed to each collector; the cache measurement logs with source `internal/collect/caches` through that global. Issue mode reuses `collect.RunAndWait` and names its file from the timestamp, appending `-1`, `-2` when a capture already exists in the same second.

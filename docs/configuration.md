@@ -106,10 +106,10 @@ Here is every key the loader accepts, at its default:
   "refresh_seconds": 1,
   "default_tab": "CPU",
   "selection": {
-    "type": 0,
-    "core": 0,
-    "stick": 0,
-    "gpu": 0
+    "type": -1,
+    "core": -1,
+    "stick": -1,
+    "gpu": -1
   },
   "cpuid_decimal": false,
   "daemon_autostart": true,
@@ -133,7 +133,7 @@ The table is the reference for the file keys. Start with `temperature_unit` and 
 | `temperature_unit` | string | `"celsius"` | Unit for the CPU temperature; accepts `celsius`, `fahrenheit`, `kelvin`, and `rankine`, case-insensitively |
 | `refresh_seconds` | integer | `1` | TUI refresh interval in seconds; minimum 1 |
 | `default_tab` | string | `"CPU"` | Starting tab of the TUI; exact, case-sensitive match. See [Accepted tabs](#accepted-tabs) |
-| `selection` | object | `0` for every field | Frame and core selection; see [Selection fields](#selection-fields) |
+| `selection` | object | `-1` for every field | Frame and core selection; see [Selection fields](#selection-fields) |
 | `cpuid_decimal` | boolean | `false` | Prints CPUID family and model fields, plus the ARM implementer, variant, and part fields, in decimal instead of hex |
 | `daemon_autostart` | boolean | `true` | Starts the privileged helper at launch for every command on Linux, through a pkexec prompt, when it is not already running. Set `false` to leave the helper to an external start |
 | `bus_clock` | number | `0` | Overrides the reported bus clock in MHz; must be 0 or greater. `0` disables the override. See [Bus clock sources](#bus-clock-sources) |
@@ -153,18 +153,16 @@ The TUI uses one keymap. `left` and `right` switch tabs; `up` and `down` move th
 
 ### Selection fields
 
-The `selection` object is a filter, not a starting index. When you pick stick 1, the report draws only stick 1; the other sticks disappear. `0` is the first item. Leave the block out to use index 0.
-
-`core` works differently: it picks which core the CPU tab reads.
+The `selection` object is a filter. `-1` draws every frame of that kind, which is the default. When you pick stick 1, the report draws only stick 1; the other sticks disappear. `0` is the first item. Leave the block out to draw everything.
 
 | Selection key | Default | What it selects |
 | --- | --- | --- |
-| `selection.type` | `0` | CPU type frame; 0 is the first type |
-| `selection.core` | `0` | CPU core for the temperature and clock readings |
-| `selection.stick` | `0` | Memory stick frame |
-| `selection.gpu` | `0` | Graphics card frame; 0 is the first card |
+| `selection.type` | `-1` | CPU type frames; -1 draws every type |
+| `selection.core` | `-1` | CPU core for the temperature and clock readings; -1 uses the first core of the selected type |
+| `selection.stick` | `-1` | Memory stick frames; -1 draws every stick |
+| `selection.gpu` | `-1` | Graphics card frames; -1 draws every card |
 
-An out-of-range `type`, `stick`, or `gpu` resets to 0. Only a flag you changed prints a warning. `core` isn’t checked. A value past the last core leaves the per-core readings blank, so keep it within the core count. The file rejects negative values; flags don’t. All four flags are global; every subcommand accepts them. `report`, `tui`, `memory`, and `graphics` use the whole selection. `cpu` uses `--core`. A changed `--type`, `--stick`, or `--gpu` can print a range warning.
+An out-of-range `type`, `core`, `stick`, or `gpu` resets to `-1`, so the tab falls back to showing everything. Only a flag you changed prints a warning. The file rejects values below `-1`; flags don’t. All four flags are global; every subcommand accepts them. `report`, `tui`, `memory`, and `graphics` use the whole selection. `cpu` uses `--core`. A changed `--type`, `--core`, `--stick`, or `--gpu` can print a range warning.
 
 ## Environment variables
 

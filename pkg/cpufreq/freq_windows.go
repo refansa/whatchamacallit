@@ -105,7 +105,7 @@ func registryFrequency(core int) (uint32, error) {
 	if err != nil {
 		return 0, err
 	}
-	defer key.Close()
+	defer func() { _ = key.Close() }()
 	value, _, err := key.GetIntegerValue(processorMHzValue)
 	if err != nil {
 		return 0, err

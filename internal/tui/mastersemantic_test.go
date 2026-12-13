@@ -80,9 +80,15 @@ func TestMasterValueStates(t *testing.T) {
 	if got := m.masterDetailView(); !strings.Contains(got, "unknown") {
 		t.Fatal("unknown state missing")
 	}
+	if got := m.masterDetailView(); !strings.Contains(got, "read failed") {
+		t.Fatal("unknown detail missing")
+	}
 	m.masterTable.move(1)
 	if got := m.masterDetailView(); !strings.Contains(got, "unavailable") {
 		t.Fatal("unavailable state missing")
+	}
+	if got := m.masterDetailView(); !strings.Contains(got, "not supported") {
+		t.Fatal("unavailable detail missing")
 	}
 }
 

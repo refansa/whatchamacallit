@@ -36,7 +36,7 @@ func GetOSName() string {
 	product, display := "", ""
 	key, err := registry.OpenKey(registry.LOCAL_MACHINE, currentVersionKey, registry.QUERY_VALUE)
 	if err == nil {
-		defer key.Close()
+		defer func() { _ = key.Close() }()
 		product, _, _ = key.GetStringValue("ProductName")
 		display, _, _ = key.GetStringValue("DisplayVersion")
 	}

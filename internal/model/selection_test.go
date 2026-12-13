@@ -88,7 +88,13 @@ func TestClampSelectionResetsOutOfRange(t *testing.T) {
 		Stick: 99,
 		GPU:   5,
 	})
-	if selection != (model.Selection{}) {
+	want := model.Selection{
+		Type:  model.AllFrames,
+		Core:  model.AllFrames,
+		Stick: model.AllFrames,
+		GPU:   model.AllFrames,
+	}
+	if selection != want {
 		t.Fatalf("selection = %+v", selection)
 	}
 	if len(warnings) != 4 {
@@ -106,6 +112,27 @@ func TestClampSelectionResetsOutOfRange(t *testing.T) {
 		if !strings.Contains(joined, want) {
 			t.Errorf("warnings missing %q:\n%s", want, joined)
 		}
+	}
+}
+
+func TestClampSelectionKeepsAll(t *testing.T) {
+	selection, warnings := model.ClampSelection(selectionData(), model.Selection{
+		Type:  model.AllFrames,
+		Core:  model.AllFrames,
+		Stick: model.AllFrames,
+		GPU:   model.AllFrames,
+	})
+	if len(warnings) != 0 {
+		t.Fatalf("warnings = %q", warnings)
+	}
+	want := model.Selection{
+		Type:  model.AllFrames,
+		Core:  model.AllFrames,
+		Stick: model.AllFrames,
+		GPU:   model.AllFrames,
+	}
+	if selection != want {
+		t.Fatalf("selection = %+v", selection)
 	}
 }
 
@@ -137,8 +164,8 @@ func TestClampSelectionWarnsOnEmptyKind(t *testing.T) {
 	selection, warnings := model.ClampSelection(data, model.Selection{
 		GPU: 1,
 	})
-	if selection.GPU != 0 {
-		t.Fatalf("gpu = %d, want 0", selection.GPU)
+	if selection.GPU != model.AllFrames {
+		t.Fatalf("gpu = %d, want %d", selection.GPU, model.AllFrames)
 	}
 	found := false
 	for _, warning := range warnings {

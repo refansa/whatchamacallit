@@ -31,6 +31,7 @@ import (
 
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/internal/render"
+	"github.com/refansa/whatchamacallit/internal/testutil"
 )
 
 type reportTab struct {
@@ -56,7 +57,7 @@ func jsonOutput(t *testing.T) []byte {
 }
 
 func TestJSONGolden(t *testing.T) {
-	checkGolden(t, filepath.Join("testdata", "golden", "report.json"), jsonOutput(t))
+	testutil.AssertGolden(t, jsonOutput(t), filepath.Join("testdata", "golden", "report.json"))
 }
 
 func TestJSONCarriesExplicitNames(t *testing.T) {

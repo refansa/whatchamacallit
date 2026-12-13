@@ -20,18 +20,20 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-//go:build !linux
+//go:build !linux && !windows
 
 package cache
 
 import "time"
+
+var epoch = time.Now()
 
 func pinCPU() func() {
 	return noRestore
 }
 
 func cpuTime() time.Duration {
-	return time.Duration(time.Now().UnixNano())
+	return time.Since(epoch)
 }
 
 func noRestore() {}

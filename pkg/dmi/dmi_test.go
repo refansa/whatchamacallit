@@ -156,6 +156,50 @@ func TestMalformedStringIndex(t *testing.T) {
 	}
 }
 
+func TestMalformedStructureRecovery(t *testing.T) {
+	const (
+		physicalMemoryArrayType      = 16
+		memoryArrayMappedAddressType = 19
+		physicalMemoryArrayHandle    = 0x32
+		mappedAddressHandle          = 0x33
+	)
+	table := readFixture(t, "ami-x79.bin")
+
+	var array, mapped bool
+	for _, structure := range table.Structures {
+		switch {
+		case structure.Type == physicalMemoryArrayType && structure.Handle == physicalMemoryArrayHandle:
+			array = true
+		case structure.Type == memoryArrayMappedAddressType && structure.Handle == mappedAddressHandle:
+			mapped = true
+		}
+	}
+	if !array || !mapped {
+		t.Fatalf("structures = %d, array = %v, mapped = %v", len(table.Structures), array, mapped)
+	}
+
+	board, ok := table.Board()
+	if !ok || board.Manufacturer == "" {
+		t.Errorf("board = %+v, %v", board, ok)
+	}
+	bios, ok := table.BIOS()
+	if !ok || bios.Version == "" {
+		t.Errorf("BIOS = %+v, %v", bios, ok)
+	}
+	processor, ok := table.Processor()
+	if !ok || processor.ExternalClock == 0 {
+		t.Errorf("processor = %+v, %v", processor, ok)
+	}
+	devices := table.MemoryDevices()
+	if len(devices) == 0 {
+		t.Errorf("no memory devices")
+	}
+	t.Logf("board=%+v bios=%+v processor=%+v devices=%d", board, bios, processor, len(devices))
+	for _, device := range devices {
+		t.Logf("device=%+v", device)
+	}
+}
+
 func TestTruncatedStream(t *testing.T) {
 	if _, err := Parse([]byte{
 		2,

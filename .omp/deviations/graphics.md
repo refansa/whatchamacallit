@@ -143,3 +143,27 @@
 **Why**: this tree has no COM or D3D12 bindings, following GPU-11. The sysfs resource list is the same data pciutils turns into BAR sizes, and taking the largest region avoids the per-vendor BAR index the reference hard-codes.
 
 **Risk**: the Windows path is cross-compiled, never run. An unreadable `resource` file or an adapter with no VRAM total leaves the row empty rather than reporting a false Disabled.
+
+## GPU-01: the registry instance is used as the PCI bus id
+
+**Item**: GPU-01, card enumeration and selection.
+
+**Asked**: enumerate adapters and report the PCI bus id.
+
+**Shipped**: `pkg/pci/enum_windows.go` stores the `Enum\PCI` subkey name in `Device.Address`, and `pkg/gpu/gpu.go:82` copies it to `BusID` and `AdapterPaths.InstanceID`. The first Windows run printed `Bus 4&16866de7&0&0010`.
+
+**Why**: the registry instance name is the only address the Windows enumeration produces, and the driver lookup in `pkg/gpu/enrich_windows.go` needs the same value.
+
+**Risk**: the Bus row is wrong on every Windows machine, and probe matching by bus id cannot work if Windows probes are added later.
+
+## GPU-02: pci.ids is never found on Windows
+
+**Item**: GPU-02, vendor and model names.
+
+**Asked**: friendly names from the table, with a Windows fallback to the vendor string.
+
+**Shipped**: `pkg/pci/names.go:35` searches `/usr/share/hwdata` and `/usr/share/misc` only, so `SystemNames` returns `ErrNamesUnavailable` on Windows. The first run printed `Vendor 0x1002`, `Model 0x1002:0x675B`, and chipset `8086:1c5c`.
+
+**Why**: no Windows path and no embedded copy of the table.
+
+**Risk**: every Windows report shows raw IDs for the graphics card and the chipset. A registry `DeviceDesc` fallback or an embedded `pci.ids` is needed.

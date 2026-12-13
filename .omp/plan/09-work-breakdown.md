@@ -49,7 +49,7 @@ Two field-level items are roots for their own chains. `CPU-01` (CPUID read and a
 | PLT-09 | Add configuration: a file plus environment variables, including a bus-clock override and a per-subsystem disable switch, and a `collect.All()` collector registry that the whole-model renderers consume. | none | none | PLT-03 | M9 | override changes the dump; disabling a subsystem flips its fields to unavailable |
 | PLT-10 | Add levelled logging to stderr and an optional log file, and an issue-report mode that writes diagnostics to a file. | none | none | PLT-02 | M9 | a forced field failure appears in the log with the source path |
 | PLT-11 | Add message catalogs. This is out of parity scope unless requested; keep every user-visible string behind one lookup so it stays cheap to add. | none | none | PLT-08 | M9 | no literal user string outside the catalog |
-| PLT-12 | Build the fixture harness: one parser test per source, CPUID and DMI binary fixtures, and a CI job that fails when a should-be-known field is empty. | none | none | PLT-03, CPU-01, MB-01 | M10 | CI red when a collector is stubbed out |
+| PLT-12 | Build the fixture harness: one parser test per source, CPUID and DMI binary fixtures, and the expected-known table the parity job reads. | none | none | PLT-03, CPU-01, MB-01 | M10 | A table row names a field no collector emits |
 | PLT-13 | Give the TUI a vertical scroll offset, clip frames to the content viewport, scroll with Up and Down, and show the position in the footer. | none | none | PLT-08 | M9 | the last frame of a tab taller than the terminal is reachable with Up, Down, or End, and no frame line covers the tab bar, separator, or footer |
 | PLT-14 | Start the privileged helper at CLI launch by default, pass the socket path through pkexec, wait for it, and warn without aborting on failure. | none | none | PLT-05, PLT-09 | M9 | the default starts the helper once, a cancelled prompt warns and falls back, an already running helper is not relaunched, and daemon_autostart=false opts out |
 | PLT-15 | Add a bounded privileged DMI table read to the helper so the parser can read the raw SMBIOS tables without running the CLI as root. | none | none | PLT-05, PLT-14 | M9 | the helper returns the two DMI files and rejects any other path, and the protocol round trip covers the new verb |
@@ -194,9 +194,10 @@ The twelve cross-cutting rows of the gap table do not sit under a tab, so here i
 
 Each gap-table item maps to exactly one row in [04-gap-cpux.md](04-gap-cpux.md), so parity progress is countable: 84 work items; seventy are done and 14 are open. `SYS-00` is counted among the open items but already ships and needs no work. `PLT-13`, `PLT-14`, `PLT-15`, `PLT-16`, and `EXTEND-01` are outside the gap table and are excluded from parity progress. The `ISSUES-*` items track audit follow-ups from GitHub issues and are excluded as well.
 
-The status of an item is one of four values, and the last two need a note in the item:
+The status of an item is one of five values, and every value except open needs a note in the item:
 
 - **open**: no code
 - **partial**: one OS done, or the fallback only
 - **done**: field present on both target OSes, or explicitly unavailable with the reason recorded
 - **blocked**: needs hardware or a decision the plan flags, such as a vendor SDK choice for Windows GPU monitoring
+- **rejected**: declined by the maintainer, so no code is written and the item is not scheduled again

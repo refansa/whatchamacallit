@@ -31,6 +31,7 @@ import (
 
 	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/format"
+	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/pkg/bench"
 )
 
@@ -153,6 +154,14 @@ func TestInvalidBusClock(t *testing.T) {
 	}
 	if _, err := config.LoadFile(filepath.Join(t.TempDir(), "missing.json"), env, config.Overrides{}); err == nil {
 		t.Error("expected an error")
+	}
+}
+
+func TestDefaultSelectionShowsAll(t *testing.T) {
+	selection := config.Default().Selection
+	if selection.Type != model.AllFrames || selection.Core != model.AllFrames ||
+		selection.Stick != model.AllFrames || selection.GPU != model.AllFrames {
+		t.Errorf("selection = %+v", selection)
 	}
 }
 

@@ -24,18 +24,14 @@ package render_test
 
 import (
 	"bytes"
-	"flag"
-	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/refansa/whatchamacallit/internal/model"
 	"github.com/refansa/whatchamacallit/internal/render"
+	"github.com/refansa/whatchamacallit/internal/testutil"
 )
-
-var updateGolden = flag.Bool("update", false, "rewrite golden files")
 
 func fixture() *model.Data {
 	data := &model.Data{}
@@ -56,77 +52,6 @@ func fixture() *model.Data {
 	return data
 }
 
-func checkGolden(t *testing.T, path string, got []byte) {
-	t.Helper()
-
-	if *updateGolden {
-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(path, got, 0o644); err != nil {
-			t.Fatal(err)
-		}
-		return
-	}
-
-	want, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatalf("read golden: %v", err)
-	}
-	if !bytes.Equal(got, want) {
-		t.Errorf("golden %s changed:\n%s", path, unifiedDiff(string(want), string(got)))
-	}
-}
-
-func unifiedDiff(want, got string) string {
-	wantLines := strings.Split(want, "\n")
-	gotLines := strings.Split(got, "\n")
-
-	var b strings.Builder
-	fmt.Fprintf(&b, "--- want\n+++ got\n@@ -1,%d +1,%d @@\n", len(wantLines), len(gotLines))
-
-	lengths := lcsLengths(wantLines, gotLines)
-	i, j := 0, 0
-	for i < len(wantLines) && j < len(gotLines) {
-		switch {
-		case wantLines[i] == gotLines[j]:
-			fmt.Fprintf(&b, " %s\n", wantLines[i])
-			i++
-			j++
-		case lengths[i+1][j] >= lengths[i][j+1]:
-			fmt.Fprintf(&b, "-%s\n", wantLines[i])
-			i++
-		default:
-			fmt.Fprintf(&b, "+%s\n", gotLines[j])
-			j++
-		}
-	}
-	for ; i < len(wantLines); i++ {
-		fmt.Fprintf(&b, "-%s\n", wantLines[i])
-	}
-	for ; j < len(gotLines); j++ {
-		fmt.Fprintf(&b, "+%s\n", gotLines[j])
-	}
-	return b.String()
-}
-
-func lcsLengths(a, b []string) [][]int {
-	lengths := make([][]int, len(a)+1)
-	for i := range lengths {
-		lengths[i] = make([]int, len(b)+1)
-	}
-	for i := len(a) - 1; i >= 0; i-- {
-		for j := len(b) - 1; j >= 0; j-- {
-			if a[i] == b[j] {
-				lengths[i][j] = lengths[i+1][j+1] + 1
-			} else {
-				lengths[i][j] = max(lengths[i+1][j], lengths[i][j+1])
-			}
-		}
-	}
-	return lengths
-}
-
 func treeOutput() []byte {
 	var buf bytes.Buffer
 	tree := render.NewTree(fixture())
@@ -136,7 +61,7 @@ func treeOutput() []byte {
 }
 
 func TestTreeGolden(t *testing.T) {
-	checkGolden(t, filepath.Join("testdata", "golden", "dump.txt"), treeOutput())
+	testutil.AssertGolden(t, treeOutput(), filepath.Join("testdata", "golden", "dump.txt"))
 }
 
 func TestTreeKeepsTheEightTabsInOrder(t *testing.T) {
@@ -169,10 +94,10 @@ func TestTreeKeepsTheEightTabsInOrder(t *testing.T) {
 	}
 }
 
-func TestUnknownRendersEmpty(t *testing.T) {
+func TestUnknownRendersQuestionMark(t *testing.T) {
 	out := string(treeOutput())
-	if !strings.Contains(out, "Machine Hostname: \n") {
-		t.Errorf("unknown label should print nothing after the colon:\n%s", out)
+	if !strings.Contains(out, "Machine Hostname: ?\n") {
+		t.Errorf("unknown label should print a question mark:\n%s", out)
 	}
 	if !strings.Contains(out, "HVCI (Windows Only): —\n") {
 		t.Errorf("unavailable label should print a dash:\n%s", out)

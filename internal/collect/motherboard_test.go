@@ -93,6 +93,27 @@ func TestMotherboardFillsBoardAndBIOS(t *testing.T) {
 	}
 }
 
+func TestMotherboardSkipsFallbackWhenTableFills(t *testing.T) {
+	c := testMotherboard(fixtureTable(t), nil)
+	called := false
+	c.FallbackBoard = func() (dmi.Board, bool) {
+		called = true
+		return dmi.Board{}, false
+	}
+	c.FallbackBIOS = func() (dmi.BIOS, bool) {
+		called = true
+		return dmi.BIOS{}, false
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	if called {
+		t.Error("fallback ran with a complete table")
+	}
+}
+
 func TestMotherboardFallsBack(t *testing.T) {
 	c := testMotherboard(nil, errors.New("permission denied"))
 	c.FallbackBoard = func() (dmi.Board, bool) {
@@ -277,6 +298,40 @@ func TestMotherboardChipsetNames(t *testing.T) {
 		t.Errorf("vendor = %q", chipset["Vendor"].Text)
 	}
 	if chipset["Model"].Text != "FCH LPC Bridge" {
+		t.Errorf("model = %q", chipset["Model"].Text)
+	}
+}
+
+func TestMotherboardChipsetUsesDeviceName(t *testing.T) {
+	devices := []pci.Device{
+		{
+			Address:  "0000:00:1f.0",
+			Name:     "LPC Controller",
+			VendorID: 0x8086,
+			DeviceID: 0x1c5c,
+			Class:    0x060100,
+		},
+	}
+	c := testMotherboard(fixtureTable(t), nil)
+	c.Devices = func() ([]pci.Device, error) {
+		return devices, nil
+	}
+	c.Names = func() (*pci.Names, error) {
+		return nil, pci.ErrNamesUnavailable
+	}
+
+	d := &model.Data{}
+	if err := c.Fill(context.Background(), d); err != nil {
+		t.Fatalf("Fill returned %v", err)
+	}
+	chipset := map[string]model.Value{}
+	for _, label := range d.Tab("Motherboard").Frame("Chipset").Labels {
+		chipset[label.Name] = label.Value
+	}
+	if chipset["Vendor"].Text != "Intel" {
+		t.Errorf("vendor = %q", chipset["Vendor"].Text)
+	}
+	if chipset["Model"].Text != "LPC Controller" {
 		t.Errorf("model = %q", chipset["Model"].Text)
 	}
 }

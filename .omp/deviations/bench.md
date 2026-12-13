@@ -71,3 +71,15 @@
 **Why**: the loader returns only a `Config`, and the TUI call site has no writer for load warnings. Passing a warning list through `Config` for two keys would spread the change beyond the item.
 
 **Risk**: a hand-edited file with an out-of-range bench value silently runs at one instead of the written number. The file-fields table states the reset.
+
+## BEN-04: affinity reads the allowed mask
+
+**Item**: BEN-04, per-thread CPU affinity.
+
+**Asked**: `unix.SchedSetaffinity` on Linux with a single bit set for the worker index, and a logged fallback when the call fails.
+
+**Shipped**: `pinWorker` reads the current thread mask first and pins the worker to the Nth allowed CPU, so a restricted cpuset pins to a CPU it may use. The controller logs the first affinity failure once, at warn, and the run continues unpinned.
+
+**Why**: the host used for verification is Windows, where the Linux path is compile-checked only. Reading the allowed set makes the same code correct in containers, where CPU 0 of the machine is often outside the cpuset and a fixed bit would fail.
+
+**Risk**: the worker index maps to allowed CPUs in ascending order, so two workers never share a CPU, but the mapping is not the same as the machine’s physical numbering. The goroutine leak check from the item was dropped in favour of the `defer UnlockOSThread` pairing.

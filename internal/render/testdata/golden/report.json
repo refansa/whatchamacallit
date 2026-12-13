@@ -45,7 +45,8 @@
           {
             "label": "Machine Hostname",
             "value": "",
-            "state": "unknown"
+            "state": "unknown",
+            "detail": "hostname unavailable"
           },
           {
             "label": "UEFI Boot",
@@ -60,7 +61,8 @@
           {
             "label": "HVCI (Windows Only)",
             "value": "",
-            "state": "unavailable"
+            "state": "unavailable",
+            "detail": "only on Windows"
           }
         ]
       }

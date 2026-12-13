@@ -26,23 +26,18 @@ package pci
 // https://pcisig.com/specifications
 // https://wiki.osdev.org/PCI
 
-import (
-	"strconv"
-	"strings"
-)
-
 const (
-	hexBase                = 16
-	hexPrefix              = "0x"
 	ISABridgeClass         = 0x060100
 	DisplayControllerClass = 0x030000
 )
 
 type Device struct {
-	Address  string
-	VendorID uint16
-	DeviceID uint16
-	Class    uint32
+	Address    string
+	BusAddress string
+	Name       string
+	VendorID   uint16
+	DeviceID   uint16
+	Class      uint32
 }
 
 func FindChipset(devices []Device) (Device, bool) {
@@ -54,23 +49,16 @@ func FindChipset(devices []Device) (Device, bool) {
 	return Device{}, false
 }
 
-func parseHex16(text string) (uint16, error) {
-	value, err := parseHex(text, 16)
-	if err != nil {
-		return 0, err
-	}
-	return uint16(value), nil
+var vendorNames = map[uint16]string{
+	0x1002: "AMD",
+	0x1022: "AMD",
+	0x10de: "NVIDIA",
+	0x1af4: "Red Hat",
+	0x1d17: "Zhaoxin",
+	0x8086: "Intel",
 }
 
-func parseHex32(text string) (uint32, error) {
-	value, err := parseHex(text, 32)
-	if err != nil {
-		return 0, err
-	}
-	return uint32(value), nil
-}
-
-func parseHex(text string, bits int) (uint64, error) {
-	cleaned := strings.TrimPrefix(strings.TrimSpace(text), hexPrefix)
-	return strconv.ParseUint(cleaned, hexBase, bits)
+func VendorName(vendor uint16) (string, bool) {
+	name, ok := vendorNames[vendor]
+	return name, ok
 }
