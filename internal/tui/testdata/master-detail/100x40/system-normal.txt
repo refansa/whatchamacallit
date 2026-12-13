@@ -8,8 +8,8 @@
 │ │ Field                     Value                    │ │ Field       Operating System Platform │ │
 │ │ ── System                 ────────────────────     │ │ Value       linux                     │ │
 │ │ Operating System Platform linux                    │ │ State       known                     │ │
-│ │ UEFI Boot                 yes                      │ │ Source      sysfs                     │ │
-│ │ ── Operating System       ────────────────────     │ │ Read path   /etc/os-release           │ │
+│ │ UEFI Boot                 yes                      │ │ Source      runtime                   │ │
+│ │ ── Operating System       ────────────────────     │ │ Read path   runtime.GOOS              │ │
 │ │ Name                      System Name              │ │ Confidence  high                      │ │
 │ │ Kernel                    Kernel A                 │ │ ───────────────────────────────────── │ │
 │ │ Hostname                  host                     │ │ The operating system family the       │ │

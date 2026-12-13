@@ -40,8 +40,9 @@ const (
 
 var masterCorpusClock = time.Date(2026, 12, 11, 12, 34, 56, 0, time.UTC)
 
-func masterCaseContent(width, height int, tab, state string) string {
+func masterCaseContent(width, height int, tab, state string, target platform) string {
 	m := newModel(parityData(), masterCollectors(), model.Selection{}, time.Minute)
+	m.platform = target
 	m.width = width
 	m.height = height
 	m.now = func() time.Time {
@@ -71,7 +72,13 @@ func masterCaseContent(width, height int, tab, state string) string {
 }
 
 func TestMasterCorpusPresent(t *testing.T) {
-	path := filepath.Join(masterCorpusRoot, masterCorpusManifest)
+	checkCorpusPresent(t, masterCorpusRoot)
+	checkCorpusPresent(t, windowsCorpusRoot)
+}
+
+func checkCorpusPresent(t *testing.T, root string) {
+	t.Helper()
+	path := filepath.Join(root, masterCorpusManifest)
 	file, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
@@ -84,7 +91,7 @@ func TestMasterCorpusPresent(t *testing.T) {
 		if name == "" {
 			continue
 		}
-		if _, err := os.Stat(filepath.Join(masterCorpusRoot, name)); err != nil {
+		if _, err := os.Stat(filepath.Join(root, name)); err != nil {
 			t.Errorf("%s: %v", name, err)
 		}
 		count++
@@ -93,13 +100,17 @@ func TestMasterCorpusPresent(t *testing.T) {
 		t.Fatal(err)
 	}
 	if count == 0 {
-		t.Fatal("master corpus manifest is empty")
+		t.Fatalf("%s: manifest is empty", root)
 	}
 }
 
 func TestMasterCorpus(t *testing.T) {
-	manifest := filepath.Join(masterCorpusRoot, masterCorpusManifest)
-	data, err := os.ReadFile(manifest)
+	runCorpusManifest(t, masterCorpusRoot, platformLinux)
+}
+
+func runCorpusManifest(t *testing.T, root string, target platform) {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, masterCorpusManifest))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,11 +119,11 @@ func TestMasterCorpus(t *testing.T) {
 		if name == "" {
 			continue
 		}
-		runMasterCorpusCase(t, name)
+		runCorpusCase(t, root, name, target)
 	}
 }
 
-func runMasterCorpusCase(t *testing.T, name string) {
+func runCorpusCase(t *testing.T, root, name string, target platform) {
 	t.Helper()
 	parts := strings.Split(name, "/")
 	if len(parts) != 2 {
@@ -129,11 +140,11 @@ func runMasterCorpusCase(t *testing.T, name string) {
 		t.Fatalf("unknown tab in %q", file)
 	}
 	state := file[stateIndex+1:]
-	want, err := os.ReadFile(filepath.Join(masterCorpusRoot, name))
+	want, err := os.ReadFile(filepath.Join(root, name))
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := masterCaseContent(width, height, tabName, state)
+	got := masterCaseContent(width, height, tabName, state, target)
 	wantText := strings.TrimRight(string(want), "\n")
 	gotLines := strings.Split(got, "\n")
 	wantLines := strings.Split(wantText, "\n")

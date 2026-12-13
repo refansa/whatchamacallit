@@ -20,12 +20,47 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+// Reference documentation:
+// https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html
+// https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry
+
 package tui
+
+import "runtime"
+
+type platform int
+
+const (
+	platformLinux platform = iota
+	platformWindows
+	platformOther
+)
+
+func currentPlatform() platform {
+	switch runtime.GOOS {
+	case "windows":
+		return platformWindows
+	case "linux":
+		return platformLinux
+	default:
+		return platformOther
+	}
+}
 
 type DetailMeta struct {
 	Source      string
 	ReadPath    string
 	Description string
+}
+
+type provenance struct {
+	Source   string
+	ReadPath string
+}
+
+type detailEntry struct {
+	Linux   provenance
+	Windows provenance
 }
 
 func ref(tab, section, label string) fieldRef {
@@ -36,10 +71,25 @@ func ref(tab, section, label string) fieldRef {
 	}
 }
 
-func meta(source, readPath string) DetailMeta {
-	return DetailMeta{
+func prov(source, readPath string) provenance {
+	return provenance{
 		Source:   source,
 		ReadPath: readPath,
+	}
+}
+
+func shared(source, readPath string) detailEntry {
+	value := prov(source, readPath)
+	return detailEntry{
+		Linux:   value,
+		Windows: value,
+	}
+}
+
+func piecewise(linux, windows provenance) detailEntry {
+	return detailEntry{
+		Linux:   linux,
+		Windows: windows,
 	}
 }
 
@@ -55,63 +105,259 @@ func label(tab, name string) labelRef {
 	}
 }
 
-var detailRegistry = map[fieldRef]DetailMeta{
-	ref("CPU", "Processor", "Vendor"):                    meta("CPUID 0x0", "cpuid(0x0)"),
-	ref("CPU", "#0 P-core", "Cores"):                     meta("sysfs", "/sys/devices/system/cpu"),
-	ref("CPU", "Count", "Cores"):                         meta("sysfs", "/sys/devices/system/cpu"),
-	ref("CPU", "Count", "Threads"):                       meta("sysfs", "/sys/devices/system/cpu"),
-	ref("CPU", "Clocks", "Core Speed"):                   meta("MSR", "msr"),
-	ref("CPU", "Clocks", "Bus Speed"):                    meta("MSR", "msr"),
-	ref("CPU", "Clocks", "Usage"):                        meta("proc", "/proc/stat"),
-	ref("Caches", "L1 Cache", "Size"):                    meta("CPUID 0x4", "cpuid(0x4)"),
-	ref("Caches", "Test", "Selected"):                    meta("config", "cache_test"),
-	ref("Caches", "L2", "Size"):                          meta("CPUID 0x4", "cpuid(0x4)"),
-	ref("Motherboard", "Motherboard", "Manufacturer"):    meta("DMI", "dmi"),
-	ref("Motherboard", "Motherboard", "Model"):           meta("DMI", "dmi"),
-	ref("Motherboard", "Motherboard", "Revision"):        meta("DMI", "dmi"),
-	ref("Motherboard", "BIOS", "Brand"):                  meta("DMI", "dmi"),
-	ref("Motherboard", "BIOS", "Version"):                meta("DMI", "dmi"),
-	ref("Motherboard", "BIOS", "Date"):                   meta("DMI", "dmi"),
-	ref("Motherboard", "BIOS", "ROM Size"):               meta("DMI", "dmi"),
-	ref("Motherboard", "Chipset", "Vendor"):              meta("DMI", "dmi"),
-	ref("Motherboard", "Chipset", "Model"):               meta("DMI", "dmi"),
-	ref("Memory", "Stick 0", "Size"):                     meta("DMI", "dmi"),
-	ref("Memory", "Stick 0", "Type"):                     meta("DMI", "dmi"),
-	ref("Memory", "Stick 1", "Size"):                     meta("DMI", "dmi"),
-	ref("Memory", "Stick 1", "Type"):                     meta("DMI", "dmi"),
-	ref("System", "System", "Operating System Platform"): meta("sysfs", "/etc/os-release"),
-	ref("System", "System", "UEFI Boot"):                 meta("sysfs", "/sys/firmware/efi"),
-	ref("System", "Operating System", "Name"):            meta("sysfs", "/etc/os-release"),
-	ref("System", "Operating System", "Kernel"):          meta("sysfs", "/proc/sys/kernel/osrelease"),
-	ref("System", "Operating System", "Hostname"):        meta("sysfs", "/proc/sys/kernel/hostname"),
-	ref("System", "Operating System", "Uptime"):          meta("sysfs", "/proc/uptime"),
-	ref("System", "Memory", "Used"):                      meta("sysfs", "/proc/meminfo"),
-	ref("System", "Memory", "Free"):                      meta("sysfs", "/proc/meminfo"),
-	ref("System", "Firmware", "UEFI Boot"):               meta("sysfs", "/sys/firmware/efi"),
-	ref("System", "Firmware", "Secure Boot"):             meta("sysfs", "/sys/firmware/efi"),
-	ref("Graphics", "Card 0", "Model"):                   meta("PCI", "pci"),
-	ref("Graphics", "Card 0", "Driver"):                  meta("driver", "driver"),
-	ref("Graphics", "Card 0", "Temperature"):             meta("sysfs", "hwmon"),
-	ref("Graphics", "Card 1", "Model"):                   meta("PCI", "pci"),
-	ref("Graphics", "Card 1", "Driver"):                  meta("driver", "driver"),
-	ref("Graphics", "Card 1", "Temperature"):             meta("sysfs", "hwmon"),
-	ref("Bench", "Benchmark", "Test"):                    meta("config", "bench_mode"),
-	ref("Bench", "Benchmark", "Threads"):                 meta("config", "bench_threads"),
-	ref("Bench", "Benchmark", "Duration"):                meta("config", "bench_duration"),
-	ref("Bench", "Benchmark", "State"):                   meta("bench", "bench"),
-	ref("Bench", "Benchmark", "Score"):                   meta("bench", "bench"),
-	ref("Bench", "Benchmark", "Time Remaining"):          meta("bench", "bench"),
-	ref("About", "About", "Version"):                     meta("build", "version"),
-	ref("About", "About", "Author"):                      meta("build", "version"),
-	ref("About", "About", "Site"):                        meta("build", "version"),
-	ref("About", "License", "Copyright"):                 meta("build", "version"),
-	ref("About", "License", "License"):                   meta("build", "version"),
-	ref("About", "License", "Warranty"):                  meta("build", "version"),
-	ref("User", "User", "Username"):                      meta("os/user", "user.Current"),
-	ref("User", "User", "Display Name"):                  meta("os/user", "user.Current"),
-	ref("User", "User", "User ID (UID)"):                 meta("os/user", "user.Current"),
-	ref("User", "User", "Group ID (GID)"):                meta("os/user", "user.Current"),
-	ref("User", "User", "Home Directory"):                meta("os/user", "user.Current"),
+var detailLabelProvenance = map[labelRef]detailEntry{
+	label("CPU", "Vendor"):      shared("CPUID 0x0", "cpuid(0x0)"),
+	label("CPU", "Implementer"): shared("MIDR", "midr"),
+	label("CPU", "Variant"):     shared("MIDR", "midr"),
+	label("CPU", "Part Number"): shared("MIDR", "midr"),
+	label("CPU", "Revision"):    shared("MIDR", "midr"),
+	label("CPU", "Code Name"):   shared("CPUID 0x80000004", "cpuid(0x80000004)"),
+	label("CPU", "Package"):     shared("CPUID 0x80000004", "cpuid(0x80000004)"),
+	label("CPU", "Technology"):  shared("CPUID 0x80000004", "cpuid(0x80000004)"),
+	label("CPU", "Specification"): shared(
+		"CPUID 0x80000004",
+		"cpuid(0x80000004)",
+	),
+	label("CPU", "Family"):       shared("CPUID 0x1", "cpuid(0x1)"),
+	label("CPU", "Disp. Family"): shared("CPUID 0x1", "cpuid(0x1)"),
+	label("CPU", "Model"):        shared("CPUID 0x1", "cpuid(0x1)"),
+	label("CPU", "Disp. Model"):  shared("CPUID 0x1", "cpuid(0x1)"),
+	label("CPU", "Stepping"):     shared("CPUID 0x1", "cpuid(0x1)"),
+	label("CPU", "Instructions"): shared(
+		"CPUID 0x1",
+		"cpuid(0x1), cpuid(0x7)",
+	),
+	label("CPU", "Temp."): piecewise(
+		prov("sysfs", "/sys/class/hwmon"),
+		prov("WMI", "MSAcpi_ThermalZoneTemperature"),
+	),
+	label("CPU", "Cores"): piecewise(
+		prov("sysfs", "/sys/devices/system/cpu"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("CPU", "Threads"): piecewise(
+		prov("sysfs", "/sys/devices/system/cpu"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("CPU", "Core Speed"): piecewise(
+		prov("sysfs", "scaling_cur_freq"),
+		prov("Win32 API", "CallNtPowerInformation"),
+	),
+	label("CPU", "Multiplier"): piecewise(
+		prov("sysfs", "scaling_cur_freq"),
+		prov("Win32 API", "CallNtPowerInformation"),
+	),
+	label("CPU", "Bus Speed"): piecewise(
+		prov("sysfs", "base_frequency"),
+		prov("SMBIOS", "GetSystemFirmwareTable"),
+	),
+	label("CPU", "Usage"): piecewise(
+		prov("proc", "/proc/stat"),
+		prov("Win32 API", "GetSystemTimes"),
+	),
+	label("CPU", "L1 Data"): piecewise(
+		prov("CPUID 0x4", "cpuid(0x4)"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("CPU", "L1 Instruction"): piecewise(
+		prov("CPUID 0x4", "cpuid(0x4)"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("CPU", "L2"): piecewise(
+		prov("CPUID 0x4", "cpuid(0x4)"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("CPU", "L3"): piecewise(
+		prov("CPUID 0x4", "cpuid(0x4)"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("CPU", "Voltage"): piecewise(
+		prov("MSR", "msr(0xC0010000)"),
+		prov("unavailable", "—"),
+	),
+	label("Caches", "Size"): piecewise(
+		prov("CPUID 0x4", "cpuid(0x4)"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("Caches", "Associativity"): piecewise(
+		prov("CPUID 0x4", "cpuid(0x4)"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("Caches", "Line Size"): piecewise(
+		prov("CPUID 0x4", "cpuid(0x4)"),
+		prov("Win32 API", "GetLogicalProcessorInformationEx"),
+	),
+	label("Caches", "Speed"):             shared("bench", "bench"),
+	label("Caches", "Selected"):          shared("config", "cache_test"),
+	label("Motherboard", "Manufacturer"): shared("DMI", "dmi"),
+	label("Motherboard", "Model"):        shared("DMI", "dmi"),
+	label("Motherboard", "Revision"):     shared("DMI", "dmi"),
+	label("Motherboard", "Brand"):        shared("DMI", "dmi"),
+	label("Motherboard", "Version"):      shared("DMI", "dmi"),
+	label("Motherboard", "Date"):         shared("DMI", "dmi"),
+	label("Motherboard", "ROM Size"):     shared("DMI", "dmi"),
+	label("Motherboard", "Vendor"):       shared("DMI", "dmi"),
+	label("Motherboard", "EFI PK"): piecewise(
+		prov("efivars", "/sys/firmware/efi/efivars"),
+		prov("unavailable", "—"),
+	),
+	label("Memory", "Manufacturer"):              shared("DMI", "dmi"),
+	label("Memory", "Part Number"):               shared("DMI", "dmi"),
+	label("Memory", "Type"):                      shared("DMI", "dmi"),
+	label("Memory", "Type Detail"):               shared("DMI", "dmi"),
+	label("Memory", "Device Locator"):            shared("DMI", "dmi"),
+	label("Memory", "Bank Locator"):              shared("DMI", "dmi"),
+	label("Memory", "Size"):                      shared("DMI", "dmi"),
+	label("Memory", "Rank"):                      shared("DMI", "dmi"),
+	label("Memory", "Speed"):                     shared("DMI", "dmi"),
+	label("Memory", "Voltage"):                   shared("DMI", "dmi"),
+	label("System", "Operating System Platform"): shared("runtime", "runtime.GOOS"),
+	label("System", "Name"): piecewise(
+		prov("os-release", "/etc/os-release"),
+		prov("Registry", `SOFTWARE\Microsoft\Windows NT\CurrentVersion`),
+	),
+	label("System", "Kernel"): piecewise(
+		prov("proc", "/proc/sys/kernel/osrelease"),
+		prov("Win32 API", "RtlGetVersion"),
+	),
+	label("System", "Hostname"): shared("os", "os.Hostname"),
+	label("System", "Uptime"): piecewise(
+		prov("proc", "/proc/uptime"),
+		prov("Win32 API", "GetTickCount64"),
+	),
+	label("System", "Used"): piecewise(
+		prov("proc", "/proc/meminfo"),
+		prov("Win32 API", "GlobalMemoryStatusEx"),
+	),
+	label("System", "Free"): piecewise(
+		prov("proc", "/proc/meminfo"),
+		prov("Win32 API", "GlobalMemoryStatusEx"),
+	),
+	label("System", "Buffers"): piecewise(
+		prov("proc", "/proc/meminfo"),
+		prov("unavailable", "—"),
+	),
+	label("System", "Cached"): piecewise(
+		prov("proc", "/proc/meminfo"),
+		prov("unavailable", "—"),
+	),
+	label("System", "Swap"): piecewise(
+		prov("proc", "/proc/meminfo"),
+		prov("Win32 API", "GlobalMemoryStatusEx"),
+	),
+	label("System", "UEFI Boot"): piecewise(
+		prov("sysfs", "/sys/firmware/efi"),
+		prov("Win32 API", "GetFirmwareType"),
+	),
+	label("System", "Secure Boot"): piecewise(
+		prov("efivars", "/sys/firmware/efi/efivars"),
+		prov("Registry", `SYSTEM\CurrentControlSet\Control\SecureBoot\State`),
+	),
+	label("System", "HVCI (Windows Only)"): piecewise(
+		prov("unavailable", "—"),
+		prov("Registry", `SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity`),
+	),
+	label("Graphics", "Vendor"): piecewise(
+		prov("sysfs", "/sys/bus/pci/devices"),
+		prov("Registry", `SYSTEM\CurrentControlSet\Enum\PCI`),
+	),
+	label("Graphics", "Model"): piecewise(
+		prov("sysfs", "/sys/bus/pci/devices"),
+		prov("Registry", `SYSTEM\CurrentControlSet\Enum\PCI`),
+	),
+	label("Graphics", "Device ID"): piecewise(
+		prov("sysfs", "/sys/bus/pci/devices"),
+		prov("Registry", `SYSTEM\CurrentControlSet\Enum\PCI`),
+	),
+	label("Graphics", "Bus"): piecewise(
+		prov("sysfs", "/sys/bus/pci/devices"),
+		prov("Registry", `SYSTEM\CurrentControlSet\Enum\PCI`),
+	),
+	label("Graphics", "Driver"): piecewise(
+		prov("sysfs", "driver"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "UMD Version"): piecewise(
+		prov("probe", "vulkaninfo, clinfo, glxinfo"),
+		prov("Registry", `SYSTEM\CurrentControlSet\Control\Class`),
+	),
+	label("Graphics", "Compute Unit"): piecewise(
+		prov("probe", "clinfo"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "VBIOS"): piecewise(
+		prov("sysfs", "vbios_version"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Interface"): piecewise(
+		prov("sysfs", "current_link_speed"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Temperature"): piecewise(
+		prov("sysfs", "/sys/class/hwmon"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Usage"): piecewise(
+		prov("sysfs", "/sys/class/hwmon"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Core Voltage"): piecewise(
+		prov("sysfs", "/sys/class/hwmon"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Power Avg"): piecewise(
+		prov("sysfs", "/sys/class/hwmon"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Core Clock"): piecewise(
+		prov("sysfs", "/sys/class/hwmon"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Memory Clock"): piecewise(
+		prov("sysfs", "/sys/class/hwmon"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Memory"): piecewise(
+		prov("sysfs", "mem_info_vram_total"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Resizable BAR"): piecewise(
+		prov("sysfs", "resource"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "OpenGL"): piecewise(
+		prov("probe", "glxinfo"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Vulkan"): piecewise(
+		prov("probe", "vulkaninfo"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "OpenCL"): piecewise(
+		prov("probe", "clinfo"),
+		prov("unavailable", "—"),
+	),
+	label("Graphics", "Vulkan Ray Tracing"): piecewise(
+		prov("probe", "vulkaninfo"),
+		prov("unavailable", "—"),
+	),
+	label("Bench", "Test"):           shared("config", "bench_mode"),
+	label("Bench", "Threads"):        shared("config", "bench_threads"),
+	label("Bench", "Duration"):       shared("config", "bench_duration"),
+	label("Bench", "State"):          shared("bench", "bench"),
+	label("Bench", "Score"):          shared("bench", "bench"),
+	label("Bench", "Time Remaining"): shared("bench", "bench"),
+	label("About", "Version"):        shared("build", "version"),
+	label("About", "Author"):         shared("build", "version"),
+	label("About", "Site"):           shared("build", "version"),
+	label("About", "Copyright"):      shared("build", "version"),
+	label("About", "License"):        shared("build", "version"),
+	label("About", "Warranty"):       shared("build", "version"),
+	label("User", "Username"):        shared("os/user", "user.Current"),
+	label("User", "Display Name"):    shared("os/user", "user.Current"),
+	label("User", "User ID (UID)"):   shared("os/user", "user.Current"),
+	label("User", "Group ID (GID)"):  shared("os/user", "user.Current"),
+	label("User", "Home Directory"):  shared("os/user", "user.Current"),
 }
 
 var detailSectionDescriptions = map[fieldRef]string{
@@ -223,15 +469,24 @@ var detailDescriptions = map[labelRef]string{
 	label("User", "Home Directory"):              "The folder that holds the user's personal files.",
 }
 
-func lookupDetail(ref fieldRef) DetailMeta {
-	value, ok := detailRegistry[ref]
-	if !ok {
-		value.Source = "collector:" + ref.Tab
+func lookupDetail(reference fieldRef, target platform) DetailMeta {
+	value := DetailMeta{}
+	if entry, ok := detailLabelProvenance[label(reference.Tab, reference.Label)]; ok {
+		selected := entry.Linux
+		if target == platformWindows {
+			selected = entry.Windows
+		}
+		if target != platformOther {
+			value.Source = selected.Source
+			value.ReadPath = selected.ReadPath
+		}
+	} else if target != platformOther {
+		value.Source = "collector:" + reference.Tab
 		value.ReadPath = "collector"
 	}
-	value.Description = detailSectionDescriptions[ref]
+	value.Description = detailSectionDescriptions[reference]
 	if value.Description == "" {
-		value.Description = detailDescriptions[label(ref.Tab, ref.Label)]
+		value.Description = detailDescriptions[label(reference.Tab, reference.Label)]
 	}
 	return value
 }

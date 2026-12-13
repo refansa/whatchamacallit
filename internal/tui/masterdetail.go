@@ -211,7 +211,7 @@ func renderMasterDetailPanel(table *masterTable, m *Model, width, height int) []
 		)
 	}
 	value := m.valueFor(reference)
-	metadata := lookupDetail(*reference)
+	metadata := lookupDetail(*reference, m.platform)
 	lines := []string{
 		masterDetailLine("Field", reference.Label, contentWidth),
 		masterDetailLine("Value", render.ValueText(value), contentWidth),

@@ -107,3 +107,39 @@
 **Why**: maintainer review after the batch asked for reference-style text, like the opening sentences of an encyclopedia entry, because provenance already appears in the Source and Read path lines above the description.
 
 **Risk**: a reader who wants provenance uses those two lines. A field whose meaning depends on its source must say so in its own description.
+
+## BUG-01: Linux system goldens change with the provenance fix
+
+**Item**: BUG-01, platform-aware Source and Read path.
+
+**Asked**: keep `TestMasterCorpus` passing with no golden diff.
+
+**Shipped**: `100x40/system-normal.txt`, `100x40/system-help.txt`, and `40x16/system-overlay.txt` changed to `runtime` and `runtime.GOOS`.
+
+**Why**: step 6 corrects `Operating System Platform` on both platforms, and that field is the first row the System tab selects, so the two instructions conflict.
+
+**Risk**: none. The new text names the real source, `runtime.GOOS`, on both systems.
+
+## BUG-02: Windows corpus freezes the default selected row
+
+**Item**: BUG-02, Windows detail goldens.
+
+**Asked**: freeze the Windows panel for CPU, Caches, System, and Graphics.
+
+**Shipped**: six goldens that render each tab’s default row. Caches shows `Selected` (`config` / `cache_test`) and Graphics shows `Driver` (`driver` / `driver`), both shared entries, and no golden exercises `Graphics/Temperature`, the one row whose Windows value is `unavailable` / `—`.
+
+**Why**: `masterCaseContent` moves the cursor one row and the item names tabs, not fields, so a per-field case would have meant new fixture knobs.
+
+**Risk**: the Windows corpus guards frame shape and truncation, not the per-field Windows text. `TestDetailProvenanceByPlatform` pins those values, and `TestDetailWindowsHasNoLinuxPaths` sweeps every registry key, so a lost override still fails a test.
+
+## BUG-01 follow-up: provenance keyed by label
+
+**Item**: BUG-01, platform-aware Source and Read path, extended after review.
+
+**Asked**: key each provenance entry by tab, section, and label.
+
+**Shipped**: keys of tab and label, the same scheme the descriptions use. Every label the collectors emit has a Linux and a Windows column, and none resolves to the `collector:<tab>` fallback any more.
+
+**Why**: the same field appears under different section names (`Caches` emits `L1 Data`, the fixture says `L1 Cache`), and generated sections such as `Stick 3` or `Card 2` can never match a static key.
+
+**Risk**: a label that means two different things inside one tab would need a section override, and no such layer exists. None is needed today; add one rather than splitting the label text.

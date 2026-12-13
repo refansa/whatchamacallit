@@ -8,7 +8,7 @@
 │ │ Field                     Value                    │ │ Field       Driver                    │ │
 │ │ ── Card 0                 ────────────────────     │ │ Value       Driver A                  │ │
 │ │ Model                     Card A                   │ │ State       known                     │ │
-│ │ Driver                    Driver A                 │ │ Source      driver                    │ │
+│ │ Driver                    Driver A                 │ │ Source      sysfs                     │ │
 │ │ Temperature               Temp A                   │ │ Read path   driver                    │ │
 │ │                                                    │ │ Confidence  high                      │ │
 │ │                                                    │ │ ───────────────────────────────────── │ │

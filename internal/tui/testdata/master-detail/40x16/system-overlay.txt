@@ -7,8 +7,8 @@
 │ │ Field       Operating System Pla │ │
 │ │ Value       linux                │ │
 │ │ State       known                │ │
-│ │ Source      sysfs                │ │
-│ │ Read path   /etc/os-release      │ │
+│ │ Source      runtime              │ │
+│ │ Read path   runtime.GOOS         │ │
 │ │ Confidence  high                 │ │
 │ │ ──────────────────────────────── │ │
 │ ╰──────────────────────────────────╯ │

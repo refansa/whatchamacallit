@@ -61,6 +61,7 @@ type Model struct {
 	focused       bool
 	refresh       time.Duration
 	benchInterval time.Duration
+	platform      platform
 	now           func() time.Time
 	width         int
 	height        int
@@ -91,7 +92,9 @@ func newModel(data *model.Data, collectors []model.Collector, selection model.Se
 }
 
 func New(data *model.Data, collectors []model.Collector, selection model.Selection, refresh time.Duration) *Model {
-	return newModel(data, collectors, selection, refresh)
+	m := newModel(data, collectors, selection, refresh)
+	m.platform = currentPlatform()
+	return m
 }
 
 func (m *Model) SetTab(name string) {

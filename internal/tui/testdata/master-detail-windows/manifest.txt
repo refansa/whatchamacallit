@@ -1,0 +1,6 @@
+100x40/cpu-detail.txt
+100x40/caches-detail.txt
+100x40/system-detail.txt
+100x40/graphics-detail.txt
+40x16/system-detail.txt
+40x16/system-overlay.txt

@@ -20,6 +20,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+// Reference documentation:
+// https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry
+
 package tui
 
 import (
@@ -28,7 +31,7 @@ import (
 )
 
 func TestLookupDetailKnown(t *testing.T) {
-	value := lookupDetail(ref("CPU", "Processor", "Vendor"))
+	value := lookupDetail(ref("CPU", "Processor", "Vendor"), platformLinux)
 	if value.Source != "CPUID 0x0" {
 		t.Fatalf("source = %q", value.Source)
 	}
@@ -41,7 +44,7 @@ func TestLookupDetailKnown(t *testing.T) {
 }
 
 func TestLookupDetailDMI(t *testing.T) {
-	value := lookupDetail(ref("Memory", "Stick 0", "Size"))
+	value := lookupDetail(ref("Memory", "Stick 0", "Size"), platformLinux)
 	if value.Source != "DMI" {
 		t.Fatalf("source = %q", value.Source)
 	}
@@ -51,7 +54,7 @@ func TestLookupDetailDMI(t *testing.T) {
 }
 
 func TestLookupDetailUnregistered(t *testing.T) {
-	value := lookupDetail(ref("CPU", "Unknown", "Unknown"))
+	value := lookupDetail(ref("CPU", "Unknown", "Unknown"), platformLinux)
 	if value.Source != "collector:CPU" {
 		t.Fatalf("source = %q", value.Source)
 	}
@@ -64,8 +67,8 @@ func TestLookupDetailUnregistered(t *testing.T) {
 }
 
 func TestDetailDescriptionDynamicSection(t *testing.T) {
-	first := lookupDetail(ref("CPU", "#0 P-core", "Cores"))
-	later := lookupDetail(ref("CPU", "#4 E-core", "Cores"))
+	first := lookupDetail(ref("CPU", "#0 P-core", "Cores"), platformLinux)
+	later := lookupDetail(ref("CPU", "#4 E-core", "Cores"), platformLinux)
 	if later.Description == "" {
 		t.Fatal("empty description")
 	}
@@ -91,9 +94,12 @@ func TestDetailRegistryCoverage(t *testing.T) {
 		ref("CPU", "#1 P-core", "Threads"),
 	)
 	for _, reference := range references {
-		value := lookupDetail(reference)
+		value := lookupDetail(reference, platformLinux)
 		if value.Source == "" {
 			t.Fatalf("%s/%s/%s: empty source", reference.Tab, reference.Section, reference.Label)
+		}
+		if strings.HasPrefix(value.Source, "collector:") {
+			t.Errorf("%s/%s/%s: no provenance entry", reference.Tab, reference.Section, reference.Label)
 		}
 		if value.ReadPath == "" {
 			t.Fatalf("%s/%s/%s: empty read path", reference.Tab, reference.Section, reference.Label)
@@ -195,7 +201,7 @@ func TestDetailDescriptions(t *testing.T) {
 		},
 	}
 	for _, testCase := range cases {
-		value := lookupDetail(testCase.reference)
+		value := lookupDetail(testCase.reference, platformLinux)
 		description := strings.ToLower(value.Description)
 		if !strings.Contains(description, testCase.want) {
 			t.Errorf("%s/%s/%s: %q does not mention %q", testCase.reference.Tab, testCase.reference.Section, testCase.reference.Label, value.Description, testCase.want)
@@ -204,4 +210,98 @@ func TestDetailDescriptions(t *testing.T) {
 			t.Errorf("%s/%s/%s: generic description", testCase.reference.Tab, testCase.reference.Section, testCase.reference.Label)
 		}
 	}
+}
+
+func TestDetailProvenanceByPlatform(t *testing.T) {
+	cases := []struct {
+		reference fieldRef
+		linux     provenance
+		windows   provenance
+	}{
+		{
+			reference: ref("CPU", "Clocks", "Usage"),
+			linux:     prov("proc", "/proc/stat"),
+			windows:   prov("Win32 API", "GetSystemTimes"),
+		},
+		{
+			reference: ref("Caches", "L1 Cache", "Size"),
+			linux:     prov("CPUID 0x4", "cpuid(0x4)"),
+			windows:   prov("Win32 API", "GetLogicalProcessorInformationEx"),
+		},
+		{
+			reference: ref("System", "Firmware", "Secure Boot"),
+			linux:     prov("efivars", "/sys/firmware/efi/efivars"),
+			windows:   prov("Registry", `SYSTEM\CurrentControlSet\Control\SecureBoot\State`),
+		},
+		{
+			reference: ref("Graphics", "Card 0", "Temperature"),
+			linux:     prov("sysfs", "/sys/class/hwmon"),
+			windows:   prov("unavailable", "—"),
+		},
+	}
+	for _, testCase := range cases {
+		linux := lookupDetail(testCase.reference, platformLinux)
+		if linux.Source != testCase.linux.Source || linux.ReadPath != testCase.linux.ReadPath {
+			t.Errorf("%s/%s/%s: linux = %q/%q, want %q/%q", testCase.reference.Tab, testCase.reference.Section, testCase.reference.Label, linux.Source, linux.ReadPath, testCase.linux.Source, testCase.linux.ReadPath)
+		}
+		windows := lookupDetail(testCase.reference, platformWindows)
+		if windows.Source != testCase.windows.Source || windows.ReadPath != testCase.windows.ReadPath {
+			t.Errorf("%s/%s/%s: windows = %q/%q, want %q/%q", testCase.reference.Tab, testCase.reference.Section, testCase.reference.Label, windows.Source, windows.ReadPath, testCase.windows.Source, testCase.windows.ReadPath)
+		}
+	}
+}
+
+func TestDetailWindowsHasNoLinuxPaths(t *testing.T) {
+	forbidden := []string{
+		"/sys",
+		"/proc",
+		"/etc",
+		"sysfs",
+		"hwmon",
+		"MSR",
+	}
+	references := detailReferences()
+	for key := range detailLabelProvenance {
+		references = append(references, ref(key.Tab, "", key.Label))
+	}
+	for _, reference := range references {
+		value := lookupDetail(reference, platformWindows)
+		for _, token := range forbidden {
+			if strings.Contains(value.Source, token) {
+				t.Errorf("%s/%s/%s: source %q contains %q", reference.Tab, reference.Section, reference.Label, value.Source, token)
+			}
+			if strings.Contains(value.ReadPath, token) {
+				t.Errorf("%s/%s/%s: read path %q contains %q", reference.Tab, reference.Section, reference.Label, value.ReadPath, token)
+			}
+		}
+	}
+}
+
+func TestDetailOtherPlatformIsEmpty(t *testing.T) {
+	value := lookupDetail(ref("CPU", "Clocks", "Usage"), platformOther)
+	if value.Source != "" {
+		t.Fatalf("source = %q", value.Source)
+	}
+	if value.ReadPath != "" {
+		t.Fatalf("read path = %q", value.ReadPath)
+	}
+}
+
+func detailReferences() []fieldRef {
+	data := parityData()
+	references := make([]fieldRef, 0)
+	for _, tab := range data.Tabs {
+		for _, frame := range tab.Frames {
+			for _, label := range frame.Labels {
+				references = append(references, ref(tab.Name, frame.Name, label.Name))
+			}
+		}
+	}
+	references = append(references,
+		ref("Memory", "Stick 9", "Size"),
+		ref("Graphics", "Card 9", "Model"),
+		ref("CPU", "#4 E-core", "Cores"),
+		ref("CPU", "#1 P-core", "Threads"),
+	)
+	return references
 }

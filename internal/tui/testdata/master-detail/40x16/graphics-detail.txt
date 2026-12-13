@@ -7,7 +7,7 @@
 │ │ Field       Driver               │ │
 │ │ Value       Driver A             │ │
 │ │ State       known                │ │
-│ │ Source      driver               │ │
+│ │ Source      sysfs                │ │
 │ │ Read path   driver               │ │
 │ │ Confidence  high                 │ │
 │ │ ──────────────────────────────── │ │

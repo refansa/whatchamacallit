@@ -8,8 +8,8 @@
 │ │ Field                     Value                    │ │ Field       Model                     │ │
 │ │ ── Card 0                 ────────────────────     │ │ Value       Card A                    │ │
 │ │ Model                     Card A                   │ │ State       known                     │ │
-│ │ Driver                    Driver A                 │ │ Source      PCI                       │ │
-│ │ Temperature               Temp┌ Help ───────────────────────┐ath   pci                       │ │
+│ │ Driver                    Driver A                 │ │ Source      sysfs                     │ │
+│ │ Temperature               Temp┌ Help ───────────────────────┐ath   /sys/bus/pci/devices      │ │
 │ │                               │ Left / previous tab  Left   │ence  high                      │ │
 │ │                               │ Right / next tab     Right  │─────────────────────────────── │ │
 │ │                               │ Previous row         Up     │del name of the graphics        │ │

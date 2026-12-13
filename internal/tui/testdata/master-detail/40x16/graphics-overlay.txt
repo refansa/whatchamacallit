@@ -7,8 +7,8 @@
 │ │ Field       Model                │ │
 │ │ Value       Card A               │ │
 │ │ State       known                │ │
-│ │ Source      PCI                  │ │
-│ │ Read path   pci                  │ │
+│ │ Source      sysfs                │ │
+│ │ Read path   /sys/bus/pci/devices │ │
 │ │ Confidence  high                 │ │
 │ │ ──────────────────────────────── │ │
 │ ╰──────────────────────────────────╯ │

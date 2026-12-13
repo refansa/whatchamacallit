@@ -8,8 +8,8 @@
 │ │ Field                     Value                    │ │ Field       Model                     │ │
 │ │ ── Card 0                 ────────────────────     │ │ Value       Card A                    │ │
 │ │ Model                     Card A                   │ │ State       known                     │ │
-│ │ Driver                    Driver A                 │ │ Source      PCI                       │ │
-│ │ Temperature               Temp A                   │ │ Read path   pci                       │ │
+│ │ Driver                    Driver A                 │ │ Source      sysfs                     │ │
+│ │ Temperature               Temp A                   │ │ Read path   /sys/bus/pci/devices      │ │
 │ │                                                    │ │ Confidence  high                      │ │
 │ │                                                    │ │ ───────────────────────────────────── │ │
 │ │                                                    │ │ The model name of the graphics        │ │
