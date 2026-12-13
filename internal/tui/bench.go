@@ -65,6 +65,14 @@ func (m *Model) toggleRunner() tea.Cmd {
 }
 
 func (m *Model) cycleRunnerMode() {
+	cycler, ok := m.modeCyclerForTab()
+	if !ok {
+		return
+	}
+	cycler.CycleMode()
+}
+
+func (m *Model) modeCyclerForTab() (model.ModeCycler, bool) {
 	tab := m.currentTab().Name
 	for _, collector := range m.collectors {
 		if collectorTab(collector.Name()) != tab {
@@ -72,10 +80,10 @@ func (m *Model) cycleRunnerMode() {
 		}
 		cycler, ok := collector.(model.ModeCycler)
 		if ok {
-			cycler.CycleMode()
+			return cycler, true
 		}
-		return
 	}
+	return nil, false
 }
 
 func (m *Model) runningRunner() (model.Runner, bool) {

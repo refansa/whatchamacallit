@@ -56,22 +56,109 @@ func TestMasterTabsKeepActiveVisible(t *testing.T) {
 }
 
 func TestMasterFooter(t *testing.T) {
-	keys := masterKeyMap()
-	got := masterFooter(keys, 96, "scroll 0/5", DefaultStyles())
-	for _, want := range []string{
+	const footerWidth = 96
+	shared := []string{
+		"↑/↓ rows",
 		"Enter detail",
+		"? help",
+		"q quit",
+	}
+	silent := []string{
 		"b bench",
 		"m mode",
 		"t test",
-		"? help",
-		"q quit",
-	} {
-		if !strings.Contains(got, want) {
-			t.Fatalf("missing %q in %q", want, got)
+	}
+	plain := []string{
+		tabCPU,
+		tabMotherboard,
+		tabMemory,
+		tabSystem,
+		tabGraphics,
+		tabAbout,
+		tabUser,
+	}
+	for _, tab := range plain {
+		got := masterModelFor(tab).masterFooter(footerWidth, "scroll 0/5")
+		assertFooterHints(t, got, shared, silent)
+		if width := styleWidth(got); width != footerWidth {
+			t.Fatalf("%s width = %d", tab, width)
 		}
 	}
-	if width := styleWidth(got); width != 96 {
-		t.Fatalf("width = %d", width)
+	bench := masterModelFor(tabBench).masterFooter(footerWidth, "scroll 0/5")
+	assertFooterHints(t, bench, []string{
+		"b bench",
+		"m mode",
+	}, []string{
+		"t test",
+	})
+	caches := masterModelFor(tabCaches).masterFooter(footerWidth, "scroll 0/5")
+	assertFooterHints(t, caches, []string{
+		"t test",
+	}, []string{
+		"b bench",
+		"m mode",
+	})
+}
+
+func TestMasterFooterMatchesCapabilities(t *testing.T) {
+	m := masterModelFor(tabCPU)
+	for _, tab := range m.tabs {
+		m.SetTab(tab.Name)
+		footer := m.masterFooter(defaultWidth, "")
+		_, runner := m.runnerForTab()
+		_, mode := m.modeCyclerForTab()
+		_, tester := m.testerForTab()
+		checks := []struct {
+			hint    string
+			present bool
+		}{
+			{
+				hint:    "b bench",
+				present: runner,
+			},
+			{
+				hint:    "m mode",
+				present: mode,
+			},
+			{
+				hint:    "t test",
+				present: tester,
+			},
+		}
+		for _, check := range checks {
+			present := strings.Contains(footer, check.hint)
+			if present != check.present {
+				t.Fatalf("%s: %q present = %v, want %v", tab.Name, check.hint, present, check.present)
+			}
+		}
+	}
+}
+
+func TestMasterFooterWidth(t *testing.T) {
+	const narrowWidth = 40
+	for _, tab := range []string{
+		tabCPU,
+		tabBench,
+		tabCaches,
+	} {
+		got := masterModelFor(tab).masterFooter(narrowWidth, "scroll 0/7")
+		if width := styleWidth(got); width != narrowWidth {
+			t.Fatalf("%s width = %d", tab, width)
+		}
+	}
+}
+
+func assertFooterHints(t *testing.T, footer string, present, absent []string) {
+	t.Helper()
+	for _, want := range present {
+		if !strings.Contains(footer, want) {
+			t.Errorf("missing %q in %q", want, footer)
+		}
+	}
+	for _, unwanted := range absent {
+		if strings.Contains(footer, unwanted) {
+			t.Errorf("unexpected %q in %q", unwanted, footer)
+		}
 	}
 }
 

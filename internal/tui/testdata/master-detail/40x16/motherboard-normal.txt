@@ -12,5 +12,5 @@
 │ │ Revision            Revisio…     │ │
 │ │ ── BIOS             ────────     │ │
 │ ╰──────────────────────────────────╯ │
-│ ↑/↓ rows   Enter detail   b bench    │
+│ ↑/↓ rows   Enter detail   ? help   q │
 ╰──────────────────────────────────────╯

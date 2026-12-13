@@ -27,7 +27,10 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/refansa/whatchamacallit/internal/collect"
+	"github.com/refansa/whatchamacallit/internal/config"
 	"github.com/refansa/whatchamacallit/internal/model"
 )
 
@@ -137,6 +140,16 @@ func parityData() *model.Data {
 	addParityFrame(data, "User", "User", "Home Directory", "Home A")
 
 	return data
+}
+
+func masterCollectors() []model.Collector {
+	return collect.All(&config.Config{})
+}
+
+func masterModelFor(tab string) *Model {
+	m := newModel(parityData(), masterCollectors(), model.Selection{}, time.Minute)
+	m.SetTab(tab)
+	return m
 }
 
 func addParityFrame(data *model.Data, tab, frame, label, value string) {

@@ -115,7 +115,7 @@ func (m *Model) masterDetailView() string {
 		m.height,
 		masterHeaderAt(m.currentTab().Name, layout.Header.Width, m.styles, m.currentTime()),
 		strings.Join(body, "\n"),
-		masterFooter(keys, layout.Footer.Width, scroll, m.styles),
+		m.masterFooter(layout.Footer.Width, scroll),
 	)
 	if !layout.DetailVisible && m.detailOverlay {
 		content = overlayMasterDetail(content, table, m, &layout)

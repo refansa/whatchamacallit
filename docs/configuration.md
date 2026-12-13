@@ -151,6 +151,8 @@ The TUI accepts `CPU`, `Caches`, `Motherboard`, `Memory`, `System`, `Graphics`, 
 
 The TUI uses one keymap. `left` and `right` switch tabs; `up` and `down` move through table rows; `pgup` and `pgdown` page; `home` and `end` jump to the first or last row. `enter` toggles the detail pane on wide terminals and opens or closes the detail overlay on narrow ones. `b` starts or stops the benchmark, `m` cycles its mode, and `t` cycles the cache test. `?` opens help, `esc` closes help or the detail overlay, and `q` or `ctrl+c` quits.
 
+The footer lists only the keys the current tab accepts. `b` and `m` appear on Bench, `t` appears on Caches, and the row, detail, help, and quit hints appear everywhere.
+
 ### Selection fields
 
 The `selection` object is a filter. `-1` draws every frame of that kind, which is the default. When you pick stick 1, the report draws only stick 1; the other sticks disappear. `0` is the first item. Leave the block out to draw everything.

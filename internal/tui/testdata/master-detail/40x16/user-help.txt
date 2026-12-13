@@ -12,5 +12,5 @@
 │ │ User ID (UID)       UID A        │ │
 │ │ Group ID (GID)      GID A        │ │
 │ ╰──────────────────────────────────╯ │
-│ ↑/↓ rows   Enter detail   b bench    │
+│ ↑/↓ rows   Enter detail   ? help   q │
 ╰──────────────────────────────────────╯

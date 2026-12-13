@@ -12,5 +12,5 @@
 │ │ Selected            test ze…     │ │
 │ │ ── L2               ────────     │ │
 │ ╰──────────────────────────────────╯ │
-│ ↑/↓ rows   Enter detail   b bench    │
+│ ↑/↓ rows   Enter detail   t test   ? │
 ╰──────────────────────────────────────╯

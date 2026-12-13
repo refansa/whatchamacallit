@@ -12,9 +12,9 @@
 │ │ Selected                  test┌ Help ───────────────────────┐ath   cpuid(0x4)                │ │
 │ │ ── L2                     ────│ Left / previous tab  Left   │ence  high                      │ │
 │ │ Size                      256 │ Right / next tab     Right  │─────────────────────────────── │ │
-│ │                               │ Previous row         Up     │ze value reported by the Caches │ │
-│ │                               │ Next row             Down   │tor.                            │ │
-│ │                               │ Page up              PgUp   │                                │ │
+│ │                               │ Previous row         Up     │pacity of the cache level,      │ │
+│ │                               │ Next row             Down   │with how many identical caches  │ │
+│ │                               │ Page up              PgUp   │and their associativity.        │ │
 │ │                               │ Page down            PgDown │                                │ │
 │ │                               │ First row            Home   │                                │ │
 │ │                               │ Last row             End    │                                │ │
@@ -36,5 +36,5 @@
 │ │                                                    │ │                                       │ │
 │ │                                                    │ │                                       │ │
 │ ╰────────────────────────────────────────────────────╯ ╰───────────────────────────────────────╯ │
-│ ↑/↓ rows   Enter detail   b bench   m mode   t test   ? help   q quit                 scroll 0/6 │
+│ ↑/↓ rows   Enter detail   t test   ? help   q quit                                    scroll 0/6 │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

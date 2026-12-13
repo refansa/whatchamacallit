@@ -161,16 +161,29 @@ func masterWindowWidth(labels []string, start, end int) int {
 	return width
 }
 
-func masterFooter(keys *KeyMap, width int, scroll string, styles *Styles) string {
-	left := "↑/↓ rows   " +
-		bindingLabel(keys.Detail) + " detail   " +
-		bindingLabel(keys.Bench) + " bench   " +
-		bindingLabel(keys.Mode) + " mode   " +
-		bindingLabel(keys.Test) + " test   " +
-		bindingLabel(keys.Help) + " help   " +
-		bindingLabel(keys.Quit) + " quit"
-	line := alignMasterLine(width, left, scroll)
-	return styles.Footer.Render(line)
+func (m *Model) masterFooter(width int, scroll string) string {
+	line := alignMasterLine(width, strings.Join(m.footerHints(), "   "), scroll)
+	return m.styles.Footer.Render(line)
+}
+
+func (m *Model) footerHints() []string {
+	hints := []string{
+		"↑/↓ rows",
+		bindingLabel(m.masterKeys.Detail) + " detail",
+	}
+	if _, ok := m.runnerForTab(); ok {
+		hints = append(hints, bindingLabel(m.masterKeys.Bench)+" bench")
+	}
+	if _, ok := m.modeCyclerForTab(); ok {
+		hints = append(hints, bindingLabel(m.masterKeys.Mode)+" mode")
+	}
+	if _, ok := m.testerForTab(); ok {
+		hints = append(hints, bindingLabel(m.masterKeys.Test)+" test")
+	}
+	return append(hints,
+		bindingLabel(m.masterKeys.Help)+" help",
+		bindingLabel(m.masterKeys.Quit)+" quit",
+	)
 }
 
 func alignMasterLine(width int, left, right string) string {

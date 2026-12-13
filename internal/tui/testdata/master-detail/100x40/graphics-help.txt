@@ -12,8 +12,8 @@
 │ │ Temperature               Temp┌ Help ───────────────────────┐ath   pci                       │ │
 │ │                               │ Left / previous tab  Left   │ence  high                      │ │
 │ │                               │ Right / next tab     Right  │─────────────────────────────── │ │
-│ │                               │ Previous row         Up     │del value reported by the       │ │
-│ │                               │ Next row             Down   │cs collector.                   │ │
+│ │                               │ Previous row         Up     │del name of the graphics        │ │
+│ │                               │ Next row             Down   │r.                              │ │
 │ │                               │ Page up              PgUp   │                                │ │
 │ │                               │ Page down            PgDown │                                │ │
 │ │                               │ First row            Home   │                                │ │
@@ -36,5 +36,5 @@
 │ │                                                    │ │                                       │ │
 │ │                                                    │ │                                       │ │
 │ ╰────────────────────────────────────────────────────╯ ╰───────────────────────────────────────╯ │
-│ ↑/↓ rows   Enter detail   b bench   m mode   t test   ? help   q quit                 scroll 0/4 │
+│ ↑/↓ rows   Enter detail   ? help   q quit                                             scroll 0/4 │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯

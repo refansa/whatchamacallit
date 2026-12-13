@@ -41,7 +41,7 @@ const (
 var masterCorpusClock = time.Date(2026, 12, 11, 12, 34, 56, 0, time.UTC)
 
 func masterCaseContent(width, height int, tab, state string) string {
-	m := newModel(parityData(), nil, model.Selection{}, time.Minute)
+	m := newModel(parityData(), masterCollectors(), model.Selection{}, time.Minute)
 	m.width = width
 	m.height = height
 	m.now = func() time.Time {

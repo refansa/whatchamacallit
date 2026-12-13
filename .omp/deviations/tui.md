@@ -95,3 +95,15 @@
 **Why**: calling `HasDarkBackground` before `tea.NewProgram` consumed the pty's `q` in the smoke run and left the process waiting. The environment lookup has no terminal side effects.
 
 **Risk**: terminals without `COLORFGBG` default to dark; the light palette needs the variable.
+
+## ENHANCE-02 to ENHANCE-09: reference-style detail descriptions
+
+**Item**: ENHANCE-02 through ENHANCE-09, detail panel descriptions.
+
+**Asked**: each description names where the value comes from, such as a CPUID leaf, an SMBIOS record, or a sysfs or registry path, and System and User spell out the platform split.
+
+**Shipped**: one or two sentences that define the value itself, with no collector, path, or program-internal wording. Platform differences survive only where the value changes form, such as UID becoming a SID on Windows.
+
+**Why**: maintainer review after the batch asked for reference-style text, like the opening sentences of an encyclopedia entry, because provenance already appears in the Source and Read path lines above the description.
+
+**Risk**: a reader who wants provenance uses those two lines. A field whose meaning depends on its source must say so in its own description.
