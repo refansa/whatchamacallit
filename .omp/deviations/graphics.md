@@ -167,3 +167,15 @@
 **Why**: no Windows path and no embedded copy of the table.
 
 **Risk**: every Windows report shows raw IDs for the graphics card and the chipset. A registry `DeviceDesc` fallback or an embedded `pci.ids` is needed.
+
+## GPU-02 closed: the table now ships
+
+**Item**: GPU-02, vendor and model names.
+
+**Asked**: friendly names from the table, with a Windows fallback to the vendor string.
+
+**Shipped**: ENHANCE-10 embeds a `pci.ids` snapshot, so Windows resolves the card and the chipset from the same table as Linux, and ENHANCE-11 can refresh it.
+
+**Why**: the missing Windows path was the whole gap, and an embedded table needed no registry workaround.
+
+**Risk**: none for names. A card newer than the snapshot still prints hex until `--update-pci-ids` runs.

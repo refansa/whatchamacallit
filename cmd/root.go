@@ -45,6 +45,7 @@ import (
 	"github.com/refansa/whatchamacallit/internal/diagnostics"
 	"github.com/refansa/whatchamacallit/internal/logging"
 	"github.com/refansa/whatchamacallit/internal/model"
+	"github.com/refansa/whatchamacallit/pkg/pci"
 	"github.com/spf13/cobra"
 )
 
@@ -55,11 +56,12 @@ const (
 )
 
 var (
-	verbose     bool
-	debugLog    bool
-	logFile     string
-	showVersion bool
-	issueMode   bool
+	verbose      bool
+	debugLog     bool
+	logFile      string
+	showVersion  bool
+	issueMode    bool
+	updatePCIIDs bool
 )
 
 var shortMessage = "The stupid system monitoring tool."
@@ -114,7 +116,24 @@ func runRoot(cmd *cobra.Command, _ []string) error {
 	if issueMode {
 		return writeIssue(cmd)
 	}
+	if updatePCIIDs {
+		return fetchPCIIDs(cmd)
+	}
 	return cmd.Help()
+}
+
+func fetchPCIIDs(cmd *cobra.Command) error {
+	dir, err := pci.CacheDir()
+	if err != nil {
+		return err
+	}
+	result, err := pci.Fetch(cmd.Context(), pci.DefaultClient(), dir)
+	if err != nil {
+		return err
+	}
+	cmd.Println(result.Path)
+	cmd.Println(result.Version)
+	return nil
 }
 
 func writeIssue(cmd *cobra.Command) error {
@@ -179,6 +198,7 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&logFile, "log-file", "", "append log lines to this file, stderr keeps warnings")
 	rootCmd.Flags().BoolVar(&showVersion, "version", false, "print the version banner and dependency probes")
 	rootCmd.Flags().BoolVar(&issueMode, "issue", false, "write a diagnostics file and print its path")
+	rootCmd.Flags().BoolVar(&updatePCIIDs, "update-pci-ids", false, "download a newer pci.ids into the user cache and print its path")
 	rootCmd.PersistentFlags().Int("type", model.AllFrames, "select the CPU type index, -1 shows every type")
 	rootCmd.PersistentFlags().Int("core", model.AllFrames, "select the CPU core index for per-core readings, -1 shows every core")
 	rootCmd.PersistentFlags().Int("stick", model.AllFrames, "select the memory stick index, -1 shows every stick")

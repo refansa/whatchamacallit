@@ -29,21 +29,17 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"sync"
 )
 
 // Reference documentation:
 // https://pci-ids.ucw.cz/read/PC
 // https://github.com/pciutils/pciids/blob/master/pci.ids
 
-var ErrNamesUnavailable = errors.New("pci.ids name table not found")
-
-var systemNamePaths = []string{
-	"/usr/share/hwdata/pci.ids",
-	"/usr/share/misc/pci.ids",
-}
+var ErrNamesUnavailable = errors.New("pci.ids name table unavailable")
 
 const (
+	versionPrefix     = "#\tVersion:"
+	datePrefix        = "#\tDate:"
 	vendorShift       = 16
 	entryIDLength     = 4
 	entryNameOffset   = 4
@@ -55,6 +51,8 @@ const (
 type Names struct {
 	vendors map[uint16]string
 	devices map[uint32]string
+	version string
+	date    string
 }
 
 func (n *Names) Vendor(vendor uint16) (string, bool) {
@@ -73,24 +71,12 @@ func (n *Names) Device(vendor, device uint16) (string, bool) {
 	return name, ok
 }
 
-var (
-	systemOnce  sync.Once
-	systemNames *Names
-	systemErr   error
-)
-
 func SystemNames() (*Names, error) {
-	systemOnce.Do(func() {
-		for _, path := range systemNamePaths {
-			names, err := LoadNames(path)
-			if err == nil {
-				systemNames = names
-				return
-			}
-		}
-		systemErr = ErrNamesUnavailable
-	})
-	return systemNames, systemErr
+	info, err := Active()
+	if err != nil {
+		return nil, err
+	}
+	return info.Names, nil
 }
 
 func LoadNames(path string) (*Names, error) {
@@ -112,6 +98,14 @@ func parseNames(r io.Reader) (*Names, error) {
 	var vendor uint16
 	for scanner.Scan() {
 		line := scanner.Text()
+		if strings.HasPrefix(line, versionPrefix) {
+			names.version = strings.TrimSpace(strings.TrimPrefix(line, versionPrefix))
+			continue
+		}
+		if strings.HasPrefix(line, datePrefix) {
+			names.date = strings.TrimSpace(strings.TrimPrefix(line, datePrefix))
+			continue
+		}
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}

@@ -58,13 +58,14 @@ const (
 )
 
 type Probe struct {
-	Name   string
-	Found  bool
-	Detail string
+	Name    string
+	Found   bool
+	Detail  string
+	Summary string
 }
 
 func Probes() []Probe {
-	_, namesErr := pci.SystemNames()
+	info, namesErr := pci.Active()
 	pciProbe := Probe{
 		Name:   probePCI,
 		Found:  namesErr == nil,
@@ -72,6 +73,7 @@ func Probes() []Probe {
 	}
 	if pciProbe.Found {
 		pciProbe.Detail = ""
+		pciProbe.Summary = info.Summary()
 	}
 	helper, helperErr := helperProbe()
 	helperDMI := Probe{
@@ -101,6 +103,10 @@ func Banner() string {
 	fmt.Fprintf(&out, "%s %s\n", programName, version.Version())
 	fmt.Fprintf(&out, "go %s %s/%s\n", runtime.Version(), runtime.GOOS, runtime.GOARCH)
 	for _, probe := range Probes() {
+		if probe.Summary != "" {
+			fmt.Fprintf(&out, "%s %s\n", probe.Name, probe.Summary)
+			continue
+		}
 		if probe.Found {
 			fmt.Fprintf(&out, "%s found\n", probe.Name)
 			continue

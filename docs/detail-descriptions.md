@@ -17,7 +17,7 @@ Mention the platform only when the value itself changes form. A user ID becomes 
 | Instead of | Write |
 | --- | --- |
 | The vendor ID the processor returns in the CPUID vendor leaf. | The vendor that designed the processor, such as Intel, AMD, or Arm. |
-| Device name resolved from the `pci.ids` list on Linux or the Windows registry. | The model name of the graphics adapter. |
+| Device name resolved from the `pci.ids` table, embedded or cached, with the Windows registry as the adapter source. | The model name of the graphics adapter. |
 | Core voltage from the MSR or hwmon source. Windows has no user-mode source, so the row shows unavailable there. | The voltage supplied to the processor cores, usually in volts. |
 | Primes found so far during the run. It grows with runtime, so compare runs only with the same duration and thread count. | The number of primes the benchmark has found, which measures processor throughput. |
 
