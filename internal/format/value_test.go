@@ -302,8 +302,16 @@ func TestVoltage(t *testing.T) {
 }
 
 func TestMBps(t *testing.T) {
-	got := format.MBps(12345.6)
-	if got != "12345.6 MB/s" {
-		t.Errorf("MBps() = %q", got)
+	for _, tt := range []struct {
+		value float64
+		want  string
+	}{
+		{0, "0.00 MB/s"},
+		{12345.6, "12345.60 MB/s"},
+		{27764.539, "27764.54 MB/s"},
+	} {
+		if got := format.MBps(tt.value); got != tt.want {
+			t.Errorf("MBps(%v) = %q, want %q", tt.value, got, tt.want)
+		}
 	}
 }

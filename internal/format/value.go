@@ -59,7 +59,7 @@ func Voltage(v float64) string {
 }
 
 func MBps(v float64) string {
-	return fmt.Sprintf("%.1f MB/s", v)
+	return fmt.Sprintf("%.2f MB/s", v)
 }
 
 func Multiplier(current, minimum, maximum float64) string {
